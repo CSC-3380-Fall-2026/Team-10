@@ -295,15 +295,16 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('$label (optional, tap to choose)'),
+        Center(child: Text(label)),
         GestureDetector(
-          onTap: () async => pickImage(isLogo: isLogo),
+          onTap: () async => pickImage(isLogo: isLogo), 
           child: Container(
+            decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
             height: 100,
             width: double.infinity,
             alignment: Alignment.center,
             child: selected == null
-                ? Text('No $label. Tap to add one.')
+                ? Text('No $label. Tap to add one. (Optional).')
                 : Image.file(File(selected.path), fit: BoxFit.contain),
           ),
         ),
@@ -439,26 +440,35 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         ),
         Row(
           children: <Widget>[
-            ElevatedButton(
-              onPressed: () async {
-                final TimeOfDay? picked = await showTimePicker(
-                  context: context,
-                  initialTime: selectedMeetingTime ??
-                      const TimeOfDay(hour: 18, minute: 0),
-                );
-                if (picked != null) {
-                  setState(() => selectedMeetingTime = picked);
-                }
-              },
-              child: Text(selectedMeetingTime == null
-                  ? 'Meeting Time'
-                  : ClubOptions.formatTime(selectedMeetingTime!)),
-            ),
-            if (selectedMeetingTime != null)
-              TextButton(
-                onPressed: () => setState(() => selectedMeetingTime = null),
-                child: const Text('Clear time'),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: () async {
+                  final TimeOfDay? picked = await showTimePicker(
+                    context: context,
+                    initialTime: selectedMeetingTime ??
+                        const TimeOfDay(hour: 18, minute: 0),
+                  );
+                  if (picked != null) {
+                    setState(() => selectedMeetingTime = picked);
+                  }
+                },
+                child: Text(selectedMeetingTime == null
+                    ? 'Meeting Time'
+                    : ClubOptions.formatTime(selectedMeetingTime!)),
               ),
+            ),
+            Expanded(
+              child: Visibility(
+                visible: selectedMeetingTime != null,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: TextButton(
+                  onPressed: () => setState(() => selectedMeetingTime = null),
+                  child: const Text('Clear time'),
+                ),
+              )
+            )
           ],
         ),
         TextFormField(
