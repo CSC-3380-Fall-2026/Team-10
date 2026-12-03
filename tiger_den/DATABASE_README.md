@@ -165,6 +165,7 @@ For RSVP entries, the entry ID equals the event ID.
 | timezone | string | e.g. `America/Chicago` |
 | location | map | `{name, address, geo, isVirtual, meetingUrl}` |
 | capacity | number? | null = unlimited |
+| minCapacity | number? | null = none/0 |
 | attendeeCount | number | counts "going" RSVPs, kept up to date |
 | visibility | string | `public` / `membersOnly` |
 | status | string | `scheduled` / `cancelled` / `completed` |
