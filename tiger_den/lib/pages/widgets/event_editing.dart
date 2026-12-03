@@ -384,7 +384,12 @@ class EventEditFormState extends State<EventEditForm> {
         labelText: 'Event Location',
         border: OutlineInputBorder(),
       ),
-      validator: requiredText,
+      validator: (String? value) {
+        if (!virtualChecked && (value == null || value.isEmpty)) {
+          return 'You must fill this section out';
+        }
+        return null;
+      },
     );
   }
 
@@ -502,7 +507,12 @@ class EventEditFormState extends State<EventEditForm> {
                   labelText: 'Link - Meeting',
                   border: OutlineInputBorder(),
                 ),
-                validator: requiredText,
+                validator: (String? value) {
+                  if (virtualChecked && (value == null || value.isEmpty)) {
+                    return 'You must fill this section out';
+                  }
+                  return null;
+                },
               )
             ),
           ),

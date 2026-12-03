@@ -656,7 +656,7 @@ class EventCreationFormState extends State<EventCreationForm> {
                   border: OutlineInputBorder(),
                 ),
                 validator: (String? value) {
-                  if ((value == null || value.isEmpty)) {
+                  if (virtualChecked && (value == null || value.isEmpty)) {
                     return 'You must fill this section out';
                   }
                   return null;
