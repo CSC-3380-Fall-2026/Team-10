@@ -191,21 +191,25 @@ class ClubEditFormState extends State<ClubEditForm> {
     try {
       String? newLogoUrl;
       String? newBannerUrl;
-      if (selectedLogo != null) {
-        newLogoUrl = await imageService.uploadImageToImgbb(selectedLogo);
-        if (newLogoUrl == null) {
-          showMessage('Logo upload failed. Club not saved.');
-          return;
+      try{
+        if (selectedLogo != null) {
+          newLogoUrl = await imageService.uploadImageToImgbb(selectedLogo);
+          if (newLogoUrl == null) {
+            showMessage('Logo upload failed. Club not saved.');
+            return;
+          }
         }
-      }
-      if (selectedBanner != null) {
-        newBannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
-        if (newBannerUrl == null) {
-          showMessage('Banner upload failed. Club not saved.');
-          return;
+        if (selectedBanner != null) {
+          newBannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
+          if (newBannerUrl == null) {
+            showMessage('Banner upload failed. Club not saved.');
+            return;
+          }
         }
+      } on Exception catch (e){
+        String text = e.toString();
+        showMessage('Image Failed to Upload: $text');
       }
-
       final String email = contactEmailController.text.trim();
       final String? meetingTime = selectedMeetingTime != null
           ? ClubOptions.formatTime(selectedMeetingTime!)
@@ -311,18 +315,19 @@ class ClubEditFormState extends State<ClubEditForm> {
         errorBuilder: (_, _, _) => Text('Current $label could not load.'),
       );
     } else {
-      preview = Text('No $label. Tap to add one.');
+      preview = Text('No $label. Tap to add one. (Optional)');
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('$label (tap to change)'),
+        Center(child: Text(label)),
         GestureDetector(
           onTap: () async => pickImage(isLogo: isLogo),
           child: Container(
             height: 100,
             width: double.infinity,
             alignment: Alignment.center,
+            decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
             child: preview,
           ),
         ),
@@ -442,6 +447,20 @@ class ClubEditFormState extends State<ClubEditForm> {
     );
   }
 
+  ///Builds meeting dropdown for the days
+  Widget buildMeetingDay(List<String> days){
+    return DropdownMenu<String>(
+      expandedInsets: EdgeInsets.zero,
+      initialSelection: selectedMeetingDay,
+      label: const Text('Meeting Day'),
+      onSelected: (String? value) =>
+        setState(() => selectedMeetingDay = value),
+      dropdownMenuEntries: <DropdownMenuEntry<String>>[
+        for (final String d in days) DropdownMenuEntry<String>(value: d, label: d),
+      ],
+    );
+  }
+
   /// Meeting day dropdown, meeting time picker, and meeting location
   Widget buildMeetingInfoFields() {
     final List<String> days =
@@ -452,41 +471,39 @@ class ClubEditFormState extends State<ClubEditForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        DropdownMenu<String>(
-          expandedInsets: EdgeInsets.zero,
-          initialSelection: selectedMeetingDay,
-          label: const Text('Meeting Day'),
-          onSelected: (String? value) =>
-              setState(() => selectedMeetingDay = value),
-          dropdownMenuEntries: <DropdownMenuEntry<String>>[
-            for (final String d in days) DropdownMenuEntry<String>(value: d, label: d),
-          ],
-        ),
+        // buildMeetingDay(days),
         Row(
           children: <Widget>[
-            ElevatedButton(
-              onPressed: () async {
-                final TimeOfDay? picked = await showTimePicker(
-                  context: context,
-                  initialTime: selectedMeetingTime ??
-                      const TimeOfDay(hour: 18, minute: 0),
-                );
-                if (picked != null) {
-                  setState(() {
-                    selectedMeetingTime = picked;
-                    oldMeetingTimeText = null;
-                  });
-                }
-              },
-              child: Text(timeText),
+            Expanded(flex: 14, child: buildMeetingDay(days)), //if u think this looks bad u can move buildMeetingday() up, delete this expanded, and then delete the 2 flex: # below
+            Expanded(
+              flex: 12,
+              child: ElevatedButton(
+                onPressed: () async {
+                  final TimeOfDay? picked = await showTimePicker(
+                    context: context,
+                    initialTime: selectedMeetingTime ??
+                        const TimeOfDay(hour: 18, minute: 0),
+                  );
+                  if (picked != null) {
+                    setState(() {
+                      selectedMeetingTime = picked;
+                      oldMeetingTimeText = null;
+                    });
+                  }
+                },
+                child: Text(timeText),
+              ),
             ),
             if (selectedMeetingTime != null || oldMeetingTimeText != null)
-              TextButton(
-                onPressed: () => setState(() {
-                  selectedMeetingTime = null;
-                  oldMeetingTimeText = null;
-                }),
-                child: const Text('Clear time'),
+              Expanded(
+                flex: 5, 
+                child: TextButton(
+                  onPressed: () => setState(() {
+                    selectedMeetingTime = null;
+                    oldMeetingTimeText = null;
+                  }),
+                  child: const Text('Clear time'),
+                ),
               ),
           ],
         ),
@@ -533,7 +550,7 @@ class ClubEditFormState extends State<ClubEditForm> {
   Widget buildSaveButton() {
     return ElevatedButton(
       onPressed: isSaving ? null : () async { await submitForm(); },
-      child: Text(isSaving ? 'Saving...' : 'Save'),
+      child: Text(isSaving ? 'Saving...' : 'Save Changes'),
     );
   }
 

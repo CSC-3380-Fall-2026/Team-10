@@ -161,21 +161,25 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     try {
       String? logoUrl;
       String? bannerUrl;
-      if (selectedLogo != null) {
-        logoUrl = await imageService.uploadImageToImgbb(selectedLogo);
-        if (logoUrl == null) {
-          showMessage('Logo upload failed. Club not created.');
-          return;
+      try {
+        if (selectedLogo != null) {
+          logoUrl = await imageService.uploadImageToImgbb(selectedLogo);
+          if (logoUrl == null) {
+            showMessage('Logo upload failed. Club not created.');
+            return;
+          }
         }
-      }
-      if (selectedBanner != null) {
-        bannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
-        if (bannerUrl == null) {
-          showMessage('Banner upload failed. Club not created.');
-          return;
+        if (selectedBanner != null) {
+          bannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
+          if (bannerUrl == null) {
+            showMessage('Banner upload failed. Club not created.');
+            return;
+          }
         }
+      } on Exception catch (e){
+        String text = e.toString();
+        showMessage('Image Failed to Upload: $text');
       }
-
       final String email = contactEmailController.text.trim();
       final Organization newClub = Organization(
         id: '', // Firestore picks the ID
@@ -295,15 +299,16 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('$label (optional, tap to choose)'),
+        Center(child: Text(label)),
         GestureDetector(
-          onTap: () async => pickImage(isLogo: isLogo),
+          onTap: () async => pickImage(isLogo: isLogo), 
           child: Container(
+            decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
             height: 100,
             width: double.infinity,
             alignment: Alignment.center,
             child: selected == null
-                ? Text('No $label. Tap to add one.')
+                ? Text('No $label. Tap to add one. (Optional)')
                 : Image.file(File(selected.path), fit: BoxFit.contain),
           ),
         ),
@@ -421,44 +426,57 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     );
   }
 
+
+  /// Meeting day dropdown
+  Widget buildMeetingday(){
+    return DropdownMenu<String>(
+      expandedInsets: EdgeInsets.zero,
+      initialSelection: selectedMeetingDay,
+      label: const Text('Meeting Day'),
+      onSelected: (String? value) =>
+        setState(() => selectedMeetingDay = value),
+      dropdownMenuEntries: <DropdownMenuEntry<String>>[
+        for (final String d in ClubOptions.meetingDays)
+          DropdownMenuEntry<String>(value: d, label: d),
+      ],
+    );
+  }
   /// Meeting day dropdown, meeting time picker, and meeting location
   Widget buildMeetingInfoFields() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        DropdownMenu<String>(
-          expandedInsets: EdgeInsets.zero,
-          initialSelection: selectedMeetingDay,
-          label: const Text('Meeting Day'),
-          onSelected: (String? value) =>
-              setState(() => selectedMeetingDay = value),
-          dropdownMenuEntries: <DropdownMenuEntry<String>>[
-            for (final String d in ClubOptions.meetingDays)
-              DropdownMenuEntry<String>(value: d, label: d),
-          ],
-        ),
+        // buildMeetingday(),
         Row(
           children: <Widget>[
-            ElevatedButton(
-              onPressed: () async {
-                final TimeOfDay? picked = await showTimePicker(
-                  context: context,
-                  initialTime: selectedMeetingTime ??
-                      const TimeOfDay(hour: 18, minute: 0),
-                );
-                if (picked != null) {
-                  setState(() => selectedMeetingTime = picked);
-                }
-              },
-              child: Text(selectedMeetingTime == null
-                  ? 'Meeting Time'
-                  : ClubOptions.formatTime(selectedMeetingTime!)),
-            ),
-            if (selectedMeetingTime != null)
-              TextButton(
-                onPressed: () => setState(() => selectedMeetingTime = null),
-                child: const Text('Clear time'),
+            Expanded(flex: 14, child: buildMeetingday()), //if u think this looks bad u can move buildMeetingday() up, delete this expanded, and then delete the 2 flex: # below
+            Expanded(
+              flex: 12,
+              child: ElevatedButton(
+                onPressed: () async {
+                  final TimeOfDay? picked = await showTimePicker(
+                    context: context,
+                    initialTime: selectedMeetingTime ??
+                        const TimeOfDay(hour: 18, minute: 0),
+                  );
+                  if (picked != null) {
+                    setState(() => selectedMeetingTime = picked);
+                  }
+                },
+                child: Text(selectedMeetingTime == null
+                    ? 'Meeting Time'
+                    : ClubOptions.formatTime(selectedMeetingTime!),
+                    ),
               ),
+            ),
+            if(selectedMeetingTime != null)
+              Expanded(
+                flex: 5,
+                child: TextButton(
+                  onPressed: () => setState(() => selectedMeetingTime = null),
+                  child: const Text('Clear time'),
+                ),
+              )
           ],
         ),
         TextFormField(

@@ -81,7 +81,7 @@ class SearchPageState extends State<SearchPage> {
         } else { 
           String objectId = result['objectID'];
           try {
-            String url = await imageService.getClubImageURL(objectId);
+            String url = await imageService.getClubImageURL(objectId, false);
             if (mounted) {
               setState(() {
                 imageUrls[objectId] = url;

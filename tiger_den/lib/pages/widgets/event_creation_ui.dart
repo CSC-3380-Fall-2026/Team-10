@@ -43,10 +43,12 @@ class EventCreationFormState extends State<EventCreationForm> {
   TextEditingController titleController = TextEditingController();
   ///The controller for the event description field
   TextEditingController descriptionController = TextEditingController();
-  ///The controller for the event address field
-  TextEditingController addressController = TextEditingController();
+  ///The controller for the event location field
+  TextEditingController locationController = TextEditingController();
   ///The controller for the event capacity field
   TextEditingController capacityController = TextEditingController();
+  ///The controller for the event minCapacity field
+  TextEditingController minCapController = TextEditingController();
   ///The controller for the virtual meeting link field
   TextEditingController meetingLinkController = TextEditingController();
   ///The controller for the event tags dropdown
@@ -60,6 +62,10 @@ class EventCreationFormState extends State<EventCreationForm> {
   String category = "casual";
   ///Id for search index of event uploaded
   String searchIndexId = "";
+  ///Prevents spam clicking, mostly for image uploading sake, because isSaving covers form submission
+  bool submitClicked = false;
+  /// Makes the button indicate it is saving, specfically for form uploading
+  bool isSaving = false;
 
   ///The selected starting date for the event
   DateTime? selectedStartDate;
@@ -198,7 +204,10 @@ class EventCreationFormState extends State<EventCreationForm> {
       }
       return;
     }
-
+    if (isSaving) return;
+    setState(() {
+      isSaving = true;
+    });
     try {
       final DateTime startDate = selectedStartDate ?? DateTime.now();
       final DateTime endDate = selectedEndDate ?? startDate;
@@ -243,11 +252,12 @@ class EventCreationFormState extends State<EventCreationForm> {
         endTime: endDateTime,
         allDay: allDayChecked,
         location: EventLocation(
-          name: addressController.text.trim(),
+          name: locationController.text.trim(),
           isVirtual: virtualChecked,
           meetingUrl: virtualChecked ? meetingLinkController.text.trim() : null,
         ),
         capacity: int.tryParse(capacityController.text.trim()),
+        minCapacity: int.tryParse(minCapController.text.trim()),
         tags: selectedTags,
         imageUrl: selectedImageUrl,
         visibility: EventVisibility.public,
@@ -276,6 +286,13 @@ class EventCreationFormState extends State<EventCreationForm> {
         );
       }
       searchService.deleteIndex(searchIndexId);
+    } finally {
+            if (mounted) {
+        setState(() {
+          isSaving = false;
+          submitClicked = false;
+        });
+      }
     }
   }
 
@@ -285,8 +302,9 @@ class EventCreationFormState extends State<EventCreationForm> {
   void dispose() { 
     titleController.dispose();
     descriptionController.dispose();
-    addressController.dispose();
+    locationController.dispose();
     capacityController.dispose();
+    minCapController.dispose();
     meetingLinkController.dispose();
     multiSelectController.dispose();
     imageService.cleanUp();
@@ -318,6 +336,7 @@ class EventCreationFormState extends State<EventCreationForm> {
         height: 100,
         width: double.infinity,
         alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
         child: displayPicture(),
       ),
     );
@@ -340,17 +359,17 @@ class EventCreationFormState extends State<EventCreationForm> {
     );
   }
 
-  ///Builds the text field for the event address
-  Widget buildAddressField() {
+  ///Builds the text field for the event location
+  Widget buildLocationField() {
     return TextFormField(
-      controller: addressController,
+      controller: locationController,
       keyboardType: TextInputType.streetAddress,
       decoration: InputDecoration(
-        labelText: 'Event Address',
+        labelText: 'Event Location',
         border: OutlineInputBorder(),
       ),
       validator: (String? value) {
-        if (value == null || value.isEmpty) {
+        if ((value == null || value.isEmpty) && !virtualChecked) {
           return 'You must fill this section out';
         }
         return null;
@@ -363,7 +382,7 @@ class EventCreationFormState extends State<EventCreationForm> {
     return FormField<DateTime>(
       validator: (DateTime? value) {
         if (selectedStartDate == null) {
-          return 'You must fill this out.';
+          return 'You must fill the start date out.';
         }
         return null;
       },
@@ -400,7 +419,7 @@ class EventCreationFormState extends State<EventCreationForm> {
     return FormField<DateTime>(
       validator: (DateTime? value) {
         if (selectedEndDate == null) {
-          return 'You must fill this out.';
+          return 'You must fill the end date out.';
         }
         return null;
       },
@@ -432,6 +451,22 @@ class EventCreationFormState extends State<EventCreationForm> {
     );
   }
 
+
+  ///Builds the row containing both min and max capacity 
+  Widget buildCapacityRow() {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          /// true is min
+          child: buildCapacityField(true),
+        ),
+        Expanded(
+          child: buildCapacityField(false),
+        ),
+      ],
+    );
+  }
+
   ///Builds the row containing both start and end date pickers
   Widget buildDateRow() {
     return Row(
@@ -448,15 +483,29 @@ class EventCreationFormState extends State<EventCreationForm> {
 
   ///Builds the checkbox specifying whether the event is an all-day event
   Widget buildAllDayCheckbox() {
-    return Checkbox(
-      checkColor: Colors.white,
-      fillColor: WidgetStateProperty.resolveWith(checkBoxGetColor),
-      value: allDayChecked,
-      onChanged: (bool? value) {
-        setState(() {
-          allDayChecked = value!;
-        });
-      },
+    return Expanded (
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Checkbox(
+              checkColor: Colors.white,
+              fillColor: WidgetStateProperty.resolveWith(checkBoxGetColor),
+              value: allDayChecked,
+              onChanged: (bool? value) {
+                setState(() {
+                  allDayChecked = value!;
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: Text(
+              "All Day?",
+              // style: context.,
+            )
+          ),
+        ]
+      )
     );
   }
 
@@ -465,7 +514,7 @@ class EventCreationFormState extends State<EventCreationForm> {
     return FormField<TimeOfDay>(
       validator: (TimeOfDay? value) {
         if (!allDayChecked && selectedStartTime == null) {
-          return 'You must fill this out.';
+          return 'You must fill the start time out.';
         }
         return null;
       },
@@ -501,7 +550,7 @@ class EventCreationFormState extends State<EventCreationForm> {
     return FormField<TimeOfDay>(
       validator: (TimeOfDay? value) {
         if (!allDayChecked && selectedEndTime == null) {
-          return 'You must fill this out.';
+          return 'You must fill the end time out.';
         }
         return null;
       },
@@ -549,19 +598,25 @@ class EventCreationFormState extends State<EventCreationForm> {
   }
 
   ///Builds the text field for maximum attendee capacity
-  Widget buildCapacityField() {
+  Widget buildCapacityField(bool isMin) {
+    TextEditingController control = capacityController;
+    String label = 'Maxiumum Attendance';
+    if(isMin){
+      control = minCapController;
+      label = 'Minimum Attendance';
+    }
     return TextFormField(
-      controller: capacityController,
+      controller: control,
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
-        labelText: 'Max Capacity',
+        labelText: label,
         border: OutlineInputBorder(),
       ),
       validator: (String? value) {
         if (value == null || value.isEmpty) {
-          return 'You must fill this section out';
+          return null;
         }
-        if (int.tryParse(value) == null) {
+        if (int.tryParse(value.trim()) == null) {
           return 'Please enter a valid number';
         }
         return null;
@@ -569,41 +624,63 @@ class EventCreationFormState extends State<EventCreationForm> {
     );
   }
 
-  ///Builds the virtual event checkbox and the conditional meeting link input field
-  Widget buildVirtualRow() {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Checkbox(
-            checkColor: Colors.white,
-            fillColor: WidgetStateProperty.resolveWith(checkBoxGetColor),
-            value: virtualChecked,
-            onChanged: (bool? value) {
-              setState(() {
-                virtualChecked = value!;
-              });
-            },
-          ),
-        ),
-        
-        if (virtualChecked)
+  Widget buildVirtualCheckbox(){
+    return Expanded(
+      child: Row(
+        children: <Widget>[
           Expanded(
-            child: TextFormField(
-              controller: meetingLinkController,
-              decoration: const InputDecoration(
-                labelText: 'Meeting Link',
-                border: OutlineInputBorder(),
-              ),
-              validator: (String? value) {
-                if ((value == null || value.isEmpty)) {
-                  return 'You must fill this section out';
-                }
-                return null;
+            child: Checkbox(
+              checkColor: Colors.white,
+              fillColor: WidgetStateProperty.resolveWith(checkBoxGetColor),
+              value: virtualChecked,
+              onChanged: (bool? value) {
+                setState(() {
+                  virtualChecked = value!;
+                });
               },
             ),
           ),
-      ],
+          Expanded(
+            child: Text(
+              "Virtual?",
+              // style: context.,
+            )
+          ),
+        ]
+      )
     );
+  }
+
+  ///Builds the virtual event checkbox, the conditional meeting link input field, and the all day checkbox
+  Widget buildCheckboxRow() {
+    return Row(
+        children: <Widget>[
+          buildVirtualCheckbox(),
+          Expanded(
+            child: Visibility(
+              visible: virtualChecked,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: TextFormField(
+                controller: meetingLinkController,
+                decoration: InputDecoration(
+                  labelText: 'Link - Meeting',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (String? value) {
+                  if (virtualChecked && (value == null || value.isEmpty)) {
+                    return 'You must fill this section out';
+                  }
+                  return null;
+                },
+              )
+            ),
+          ),
+          buildAllDayCheckbox(),
+        ],
+      );
+
   }
 
   ///Builds the dropdown to toggle between official organization events and other events
@@ -691,29 +768,85 @@ class EventCreationFormState extends State<EventCreationForm> {
       child: SingleChildScrollView(
         child: Column(
           children: <Widget>[
-            buildTitleField(),
             buildImageGetter(),
+            buildTitleField(),
             buildDescriptionField(),
-            buildAddressField(),
+            buildLocationField(),
+            buildCheckboxRow(), 
             buildDateRow(),
-            buildAllDayCheckbox(),
             buildTimeRow(),
-            buildCapacityField(),
-            buildVirtualRow(),
+            buildCapacityRow(),
             buildEventTypeDropdown(),
             buildClubDropdown(),
             buildTagsDropdown(),
             ElevatedButton(
               onPressed: () async {
-                if (eventFormKey.currentState!.validate()) {
-                  selectedImageUrl = await imageService.uploadImageToImgbb(selectedImage);
-                  if (selectedImageUrl == null){
-                    print("ImageURL is null");
+                if(!submitClicked){
+                  Set<FormFieldState<Object?>> validations = eventFormKey.currentState!.validateGranularly();
+                    if (validations != null && validations.isNotEmpty) {
+                      String err = validations.first.errorText ?? 'Form validation failed for unknown reason.';
+                      if(mounted){
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Form Validation Failed: $err')),
+                        );
+                      }
+                      return;
+                    }
+                  try {
+                    ///put loading thing here?
+                    submitClicked = true;
+                    if(mounted){
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Uploading...')),
+                      );
+                    }
+                    if (selectedImage != null) {
+                      debugPrint("Awaiting Image Upload");
+                      bool errPrinted = false;
+                      try{
+                        selectedImageUrl = await imageService.uploadImageToImgbb(selectedImage!);
+                      } on Exception catch(e){
+                        String text = e.toString();
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Image Failed to Upload: $text')));
+                        errPrinted = true;
+                      }
+                      debugPrint("Image tried uploading.");
+                      if (selectedImageUrl == null && !errPrinted) {
+                        if(mounted){
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('ImageURL is null.')),
+                          );
+                        }
+                      }
+                    }
+                    debugPrint("Awaiting Upload");
+                    await submitForm();
+                    
+                    if(mounted){
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Event Uploaded Successfully.')),
+                      );
+                    }        
+                    debugPrint("Event Tried Uploading");
+                  } catch (e) {
+                    isSaving = false;
+                    submitClicked = false;
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Failed to Upload Form: $e')),
+                      );
+                    }
                   }
-                  submitForm();
+                } else {
+                  if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Still uploading form. Image Uploading Can Take a Long Time.')),
+                      );
+                    }
                 }
               },
-              child: const Text('Submit'),
+              child: Text(isSaving ? 'Creating...' : 'Create Event'),
             ),
           ],
         ),
@@ -721,3 +854,6 @@ class EventCreationFormState extends State<EventCreationForm> {
     );
   }
 }
+
+
+///Things to add: way to go back maybe?? like cancel? idk
