@@ -304,7 +304,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
             width: double.infinity,
             alignment: Alignment.center,
             child: selected == null
-                ? Text('No $label. Tap to add one. (Optional).')
+                ? Text('No $label. Tap to add one. (Optional)')
                 : Image.file(File(selected.path), fit: BoxFit.contain),
           ),
         ),
@@ -422,25 +422,32 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     );
   }
 
+
+  /// Meeting day dropdown
+  Widget buildMeetingday(){
+    return DropdownMenu<String>(
+      expandedInsets: EdgeInsets.zero,
+      initialSelection: selectedMeetingDay,
+      label: const Text('Meeting Day'),
+      onSelected: (String? value) =>
+        setState(() => selectedMeetingDay = value),
+      dropdownMenuEntries: <DropdownMenuEntry<String>>[
+        for (final String d in ClubOptions.meetingDays)
+          DropdownMenuEntry<String>(value: d, label: d),
+      ],
+    );
+  }
   /// Meeting day dropdown, meeting time picker, and meeting location
   Widget buildMeetingInfoFields() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        DropdownMenu<String>(
-          expandedInsets: EdgeInsets.zero,
-          initialSelection: selectedMeetingDay,
-          label: const Text('Meeting Day'),
-          onSelected: (String? value) =>
-              setState(() => selectedMeetingDay = value),
-          dropdownMenuEntries: <DropdownMenuEntry<String>>[
-            for (final String d in ClubOptions.meetingDays)
-              DropdownMenuEntry<String>(value: d, label: d),
-          ],
-        ),
+        // buildMeetingday(),
         Row(
           children: <Widget>[
+            Expanded(flex: 14, child: buildMeetingday()), //if u think this looks bad u can move buildMeetingday() up, delete this expanded, and then delete the 2 flex: # below
             Expanded(
+              flex: 12,
               child: ElevatedButton(
                 onPressed: () async {
                   final TimeOfDay? picked = await showTimePicker(
@@ -454,21 +461,18 @@ class ClubCreateFormState extends State<ClubCreateForm> {
                 },
                 child: Text(selectedMeetingTime == null
                     ? 'Meeting Time'
-                    : ClubOptions.formatTime(selectedMeetingTime!)),
+                    : ClubOptions.formatTime(selectedMeetingTime!),
+                    ),
               ),
             ),
-            Expanded(
-              child: Visibility(
-                visible: selectedMeetingTime != null,
-                maintainSize: true,
-                maintainAnimation: true,
-                maintainState: true,
+            if(selectedMeetingTime != null)
+              Expanded(
+                flex: 5,
                 child: TextButton(
                   onPressed: () => setState(() => selectedMeetingTime = null),
                   child: const Text('Clear time'),
                 ),
               )
-            )
           ],
         ),
         TextFormField(

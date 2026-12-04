@@ -324,6 +324,7 @@ class EventCreationFormState extends State<EventCreationForm> {
         height: 100,
         width: double.infinity,
         alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
         child: displayPicture(),
       ),
     );
@@ -759,7 +760,7 @@ class EventCreationFormState extends State<EventCreationForm> {
             buildTitleField(),
             buildDescriptionField(),
             buildLocationField(),
-            buildCheckboxRow(), //oo i see an issue
+            buildCheckboxRow(), 
             buildDateRow(),
             buildTimeRow(),
             buildCapacityRow(),
