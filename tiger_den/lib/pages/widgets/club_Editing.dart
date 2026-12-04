@@ -98,7 +98,7 @@ class ClubEditFormState extends State<ClubEditForm> {
         if (org != null) fillForm(org);
         isLoading = false;
       });
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       setState(() {
         isLoading = false;
@@ -160,7 +160,7 @@ class ClubEditFormState extends State<ClubEditForm> {
           selectedBanner = compressed;
         }
       });
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -206,7 +206,7 @@ class ClubEditFormState extends State<ClubEditForm> {
             return;
           }
         }
-      } on Exception catch (e){
+      } on Exception catch(e){
         String text = e.toString();
         showMessage('Image Failed to Upload: $text');
       }
@@ -249,7 +249,7 @@ class ClubEditFormState extends State<ClubEditForm> {
         });
       }
       showMessage('Club Updated Successfully!');
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Club Not Updated: Error saving club: $e');
     } finally {
       if (mounted) {
@@ -274,7 +274,7 @@ class ClubEditFormState extends State<ClubEditForm> {
         List<String>.from(changes['tags'] as List),
         'official',
       );
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('Club saved, but the search index was not updated: $e');
     }
   }

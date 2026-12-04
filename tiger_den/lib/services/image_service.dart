@@ -88,7 +88,7 @@ class ImageService {
           return null;}
       }  on FormatException catch(e) {
         throw FormatException('Unexpected Output. Imgbb is most likely down. Exact Error: $e');
-      } catch (e) {
+      } on Object catch (e) {
         print('Upload failed: $e');
         return null;
       }
@@ -99,7 +99,7 @@ class ImageService {
       final Future<Event?> ev = fireService.getEvent(id);
       final Event? event = await ev;
       return event!.imageUrl!;
-    } catch (e){
+    } on Object catch (e){
       print("error: failure to grab event image url;");
       return "";
     }
@@ -113,7 +113,7 @@ class ImageService {
         return club!.bannerUrl!;
       }
       return club!.logoUrl!;
-    } catch (e){
+    } on Object catch (e){
       print("error: failure to grab club image url;");
       return "";
     }

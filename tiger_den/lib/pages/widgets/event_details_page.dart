@@ -95,7 +95,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
       }
       await _db.rsvp(event, user, RsvpStatus.going);
       _showMessage('You\'re going! It\'s been added to your calendar.');
-    } catch (e) {
+    } on Object catch (e) {
       _showMessage('Could not RSVP: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -109,7 +109,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
     try {
       await _db.cancelRsvp(event.id, uid);
       _showMessage('RSVP cancelled. It\'s been removed from your calendar.');
-    } catch (e) {
+    } on Object catch (e) {
       _showMessage('Could not cancel your RSVP: $e');
     } finally {
       if (mounted) setState(() => _busy = false);

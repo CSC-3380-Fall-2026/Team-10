@@ -77,7 +77,7 @@ class SearchPageState extends State<SearchPage> {
                 imageUrls[objectId] = url;
               });
             }
-          } catch (e) {}
+          } on Object catch (e) {}
         } else { 
           String objectId = result['objectID'];
           try {
@@ -87,7 +87,7 @@ class SearchPageState extends State<SearchPage> {
                 imageUrls[objectId] = url;
               });
             }
-          } catch (e) {}
+          } on Object catch (e) {}
         }
       }
     }

@@ -88,7 +88,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         owner = user;
         isLoading = false;
       });
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       setState(() {
         isLoading = false;
@@ -128,7 +128,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
           selectedBanner = compressed;
         }
       });
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -176,7 +176,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
             return;
           }
         }
-      } on Exception catch (e){
+      } on Exception catch(e){
         String text = e.toString();
         showMessage('Image Failed to Upload: $text');
       }
@@ -219,7 +219,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       }
       showMessage('Club Created Successfully!');
       widget.onCreated?.call(newId);
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Club Not Created: Error saving club: $e');
     } finally {
       if (mounted) {
@@ -242,7 +242,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         club.tags,
         'official',
       );
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('Club created, but it was not added to search: $e');
     }
   }

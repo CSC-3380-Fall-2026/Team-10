@@ -69,7 +69,7 @@ class SearchService {
       );
       await client!.waitTask(indexName: 'project_SEARCH', taskID: response.taskID);
       print("Successfully indexed to Algolia via SearchClient!");
-  } catch (e) {
+  } on Object catch (e) {
     print("Algolia indexing failed: $e");
     return "";
   }
@@ -87,7 +87,7 @@ class SearchService {
         objectID: indexId,
       );
       print("Successfully deleted from Algolia!");
-    } catch (e) {
+    } on Object catch (e) {
       print("Delete failed: $e");
     }
   }
@@ -149,19 +149,19 @@ class SearchService {
         ],
       );
       SearchResponses searchResponse = await client!.search(searchMethodParams: searchParams);
-      var result = searchResponse.results.first;
+      dynamic result = searchResponse.results.first;
       if (result.isNotEmpty) {
-        var hits = result['hits'];
+        dynamic hits = result['hits'];
         List<SearchResult> cleanedResults = <SearchResult>[];
         if (hits != null) {
-          for (var hit in hits) {
+          for (dynamic hit in hits) {
             
             cleanedResults.add(hit); 
           }
         }
         return cleanedResults;
       }
-    } catch (e) {
+    } on Object catch (e) {
       print("Search Failed: $e");
       return <SearchResult>[];
     }

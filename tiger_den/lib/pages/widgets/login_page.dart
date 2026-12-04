@@ -91,7 +91,7 @@ class _LoginPageState extends State<LoginPage> {
       );
 
       widget.onLoginSuccess?.call();
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch(e) {
       String message;
       switch (e.code) {
         case 'user-not-found':
@@ -124,7 +124,7 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       final String message = 'An unexpected error occurred. Please try again.';
       setState(() => _errorMessage = message);

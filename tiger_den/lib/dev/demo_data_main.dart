@@ -31,7 +31,7 @@ Future<void> main() async {
   );
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
-  } catch (e) {
+  } on Object catch (e) {
     debugPrint('Warning: Could not load .env file: $e');
   }
   runApp(
@@ -93,7 +93,7 @@ class _DemoDataPageState extends State<DemoDataPage> {
         await action(me);
         _addLog('Done!');
       }
-    } catch (e) {
+    } on Object catch (e) {
       _addLog('Error: $e');
     } finally {
       if (mounted) setState(() => _busy = false);

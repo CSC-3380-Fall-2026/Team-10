@@ -317,7 +317,7 @@ again."):
 try {
   await AuthService().sendPasswordReset(email);
   // "If an account exists for this email, a reset link was sent."
-} on PasswordResetException catch (e) {
+} on PasswordResetException on Object catch (e) {
   // show e.message
 }
 ```

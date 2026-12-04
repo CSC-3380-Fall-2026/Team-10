@@ -66,7 +66,7 @@ class AuthService {
   ///   try {
   ///     await AuthService().sendPasswordReset(email);
   ///     // show: "If an account exists for this email, a reset link was sent."
-  ///   } on PasswordResetException catch (e) {
+  ///   } on PasswordResetException on Object catch (e) {
   ///     // show: e.message
   ///   }
   ///
@@ -87,7 +87,7 @@ class AuthService {
 
     try {
       await _auth.sendPasswordResetEmail(email: trimmed);
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException on Object catch (e) {
       throw PasswordResetException(e.code, _friendlyResetMessage(e.code));
     } catch (_) {
       throw PasswordResetException('unknown', _friendlyResetMessage('unknown'));

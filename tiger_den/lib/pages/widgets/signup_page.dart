@@ -134,7 +134,7 @@ class _SignUpPageState extends State<SignUpPage> {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       final String message = 'An unexpected error occurred during sign up. Please try again.';
       setState(() => _errorMessage = message);

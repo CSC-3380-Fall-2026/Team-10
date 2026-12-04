@@ -133,7 +133,7 @@ class _ProfilePageState extends State<ProfilePage> {
         if (auth != null) {
           await auth.logOut();
         }
-      } catch (e) {
+      } on Object catch (e) {
         debugPrint('Sign out notice: $e');
       }
 
@@ -293,7 +293,7 @@ class _ProfilePageState extends State<ProfilePage> {
       _showMessage(isPending
           ? 'Join request cancelled.'
           : 'You left ${membership.orgName}.');
-    } catch (e) {
+    } on Object catch (e) {
       _showMessage('Could not leave the club: $e');
     }
   }
@@ -436,7 +436,7 @@ class _ProfilePageState extends State<ProfilePage> {
         if (auth != null) {
           await auth.logOut();
         }
-      } catch (e) {
+      } on Object catch (e) {
         debugPrint('Sign out notice: $e');
         _showMessage('Sign out unsuccessful. Try Logging in again if possible anyway.');
         success = false;

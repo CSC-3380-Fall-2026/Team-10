@@ -121,7 +121,7 @@ class EventEditFormState extends State<EventEditForm> {
         if (loaded != null) fillForm(loaded);
         isLoading = false;
       });
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       setState(() => isLoading = false);
       showMessage('Error loading event: $e');
@@ -170,7 +170,7 @@ class EventEditFormState extends State<EventEditForm> {
         return;
       }
       setState(() => selectedImage = compressed);
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -194,7 +194,7 @@ class EventEditFormState extends State<EventEditForm> {
       if (selectedImage != null) {
         try{
           newImageUrl = await imageService.uploadImageToImgbb(selectedImage);
-        } on Exception catch (e){
+        } on Exception catch(e){
           errorShown = true;
           String text = e.toString();
           ('Image Failed to Upload: $text');
@@ -275,7 +275,7 @@ class EventEditFormState extends State<EventEditForm> {
         });
       }
       showMessage('Event Updated Successfully!');
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Event Not Updated: Error saving event: $e');
     } finally {
       if (mounted) setState(() => isSaving = false);
@@ -294,7 +294,7 @@ class EventEditFormState extends State<EventEditForm> {
         selectedTags,
         category,
       );
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('Event saved, but the search index was not updated: $e');
     }
   }
