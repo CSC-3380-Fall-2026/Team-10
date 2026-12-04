@@ -104,13 +104,15 @@ class ImageService {
       return "";
     }
   }
-  ///Gets the image url from clubs , String banner
-  Future<String> getClubImageURL(String id) async {
+  ///Gets the image url from clubs 
+  Future<String> getClubImageURL(String id, bool isBanner) async {
     try {
       final Future<Organization?> cl = fireService.getOrganization(id);
       final Organization? club = await cl;
-      // if(banner)
-      return club!.bannerUrl!;
+      if(isBanner) {
+        return club!.bannerUrl!;
+      }
+      return club!.logoUrl!;
     } catch (e){
       print("error: failure to grab club image url;");
       return "";
