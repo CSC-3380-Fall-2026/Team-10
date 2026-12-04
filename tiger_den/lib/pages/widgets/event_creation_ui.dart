@@ -62,8 +62,10 @@ class EventCreationFormState extends State<EventCreationForm> {
   String category = "casual";
   ///Id for search index of event uploaded
   String searchIndexId = "";
-  ///Prevents spam clicking
+  ///Prevents spam clicking, mostly for image uploading sake, because isSaving covers form submission
   bool submitClicked = false;
+  /// Makes the button indicate it is saving, specfically for form uploading
+  bool isSaving = false;
 
   ///The selected starting date for the event
   DateTime? selectedStartDate;
@@ -202,7 +204,10 @@ class EventCreationFormState extends State<EventCreationForm> {
       }
       return;
     }
-
+    if (isSaving) return;
+    setState(() {
+      isSaving = true;
+    });
     try {
       final DateTime startDate = selectedStartDate ?? DateTime.now();
       final DateTime endDate = selectedEndDate ?? startDate;
@@ -281,6 +286,13 @@ class EventCreationFormState extends State<EventCreationForm> {
         );
       }
       searchService.deleteIndex(searchIndexId);
+    } finally {
+            if (mounted) {
+        setState(() {
+          isSaving = false;
+          submitClicked = false;
+        });
+      }
     }
   }
 
@@ -790,9 +802,17 @@ class EventCreationFormState extends State<EventCreationForm> {
                     }
                     if (selectedImage != null) {
                       debugPrint("Awaiting Image Upload");
-                      selectedImageUrl = await imageService.uploadImageToImgbb(selectedImage!);
-                      debugPrint("Image Uploaded");
-                      if (selectedImageUrl == null) {
+                      bool errPrinted = false;
+                      try{
+                        selectedImageUrl = await imageService.uploadImageToImgbb(selectedImage!);
+                      } on Exception catch(e){
+                        String text = e.toString();
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Image Failed to Upload: $text')));
+                        errPrinted = true;
+                      }
+                      debugPrint("Image tried uploading.");
+                      if (selectedImageUrl == null && !errPrinted) {
                         if(mounted){
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('ImageURL is null.')),
@@ -802,7 +822,7 @@ class EventCreationFormState extends State<EventCreationForm> {
                     }
                     debugPrint("Awaiting Upload");
                     await submitForm();
-                    submitClicked = false;
+                    
                     if(mounted){
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('Event Uploaded Successfully.')),
@@ -810,6 +830,7 @@ class EventCreationFormState extends State<EventCreationForm> {
                     }        
                     debugPrint("Event Tried Uploading");
                   } catch (e) {
+                    isSaving = false;
                     submitClicked = false;
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -820,12 +841,12 @@ class EventCreationFormState extends State<EventCreationForm> {
                 } else {
                   if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Still uploading form. Image Uploading Can Take  a Long Time.')),
+                        SnackBar(content: Text('Still uploading form. Image Uploading Can Take a Long Time.')),
                       );
                     }
                 }
               },
-              child: Text('Submit'),
+              child: Text(isSaving ? 'Creating...' : 'Create Event'),
             ),
           ],
         ),

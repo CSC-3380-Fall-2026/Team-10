@@ -191,21 +191,25 @@ class ClubEditFormState extends State<ClubEditForm> {
     try {
       String? newLogoUrl;
       String? newBannerUrl;
-      if (selectedLogo != null) {
-        newLogoUrl = await imageService.uploadImageToImgbb(selectedLogo);
-        if (newLogoUrl == null) {
-          showMessage('Logo upload failed. Club not saved.');
-          return;
+      try{
+        if (selectedLogo != null) {
+          newLogoUrl = await imageService.uploadImageToImgbb(selectedLogo);
+          if (newLogoUrl == null) {
+            showMessage('Logo upload failed. Club not saved.');
+            return;
+          }
         }
-      }
-      if (selectedBanner != null) {
-        newBannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
-        if (newBannerUrl == null) {
-          showMessage('Banner upload failed. Club not saved.');
-          return;
+        if (selectedBanner != null) {
+          newBannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
+          if (newBannerUrl == null) {
+            showMessage('Banner upload failed. Club not saved.');
+            return;
+          }
         }
+      } on Exception catch (e){
+        String text = e.toString();
+        showMessage('Image Failed to Upload: $text');
       }
-
       final String email = contactEmailController.text.trim();
       final String? meetingTime = selectedMeetingTime != null
           ? ClubOptions.formatTime(selectedMeetingTime!)
@@ -546,7 +550,7 @@ class ClubEditFormState extends State<ClubEditForm> {
   Widget buildSaveButton() {
     return ElevatedButton(
       onPressed: isSaving ? null : () async { await submitForm(); },
-      child: Text(isSaving ? 'Saving...' : 'Save'),
+      child: Text(isSaving ? 'Saving...' : 'Save Changes'),
     );
   }
 

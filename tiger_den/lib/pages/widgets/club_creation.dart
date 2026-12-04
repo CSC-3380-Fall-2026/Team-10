@@ -161,21 +161,25 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     try {
       String? logoUrl;
       String? bannerUrl;
-      if (selectedLogo != null) {
-        logoUrl = await imageService.uploadImageToImgbb(selectedLogo);
-        if (logoUrl == null) {
-          showMessage('Logo upload failed. Club not created.');
-          return;
+      try {
+        if (selectedLogo != null) {
+          logoUrl = await imageService.uploadImageToImgbb(selectedLogo);
+          if (logoUrl == null) {
+            showMessage('Logo upload failed. Club not created.');
+            return;
+          }
         }
-      }
-      if (selectedBanner != null) {
-        bannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
-        if (bannerUrl == null) {
-          showMessage('Banner upload failed. Club not created.');
-          return;
+        if (selectedBanner != null) {
+          bannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
+          if (bannerUrl == null) {
+            showMessage('Banner upload failed. Club not created.');
+            return;
+          }
         }
+      } on Exception catch (e){
+        String text = e.toString();
+        showMessage('Image Failed to Upload: $text');
       }
-
       final String email = contactEmailController.text.trim();
       final Organization newClub = Organization(
         id: '', // Firestore picks the ID

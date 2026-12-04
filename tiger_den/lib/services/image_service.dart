@@ -10,6 +10,7 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'dart:convert'; 
+import 'package:flutter/material.dart';
 
 ///Manages image compression and upload
 class ImageService {
@@ -85,6 +86,8 @@ class ImageService {
         } else {
           print("Failed to grab data from json");
           return null;}
+      }  on FormatException catch(e) {
+        throw FormatException('Unexpected Output. Imgbb is most likely down. Exact Error: $e');
       } catch (e) {
         print('Upload failed: $e');
         return null;
@@ -101,11 +104,12 @@ class ImageService {
       return "";
     }
   }
-  ///Gets the image url from clubs
+  ///Gets the image url from clubs , String banner
   Future<String> getClubImageURL(String id) async {
     try {
       final Future<Organization?> cl = fireService.getOrganization(id);
       final Organization? club = await cl;
+      // if(banner)
       return club!.bannerUrl!;
     } catch (e){
       print("error: failure to grab club image url;");
