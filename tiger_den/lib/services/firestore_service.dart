@@ -298,6 +298,7 @@ class FirestoreService {
     return ref.id;
   }
 
+
   Future<Event?> getEvent(String eventId) async {
     final DocumentSnapshot<Map<String, dynamic>> doc = await _events.doc(eventId).get();
     return doc.exists ? Event.fromDoc(doc) : null;
@@ -405,6 +406,21 @@ class FirestoreService {
   /// can still see "Cancelled" instead of it just vanishing.)
   Future<void> cancelEvent(String eventId) =>
       updateEvent(eventId, <String, dynamic>{'status': EventStatus.cancelled.name});
+
+// Allows users to set event visibility 
+   Future<void> setEventVisibility(
+
+      String eventId, String currentUserId, EventVisibility visibility) async {
+    final Event? event = await getEvent(eventId);
+    if (event == null) {
+      throw StateError('Event $eventId does not exist.');
+    }
+    if (event.createdBy != currentUserId) {
+      throw StateError('Only the event creator can change visibility.');
+    }
+    await updateEvent(
+        eventId, <String, dynamic>{'visibility': visibility.name});
+  }
 
   /// Permanently deletes an event. Note: Firestore does NOT delete
   /// subcollections automatically, so this removes attendees first.

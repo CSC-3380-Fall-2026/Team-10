@@ -66,6 +66,8 @@ class EventCreationFormState extends State<EventCreationForm> {
   bool submitClicked = false;
   /// Makes the button indicate it is saving, specfically for form uploading
   bool isSaving = false;
+  //Whether an event is public or private
+  bool isPublic = true;
 
   ///The selected starting date for the event
   DateTime? selectedStartDate;
@@ -260,19 +262,21 @@ class EventCreationFormState extends State<EventCreationForm> {
         minCapacity: int.tryParse(minCapController.text.trim()),
         tags: selectedTags,
         imageUrl: selectedImageUrl,
-        visibility: EventVisibility.public,
-        status: EventStatus.scheduled,
-      );
+        visibility: isPublic ? EventVisibility.public : EventVisibility.membersOnly,status: EventStatus.scheduled,
+       );
       
       String fireUploadID = await firestoreService.createEvent(newEvent);
-      String indexId = await searchService.createIndex(
-      "event", 
-      titleController.text.trim(),
-      descriptionController.text.trim(), 
-      fireUploadID, 
-      selectedTags, 
-      category); 
-      searchIndexId = indexId;
+      if (isPublic) {
+        String indexId = await searchService.createIndex(
+          "event",
+          titleController.text.trim(),
+          descriptionController.text.trim(),
+          fireUploadID,
+          selectedTags,
+          category,
+        );
+        searchIndexId = indexId;
+      }
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -760,6 +764,25 @@ class EventCreationFormState extends State<EventCreationForm> {
     );
   }
 
+  ///Checkbox for if a event is public or private.
+  Widget buildIsPublicRow() {
+    return Row(
+      children: <Widget>[
+        Checkbox(
+          checkColor: Colors.white,
+          fillColor: WidgetStateProperty.resolveWith(checkBoxGetColor),
+          value: isPublic,
+          onChanged: (bool? value) {
+            setState(() {
+              isPublic = value ?? true;
+            });
+          },
+        ),
+        const Text('Public event (anyone can find it)'),
+      ],
+    );
+  }
+
   ///Builds the form 
   @override
   Widget build(BuildContext context) {
@@ -779,6 +802,7 @@ class EventCreationFormState extends State<EventCreationForm> {
             buildEventTypeDropdown(),
             buildClubDropdown(),
             buildTagsDropdown(),
+            buildIsPublicRow(),
             ElevatedButton(
               onPressed: () async {
                 if(!submitClicked){
