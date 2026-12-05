@@ -321,6 +321,21 @@ class FirestoreService {
               e.status != EventStatus.cancelled)
           .toList());
 
+  /// All public, not-cancelled events (excluding private/members-only events),
+  /// sorted soonest first. Used by the home screen.
+  Stream<List<Event>> streamPublicEvents() => _events
+      .snapshots()
+      .map((QuerySnapshot<Map<String, dynamic>> snap) {
+        final List<Event> list = snap.docs
+            .map(Event.fromDoc)
+            .where((Event e) =>
+                e.visibility == EventVisibility.public &&
+                e.status != EventStatus.cancelled)
+            .toList();
+        list.sort((Event a, Event b) => a.startTime.compareTo(b.startTime));
+        return list;
+      });
+
   /// All events belonging to one club, soonest first.
   Stream<List<Event>> streamOrgEvents(String orgId) => _events
       .where('organizationId', isEqualTo: orgId)
