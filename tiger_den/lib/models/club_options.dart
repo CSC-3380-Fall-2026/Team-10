@@ -8,7 +8,7 @@ class ClubOptions {
   /// The categories a club can pick from.
   static const List<String> categories = <String>[
     'official',
-    'casual',
+    'casual'
   ];
 
   /// The days a club can say it meets on.

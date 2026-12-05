@@ -257,9 +257,9 @@ class SearchPageState extends State<SearchPage> {
       cat.add("official");
       tag.remove("official");
     } 
-    if (currentFilters.contains("unofficial")) {
-      cat.add("unofficial");
-      tag.remove("unofficial");
+    if (currentFilters.contains("casual")) {
+      cat.add("casual");
+      tag.remove("casual");
     }
 
     List<Map<String, dynamic>>? results = await searchService.search(input: input, category: cat, selectedTags: tag);
