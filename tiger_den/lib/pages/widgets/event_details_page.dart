@@ -9,8 +9,8 @@ import '../../services/session_service.dart';
 
 /// Shows one event's details and lets the logged-in user RSVP.
 ///
-/// Open it from anywhere with:
-///   EventDetailsPage.open(context, eventId);
+/// Open it with:
+///  EventDetailsPage.open(context, eventId);
 ///
 /// RSVPing ("Going") adds the event to the user's calendar and updates the
 /// "X going" count; "Cancel RSVP" removes both. The page updates live.
@@ -19,10 +19,10 @@ import '../../services/session_service.dart';
 /// [currentUserId] to act as a specific user instead (used for testing).
 class EventDetailsPage extends StatefulWidget {
   const EventDetailsPage({
-    super.key,
-    required this.eventId,
-    this.currentUserId,
-    this.firestoreService,
+    Key? super.key,
+    required String this.eventId,
+    String? this.currentUserId,
+    FirestoreService? this.firestoreService,
   });
 
   final String eventId;
@@ -95,7 +95,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
       }
       await _db.rsvp(event, user, RsvpStatus.going);
       _showMessage('You\'re going! It\'s been added to your calendar.');
-    } catch (e) {
+    } on Object catch (e) {
       _showMessage('Could not RSVP: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -109,7 +109,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
     try {
       await _db.cancelRsvp(event.id, uid);
       _showMessage('RSVP cancelled. It\'s been removed from your calendar.');
-    } catch (e) {
+    } on Object catch (e) {
       _showMessage('Could not cancel your RSVP: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -121,8 +121,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
   // ---------------------------------------------------------------------------
 
   static const List<String> _weekdays = <String>[
-    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
-    'Sunday',
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
   ];
   static const List<String> _months = <String>[
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -130,8 +129,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
   ];
 
   String _formatDay(DateTime date) =>
-      '${_weekdays[date.weekday - 1]}, ${_months[date.month - 1]} '
-      '${date.day}, ${date.year}';
+      '${_weekdays[date.weekday - 1]}, ${_months[date.month - 1]} ${date.day}, ${date.year}';
 
   String _formatTime(DateTime date) {
     final int hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
@@ -143,24 +141,22 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  /// e.g. "Friday, Nov 27, 2026 · 6:00 PM – 8:00 PM"
+  /// e.g. "Friday, Nov 27, 2026 · 6:00 PM - 8:00 PM"
   String _formatWhen(Event event) {
     final DateTime start = event.startTime;
     final DateTime end = event.endTime;
     if (event.allDay) {
       return _sameDay(start, end)
           ? '${_formatDay(start)} · All day'
-          : '${_formatDay(start)} – ${_formatDay(end)} · All day';
+          : '${_formatDay(start)} - ${_formatDay(end)} · All day';
     }
     if (_sameDay(start, end)) {
-      return '${_formatDay(start)} · ${_formatTime(start)} – '
-          '${_formatTime(end)}';
+      return '${_formatDay(start)} · ${_formatTime(start)} - ${_formatTime(end)}';
     }
-    return '${_formatDay(start)} ${_formatTime(start)} – '
-        '${_formatDay(end)} ${_formatTime(end)}';
+    return '${_formatDay(start)} ${_formatTime(start)} - ${_formatDay(end)} ${_formatTime(end)}';
   }
 
-  // ---------------------------------------------------------------------------
+  // --------------------------------------------------------------------------
   // Build
   // ---------------------------------------------------------------------------
 
@@ -219,9 +215,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
                 child: Image.network(
                   imageUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (BuildContext context, Object error,
-                          StackTrace? stack) =>
-                      const SizedBox.shrink(),
+                  errorBuilder: (BuildContext context, Object error, StackTrace? stack) => const SizedBox.shrink(),
                 ),
               ),
             ),
@@ -238,8 +232,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
             runSpacing: style.spaceExtraSmall,
             children: <Widget>[
               _buildChip(isOfficial ? 'Official club event' : 'Student event'),
-              if (event.organizationName != null &&
-                  event.organizationName!.isNotEmpty)
+              if (event.organizationName != null && event.organizationName!.isNotEmpty)
                 _buildChip('Hosted by ${event.organizationName}'),
             ],
           ),

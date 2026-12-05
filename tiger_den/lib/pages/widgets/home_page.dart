@@ -15,7 +15,7 @@ class EventInfo {
   final String imagePath;
   final String eventName;
 
-  EventInfo({required this.imagePath, required this.eventName});
+  EventInfo({required String this.imagePath, required String this.eventName});
 }
 
 // Club Info class for bottom slideshow
@@ -23,11 +23,11 @@ class ClubInfo {
   final String imagePath;
   final String clubName;
 
-  ClubInfo({required this.imagePath, required this.clubName});
+  ClubInfo({required String this.imagePath, required String this.clubName});
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({Key? super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();

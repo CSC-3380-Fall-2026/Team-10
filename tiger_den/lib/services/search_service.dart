@@ -51,7 +51,7 @@ class SearchService {
       }
     return client; 
   }
-  ///Creates and index for searching. Neccessary for every time an event or club is added. type refers to event vs club, category is official vs unofficial 
+  ///Creates and index for searching. Neccessary for every time an event or club is added. type refers to event vs club, category is official vs casual 
   ///When u want to edit an index, use this. 
   Future<String> createIndex(String type, String title, String description, String id, List<String>tags, String category) async {
     try {
@@ -69,7 +69,7 @@ class SearchService {
       );
       await client!.waitTask(indexName: 'project_SEARCH', taskID: response.taskID);
       print("Successfully indexed to Algolia via SearchClient!");
-  } catch (e) {
+  } on Object catch (e) {
     print("Algolia indexing failed: $e");
     return "";
   }
@@ -87,7 +87,7 @@ class SearchService {
         objectID: indexId,
       );
       print("Successfully deleted from Algolia!");
-    } catch (e) {
+    } on Object catch (e) {
       print("Delete failed: $e");
     }
   }
@@ -149,19 +149,19 @@ class SearchService {
         ],
       );
       SearchResponses searchResponse = await client!.search(searchMethodParams: searchParams);
-      var result = searchResponse.results.first;
+      dynamic result = searchResponse.results.first;
       if (result.isNotEmpty) {
-        var hits = result['hits'];
+        dynamic hits = result['hits'];
         List<SearchResult> cleanedResults = <SearchResult>[];
         if (hits != null) {
-          for (var hit in hits) {
+          for (dynamic hit in hits) {
             
             cleanedResults.add(hit); 
           }
         }
         return cleanedResults;
       }
-    } catch (e) {
+    } on Object catch (e) {
       print("Search Failed: $e");
       return <SearchResult>[];
     }

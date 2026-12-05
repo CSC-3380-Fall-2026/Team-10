@@ -25,24 +25,25 @@ class EventLocation {
     String? this.meetingUrl,
   });
 
-  factory EventLocation.fromMap(dynamic raw) {
-    final Map<String, dynamic> m = dynamicMap(raw);
+  factory EventLocation.fromMap(Object? raw) {
+    final Map<String, Object?> m = objectMap(raw); 
     return EventLocation(
-      name: m['name'] ?? '',
-      address: m['address'],
-      geo: m['geo'] is GeoPoint ? m['geo'] : null,
-      isVirtual: m['isVirtual'] ?? false,
-      meetingUrl: m['meetingUrl'],
+      name: m['name'] as String? ?? '',
+      address: m['address'] as String?,
+      geo: m['geo'] is GeoPoint ? m['geo'] as GeoPoint : null,
+      isVirtual: m['isVirtual'] as bool? ?? false,
+      meetingUrl: m['meetingUrl'] as String?,
     );
   }
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
+  Map<String, Object?> toMap() => <String, Object?>{
         'name': name,
         'address': address,
         'geo': geo,
         'isVirtual': isVirtual,
         'meetingUrl': meetingUrl,
       };
+
 }
 
 /// An event. Publicly visible, but owned by the user in [createdBy]
@@ -86,29 +87,29 @@ class Event {
   final DateTime? updatedAt;
 
   Event({
-    required this.id,
-    required this.title,
-    required this.createdBy,
-    required this.startTime,
-    required this.endTime,
-    required this.location,
-    this.description = '',
-    this.category = '',
-    this.tags = const <String>[],
-    this.imageUrl,
-    this.organizationId,
-    this.organizationName,
-    this.hostIds = const <String>[],
-    this.allDay = false,
-    this.timezone = 'America/Chicago',
-    this.capacity,
+    required String this.id,
+    required String this.title,
+    required String this.createdBy,
+    required DateTime this.startTime,
+    required DateTime this.endTime,
+    required EventLocation this.location,
+    String this.description = '',
+    String this.category = '',
+    List<String> this.tags = const <String>[],
+    String? this.imageUrl,
+    String? this.organizationId,
+    String? this.organizationName,
+    List<String> this.hostIds = const <String>[],
+    bool this.allDay = false,
+    String this.timezone = 'America/Chicago',
+    int? this.capacity,
     int? this.minCapacity,
-    this.attendeeCount = 0,
-    this.visibility = EventVisibility.public,
-    this.status = EventStatus.scheduled,
-    this.recurrence,
-    this.createdAt,
-    this.updatedAt,
+    int this.attendeeCount = 0,
+    EventVisibility this.visibility = EventVisibility.public,
+    EventStatus this.status = EventStatus.scheduled,
+    String? this.recurrence,
+    DateTime? this.createdAt,
+    DateTime? this.updatedAt,
   });
 
   factory Event.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -174,10 +175,10 @@ class Attendee {
   final DateTime? rsvpAt;
 
   Attendee({
-    required this.userId,
-    required this.displayName,
-    this.status = RsvpStatus.going,
-    this.rsvpAt,
+    required String this.userId,
+    required String this.displayName,
+    RsvpStatus this.status = RsvpStatus.going,
+    DateTime? this.rsvpAt,
   });
 
   factory Attendee.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {

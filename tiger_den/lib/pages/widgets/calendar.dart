@@ -15,7 +15,7 @@ import 'event_details_page.dart';
 /// By default it shows whoever is logged in (SessionService). Pass
 /// [currentUserId] to show a specific user's calendar instead (e.g. in tests).
 class Calendar extends StatefulWidget {
-  const Calendar({super.key, this.currentUserId, this.firestoreService});
+  const Calendar({Key? super.key, this.currentUserId, this.firestoreService});
 
   /// Whose calendar to show. Null = the logged-in user.
   final String? currentUserId;

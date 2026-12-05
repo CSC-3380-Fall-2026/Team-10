@@ -28,7 +28,7 @@ void main() async {
   
   try {
   await dotenv.load(fileName: ".env");
-  } catch (e) {
+  } on Object catch (e) {
     debugPrint("Warning: Could not load .env file: $e");
   }
  

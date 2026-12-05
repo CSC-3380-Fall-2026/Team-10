@@ -29,7 +29,7 @@ Future<void> main() async {
 }
 
 class SessionTestPage extends StatefulWidget {
-  const SessionTestPage({super.key});
+  const SessionTestPage({Key? super.key});
 
   @override
   State<SessionTestPage> createState() => _SessionTestPageState();
@@ -86,7 +86,7 @@ class _SessionTestPageState extends State<SessionTestPage> {
       appBar: AppBar(title: const Text('Session Test (dev only)')),
       body: ListenableBuilder(
         listenable: Listenable.merge(<Listenable?>[_session, _me]),
-        builder: (BuildContext context, _) {
+        builder: (BuildContext context, Widget? _) {
           if (!_session.isReady) {
             return const Center(child: CircularProgressIndicator());
           }

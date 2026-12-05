@@ -6,9 +6,9 @@ import 'login_page.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({
-    super.key,
-    this.onPasswordResetSuccess,
-    this.onNavigateToLogin,
+    Key? super.key,
+    VoidCallback? this.onPasswordResetSuccess,
+    VoidCallback? this.onNavigateToLogin,
   });
 
   /// Optional callback invoked after successful password reset request.
@@ -88,7 +88,7 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
           backgroundColor: Colors.green.shade700,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       final String message = 'Error: $e\nAn unexpected error occurred. Please try again.';
       setState(() => errorMessage = message);

@@ -27,7 +27,7 @@ Future<void> main() async {
   );
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
-  } catch (e) {
+  } on Object catch (e) {
     debugPrint('Warning: Could not load .env file: $e');
   }
   runApp(
@@ -43,7 +43,7 @@ Future<void> main() async {
 }
 
 class ProfileTestPage extends StatefulWidget {
-  const ProfileTestPage({super.key});
+  const ProfileTestPage({Key? super.key});
 
   @override
   State<ProfileTestPage> createState() => _ProfileTestPageState();

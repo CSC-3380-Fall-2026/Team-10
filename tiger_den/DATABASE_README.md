@@ -241,7 +241,7 @@ await session.logOut();
 // Rebuild a widget whenever someone logs in or out:
 ListenableBuilder(
   listenable: SessionService.instance,
-  builder: (context, _) => Text(SessionService.instance.currentUid ?? 'Logged out'),
+  builder: (context, type _) => Text(SessionService.instance.currentUid ?? 'Logged out'),
 );
 ```
 
@@ -288,7 +288,7 @@ me.isMissingProfile;    // logged in, but no users/{uid} document exists
 // Rebuild a widget when the profile loads or changes:
 ListenableBuilder(
   listenable: CurrentUserService.instance,
-  builder: (context, _) =>
+  builder: (context, type _) =>
       Text(CurrentUserService.instance.user?.displayName ?? 'Guest'),
 );
 ```
@@ -317,7 +317,7 @@ again."):
 try {
   await AuthService().sendPasswordReset(email);
   // "If an account exists for this email, a reset link was sent."
-} on PasswordResetException catch (e) {
+} on PasswordResetException on Object catch (e) {
   // show e.message
 }
 ```

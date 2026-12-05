@@ -35,7 +35,7 @@ Future<void> main() async {
 }
 
 class CalendarTestPage extends StatefulWidget {
-  const CalendarTestPage({super.key});
+  const CalendarTestPage({Key? super.key});
 
   @override
   State<CalendarTestPage> createState() => _CalendarTestPageState();

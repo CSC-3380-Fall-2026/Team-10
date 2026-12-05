@@ -23,16 +23,16 @@ class CalendarEntry {
   final String? color; // e.g. '#4A90E2'
 
   CalendarEntry({
-    required this.id,
-    required this.title,
-    required this.startTime,
-    required this.endTime,
-    this.eventId,
-    this.allDay = false,
-    this.location,
-    this.type = CalendarEntryType.personal,
-    this.reminderMinutesBefore,
-    this.color,
+    required String this.id,
+    required String this.title,
+    required DateTime this.startTime,
+    required DateTime this.endTime,
+    String? this.eventId,
+    bool this.allDay = false,
+    String? this.location,
+    CalendarEntryType this.type = CalendarEntryType.personal,
+    int? this.reminderMinutesBefore,
+    String? this.color,
   });
 
   factory CalendarEntry.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
