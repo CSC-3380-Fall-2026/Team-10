@@ -39,15 +39,15 @@ class ProfilePage extends StatefulWidget {
   final String? currentUserId;
 
   const ProfilePage({
-    super.key,
-    this.initialUser,
-    this.initialClubs,
-    this.initialEvents,
-    this.authService,
-    this.firestoreService,
-    this.onSignOut,
-    this.currentUserId,
-  });
+    Key? super.key,
+    AppUser? this.initialUser,
+    List<String>? this.initialClubs,
+    List<String>? this.initialEvents,
+    AuthService? this.authService,
+    FirestoreService? this.firestoreService,
+    VoidCallback? this.onSignOut,
+    String? this.currentUserId,
+    });
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -61,7 +61,7 @@ class _ProfilePageState extends State<ProfilePage> {
     if (widget.authService != null) return widget.authService;
     try {
       return _authServiceInstance ??= AuthService();
-    } catch (_) {
+    } on Object catch (e) {
       return null;
     }
   }
@@ -70,7 +70,7 @@ class _ProfilePageState extends State<ProfilePage> {
     if (widget.firestoreService != null) return widget.firestoreService;
     try {
       return _firestoreServiceInstance ??= FirestoreService();
-    } catch (_) {
+    } on Object catch (e) {
       return null;
     }
   }
@@ -99,7 +99,7 @@ class _ProfilePageState extends State<ProfilePage> {
     } else if (widget.initialUser == null) {
       try {
         _currentUserService = CurrentUserService.instance;
-      } catch (_) {
+      } on Object catch (e) {
         _currentUserService = null;
       }
     }
@@ -133,7 +133,7 @@ class _ProfilePageState extends State<ProfilePage> {
         if (auth != null) {
           await auth.logOut();
         }
-      } catch (e) {
+      } on Object catch (e) {
         debugPrint('Sign out notice: $e');
       }
 
@@ -293,7 +293,7 @@ class _ProfilePageState extends State<ProfilePage> {
       _showMessage(isPending
           ? 'Join request cancelled.'
           : 'You left ${membership.orgName}.');
-    } catch (e) {
+    } on Object catch (e) {
       _showMessage('Could not leave the club: $e');
     }
   }
@@ -436,7 +436,7 @@ class _ProfilePageState extends State<ProfilePage> {
         if (auth != null) {
           await auth.logOut();
         }
-      } catch (e) {
+      } on Object catch (e) {
         debugPrint('Sign out notice: $e');
         _showMessage('Sign out unsuccessful. Try Logging in again if possible anyway.');
         success = false;
@@ -894,10 +894,10 @@ class _ProfilePageState extends State<ProfilePage> {
 /// What one club/event card shows, and what tapping it does
 class _CardData {
   const _CardData({
-    required this.title,
-    this.subtitle,
-    this.tag,
-    this.onTap,
+    required String this.title,
+    String? this.subtitle,
+    String? this.tag,
+    FutureOr<void> Function()? this.onTap,
   });
 
   final String title;

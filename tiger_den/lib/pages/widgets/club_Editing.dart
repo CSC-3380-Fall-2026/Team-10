@@ -22,12 +22,12 @@ class ClubEditForm extends StatefulWidget {
   final ImagePicker? imagePicker;
 
   const ClubEditForm({
-    super.key,
-    required this.orgId,
-    required this.currentUserId,
-    this.firestoreService,
-    this.imageService,
-    this.imagePicker,
+    Key? super.key,
+    required String this.orgId,
+    required String this.currentUserId,
+    FirestoreService? this.firestoreService,
+    ImageService? this.imageService,
+    ImagePicker? this.imagePicker,
   });
 
   @override
@@ -98,7 +98,7 @@ class ClubEditFormState extends State<ClubEditForm> {
         if (org != null) fillForm(org);
         isLoading = false;
       });
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       setState(() {
         isLoading = false;
@@ -160,7 +160,7 @@ class ClubEditFormState extends State<ClubEditForm> {
           selectedBanner = compressed;
         }
       });
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -206,7 +206,7 @@ class ClubEditFormState extends State<ClubEditForm> {
             return;
           }
         }
-      } on Exception catch (e){
+      } on Exception catch(e){
         String text = e.toString();
         showMessage('Image Failed to Upload: $text');
       }
@@ -249,7 +249,7 @@ class ClubEditFormState extends State<ClubEditForm> {
         });
       }
       showMessage('Club Updated Successfully!');
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Club Not Updated: Error saving club: $e');
     } finally {
       if (mounted) {
@@ -271,10 +271,10 @@ class ClubEditFormState extends State<ClubEditForm> {
         changes['name'] as String,
         changes['description'] as String,
         widget.orgId,
-        List<String>.from(changes['tags'] as List),
+        List<String>.from(changes['tags'] as List<Object?>),
         'official',
       );
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('Club saved, but the search index was not updated: $e');
     }
   }
@@ -289,7 +289,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((_) {});
+    imageService.cleanUp().catchError((dynamic _) {});
     super.dispose();
   }
 
@@ -312,7 +312,7 @@ class ClubEditFormState extends State<ClubEditForm> {
       preview = Image.network(
         currentUrl,
         fit: BoxFit.contain,
-        errorBuilder: (_, _, _) => Text('Current $label could not load.'),
+        errorBuilder: (BuildContext _, Object _, StackTrace? _) => Text('Current $label could not load.'),
       );
     } else {
       preview = Text('No $label. Tap to add one. (Optional)');
@@ -366,7 +366,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     final List<String> options =
         ClubOptions.withCurrent(ClubOptions.categories, selectedCategory);
     return FormField<String>(
-      validator: (_) =>
+      validator: (String? _) =>
           selectedCategory == null ? 'Select a category for this club' : null,
       builder: (FormFieldState<String> state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,7 +401,7 @@ class ClubEditFormState extends State<ClubEditForm> {
       controller: tagsController,
       fieldDecoration: FieldDecoration(hintText: 'Select Tags'),
       items: options
-          .map((String tag) => DropdownItem(
+          .map((String tag) => DropdownItem<String>(
                 label: tag,
                 value: tag,
                 selected: selectedTags.contains(tag),

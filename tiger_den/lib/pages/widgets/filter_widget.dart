@@ -7,12 +7,12 @@ class FilterWidget extends StatefulWidget {
   /// List of already selected filters 
   final List<String> alreadySelected;
   /// Callback 
-  final Function(List<String>) onFiltersSubmitted; 
+  final void Function(List<String>) onFiltersSubmitted;
 
   const FilterWidget({ 
     Key? super.key,
     required List<String> this.alreadySelected,
-    required dynamic Function(List<String>) this.onFiltersSubmitted,
+    required void Function(List<String>) this.onFiltersSubmitted,
     });
   
 @override
@@ -34,9 +34,9 @@ class FilterWidgetState extends State<FilterWidget> {
   @override
   void initState() {
     super.initState(); 
-    availableTags = List.from(tagService.fetchTags()); 
-    selectedFilters = List.from(widget.alreadySelected);
-    orderedTags = Map.from(tagService.fetchCatTags());
+    availableTags = List<String>.from(tagService.fetchTags()); 
+    selectedFilters = List<String>.from(widget.alreadySelected);
+    orderedTags = Map<String, List<String>>.from(tagService.fetchCatTags());
     updateSelectAll();
   }
   ///Disposes scroll controller when page closes
@@ -290,13 +290,3 @@ Widget selectAll() {
 ///everything checked by default
 ///select/deselect everything
 
-
-
-          //  Padding(
-          //   padding: EdgeInsets.all(context.style.spaceSmall),
-          //   child: showTitleAndList("Category:", listCategories(), context),
-          // ),
-          // Padding(
-          //   padding: EdgeInsets.all(context.style.spaceSmall),
-          //   child: showTitleAndList("Tags:", listTags(), context),
-          // )

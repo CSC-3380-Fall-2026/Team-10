@@ -26,7 +26,7 @@ Future<void> main() async {
   );
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
-  } catch (e) {
+  } on Object catch (e) {
     debugPrint('Warning: Could not load .env file: $e');
   }
   runApp(const MaterialApp(
@@ -36,7 +36,7 @@ Future<void> main() async {
 }
 
 class EventEditTestPage extends StatefulWidget {
-  const EventEditTestPage({super.key});
+  const EventEditTestPage({Key? super.key});
 
   @override
   State<EventEditTestPage> createState() => _EventEditTestPageState();
@@ -64,8 +64,8 @@ class _EventEditTestPageState extends State<EventEditTestPage> {
       .map((QuerySnapshot<Map<String, dynamic>> snap) => snap.docs.map(Event.fromDoc).toList());
 
   void _openEditor(Event event) {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Scaffold(
+    Navigator.of(context).push(MaterialPageRoute<dynamic>(
+      builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: Text('Edit: ${event.title}')),
         body: SafeArea(
           child: Padding(
@@ -89,7 +89,7 @@ class _EventEditTestPageState extends State<EventEditTestPage> {
             decoration: const InputDecoration(labelText: 'Test as'),
             items: <DropdownMenuItem<String>>[
               for (final MapEntry<String, String> entry in _testUsers.entries)
-                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+                DropdownMenuItem<String>(value: entry.key, child: Text(entry.value)),
             ],
             onChanged: (String? value) => setState(() => _userId = value!),
           ),

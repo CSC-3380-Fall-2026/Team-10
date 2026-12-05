@@ -41,7 +41,7 @@ Future<void> main() async {
 }
 
 class ClubPageTestPage extends StatefulWidget {
-  const ClubPageTestPage({super.key});
+  const ClubPageTestPage({Key? super.key});
 
   @override
   State<ClubPageTestPage> createState() => _ClubPageTestPageState();

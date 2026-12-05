@@ -20,10 +20,10 @@ import '../../services/session_service.dart';
 /// [currentUserId] to act as a specific user instead (used for testing).
 class ClubPage extends StatefulWidget {
   const ClubPage({
-    super.key,
-    required this.orgId,
-    this.currentUserId,
-    this.firestoreService,
+    Key? super.key,
+    required String this.orgId,
+    String? this.currentUserId,
+    FirestoreService? this.firestoreService,
   });
 
   final String orgId;
@@ -98,7 +98,7 @@ class _ClubPageState extends State<ClubPage> {
       _showMessage(club.requiresApproval
           ? 'Request sent. The club\'s admins will review it.'
           : 'You joined ${club.name}!');
-    } catch (e) {
+    } on Object catch (e) {
       _showMessage('Could not join the club: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -134,7 +134,7 @@ class _ClubPageState extends State<ClubPage> {
       await _db.leaveOrganization(club.id, uid);
       _showMessage(
           isPending ? 'Join request cancelled.' : 'You left ${club.name}.');
-    } catch (e) {
+    } on Object catch (e) {
       _showMessage('Could not leave the club: $e');
     } finally {
       if (mounted) setState(() => _busy = false);

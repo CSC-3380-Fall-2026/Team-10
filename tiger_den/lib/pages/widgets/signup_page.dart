@@ -9,10 +9,10 @@ import 'login_page.dart';
 /// The sign-up screen for Tiger Den.
 class SignUpPage extends StatefulWidget {
   const SignUpPage({
-    super.key,
-    this.onSignUpSuccess,
-    this.onNavigateToLogin,
-    this.authService,
+    Key? super.key,
+    VoidCallback? this.onSignUpSuccess,
+    VoidCallback? this.onNavigateToLogin,
+    AuthService? this.authService,
   });
 
   /// Optional callback invoked after successful sign-up and profile creation.
@@ -134,7 +134,7 @@ class _SignUpPageState extends State<SignUpPage> {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       final String message = 'An unexpected error occurred during sign up. Please try again.';
       setState(() => _errorMessage = message);
@@ -330,7 +330,7 @@ class _SignUpPageState extends State<SignUpPage> {
                           obscureText: !_isPasswordVisible,
                           textInputAction: TextInputAction.done,
                           enabled: !_isLoading,
-                          onFieldSubmitted: (_) => _submitSignUpForm(),
+                          onFieldSubmitted: (String _) => _submitSignUpForm(),
                           decoration: InputDecoration(
                             labelText: 'Password',
                             hintText: 'Create a password (min. 6 characters)',

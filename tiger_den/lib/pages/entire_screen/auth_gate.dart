@@ -6,9 +6,7 @@ import '../widgets/login_page.dart';
 
 /// Route names used by [TigerDenApp] to distinguish public authentication
 /// screens from protected screens that require a logged-in user.
-class AuthRoutes {
-  AuthRoutes._();
-
+abstract final class AuthRoutes {
   static const String loading = '/auth-loading';
   static const String login = '/login';
   static const String signUp = '/signup';
@@ -25,11 +23,13 @@ class AuthRoutes {
       routeName != null && publicRoutes.contains(routeName);
 }
 
+
+
 /// Tracks the stack of [PageRoute]s on the app's [Navigator] (ignoring popups
 /// such as dialogs and bottom sheets) so [TigerDenApp] always knows whether
 /// the currently visible screen requires authentication.
 class AuthRedirectObserver extends NavigatorObserver {
-  AuthRedirectObserver({required this.onRouteChanged});
+  AuthRedirectObserver({required VoidCallback this.onRouteChanged});
 
   final VoidCallback onRouteChanged;
   final List<PageRoute<dynamic>> _pageStack = <PageRoute<dynamic>>[];
@@ -95,12 +95,12 @@ class AuthRedirectObserver extends NavigatorObserver {
 ///   from the auth screens to [home].
 class TigerDenApp extends StatefulWidget {
   const TigerDenApp({
-    super.key,
-    required this.home,
-    this.initialPublicPage,
-    this.initialPublicRouteName,
-    this.debugShowCheckedModeBanner = false,
-    this.sessionService,
+    Key? super.key,
+    required Widget this.home,
+    Widget? this.initialPublicPage,
+    String? this.initialPublicRouteName,
+    bool this.debugShowCheckedModeBanner = false,
+    SessionService? this.sessionService,
   });
 
   /// The page shown once a user is logged in.
@@ -149,7 +149,7 @@ class _TigerDenAppState extends State<TigerDenApp> {
   void _scheduleAuthCheck() {
     if (_redirectScheduled) return;
     _redirectScheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       _redirectScheduled = false;
       if (!mounted) return;
       _enforceAuthState();

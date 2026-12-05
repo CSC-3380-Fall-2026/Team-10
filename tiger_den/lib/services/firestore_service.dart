@@ -147,7 +147,7 @@ class FirestoreService {
       String orgId, Map<String, dynamic> changes) async {
     final DocumentReference<Map<String, dynamic>> orgRef = _orgs.doc(orgId);
 
-    final newName = changes['name'];
+    final dynamic newName = changes['name'];
     String? oldName;
     if (newName is String) {
       final DocumentSnapshot<Map<String, dynamic>> current = await orgRef.get();
@@ -173,11 +173,11 @@ class FirestoreService {
         await _events.where('organizationId', isEqualTo: orgId).get();
     final QuerySnapshot<Map<String, dynamic>> members = await _orgMembers(orgId).get();
 
-    final List<MapEntry<DocumentReference<Object?>, Map<String, dynamic>>> refsAndChanges = <MapEntry<DocumentReference, Map<String, dynamic>>>[
+    final List<MapEntry<DocumentReference<Object?>, Map<String, dynamic>>> refsAndChanges = <MapEntry<DocumentReference<Object?>, Map<String, dynamic>>>[
       for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in events.docs)
-        MapEntry(doc.reference, <String, dynamic>{'organizationName': newName}),
+        MapEntry<DocumentReference<Object?>, Map<String, dynamic>>(doc.reference, <String, dynamic>{'organizationName': newName}),
       for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in members.docs)
-        MapEntry(_userMemberships(doc.id).doc(orgId), <String, dynamic>{'orgName': newName}),
+        MapEntry<DocumentReference<Object?>, Map<String, dynamic>>(_userMemberships(doc.id).doc(orgId), <String, dynamic>{'orgName': newName}),
     ];
 
     // A Firestore batch holds at most 500 writes, so commit in chunks.
@@ -372,7 +372,7 @@ class FirestoreService {
     for (final String field in const <String>['title', 'startTime', 'endTime', 'allDay']) {
       if (eventChanges.containsKey(field)) result[field] = eventChanges[field];
     }
-    final location = eventChanges['location'];
+    final dynamic location = eventChanges['location'];
     if (location is Map) {
       result['location'] = location['name']; // calendar stores just the name
     }

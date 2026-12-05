@@ -20,10 +20,10 @@ class Session {
   final DateTime startedAt;
 
   const Session({
-    required this.uid,
-    required this.sessionId,
-    required this.startedAt,
-    this.email,
+    required String this.uid,
+    required String this.sessionId,
+    required DateTime this.startedAt,
+    String? this.email,
   });
 }
 
@@ -41,12 +41,7 @@ class Session {
 ///   await session.logIn(email, password);
 ///   await session.logOut();
 ///
-/// To rebuild a widget when someone logs in or out:
-///   ListenableBuilder(
-///     listenable: SessionService.instance,
-///     builder: (context, _) => Text(SessionService.instance.currentUid ?? 'Logged out'),
-///   );
-///
+
 /// Note: only use this AFTER `Firebase.initializeApp(...)` has run in main().
 class SessionService extends ChangeNotifier {
   SessionService._() : _auth = FirebaseAuth.instance {
@@ -71,8 +66,7 @@ class SessionService extends ChangeNotifier {
   String? get currentUid => _session?.uid;
 
   /// False for a brief moment at app start while Firebase checks for a saved
-  /// login. Screens can show a loading spinner until this is true, instead of
-  /// flashing the login screen for a user who is already logged in.
+  /// login. Screens can show a loading spinner until this is true, instead of flashing the login screen for a user who is already logged in.
   bool get isReady => _isReady;
 
   /// Logs in with email and password. Firebase starts the session, and
@@ -106,7 +100,7 @@ class SessionService extends ChangeNotifier {
 
   static String _newSessionId() {
     final Random random = Random.secure();
-    return List.generate(16, (_) => random.nextInt(16).toRadixString(16))
+    return List<String>.generate(16, (int _) => random.nextInt(16).toRadixString(16))
         .join();
   }
 

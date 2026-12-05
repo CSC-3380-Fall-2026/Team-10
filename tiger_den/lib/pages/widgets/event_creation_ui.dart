@@ -14,8 +14,8 @@ import '../../services/tag_service.dart';
 class EventCreationForm extends StatefulWidget {
   final String currentUserId;
   const EventCreationForm({
-    super.key,
-    required this.currentUserId,
+    Key? super.key,
+    required String this.currentUserId,
   });
 
   @override
@@ -170,7 +170,7 @@ class EventCreationFormState extends State<EventCreationForm> {
           orgList = retrieveAdminClubs();
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error loading initial data: $e')),
@@ -279,7 +279,7 @@ class EventCreationFormState extends State<EventCreationForm> {
           const SnackBar(content: Text('Event Created Successfully!')),
         );
       } 
-    } catch (e) { 
+    } on Object catch (e) { 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Event Not Created: Error creating event: $e')),
@@ -749,7 +749,7 @@ class EventCreationFormState extends State<EventCreationForm> {
       fieldDecoration: FieldDecoration(
         hintText: 'Select Tags',
       ),
-      items: tagService.fetchTags().map((String item) => DropdownItem(
+      items: tagService.fetchTags().map((String item) => DropdownItem<String>(
         label: item, 
         value: item,)).toList(),
       onSelectionChange: (List<String> selectedItems) {
@@ -829,7 +829,7 @@ class EventCreationFormState extends State<EventCreationForm> {
                       );
                     }        
                     debugPrint("Event Tried Uploading");
-                  } catch (e) {
+                  } on Object catch (e) {
                     isSaving = false;
                     submitClicked = false;
                     if (mounted) {

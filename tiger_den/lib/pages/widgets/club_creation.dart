@@ -25,12 +25,12 @@ class ClubCreateForm extends StatefulWidget {
   final ValueChanged<String>? onCreated;
 
   const ClubCreateForm({
-    super.key,
-    required this.currentUserId,
-    this.firestoreService,
-    this.imageService,
-    this.imagePicker,
-    this.onCreated,
+    Key? super.key,
+    required String this.currentUserId,
+    FirestoreService? this.firestoreService,
+    ImageService? this.imageService,
+    ImagePicker? this.imagePicker,
+    ValueChanged<String>? this.onCreated,
   });
 
   @override
@@ -88,7 +88,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         owner = user;
         isLoading = false;
       });
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       setState(() {
         isLoading = false;
@@ -128,7 +128,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
           selectedBanner = compressed;
         }
       });
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -176,7 +176,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
             return;
           }
         }
-      } on Exception catch (e){
+      } on Exception catch(e){
         String text = e.toString();
         showMessage('Image Failed to Upload: $text');
       }
@@ -219,7 +219,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       }
       showMessage('Club Created Successfully!');
       widget.onCreated?.call(newId);
-    } catch (e) {
+    } on Object catch (e) {
       showMessage('Club Not Created: Error saving club: $e');
     } finally {
       if (mounted) {
@@ -242,7 +242,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         club.tags,
         'official',
       );
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('Club created, but it was not added to search: $e');
     }
   }
@@ -282,7 +282,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((_) {});
+    imageService.cleanUp().catchError((dynamic _) {});
     super.dispose();
   }
 
@@ -345,7 +345,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   /// Category dropdown (required)
   Widget buildCategoryDropdown() {
     return FormField<String>(
-      validator: (_) =>
+      validator: (String? _) =>
           selectedCategory == null ? 'Select a category for this club' : null,
       builder: (FormFieldState<String> state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,7 +380,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       fieldDecoration: FieldDecoration(hintText: 'Select Tags'),
       items: tagService
           .fetchTags()
-          .map((String tag) => DropdownItem(
+          .map((String tag) => DropdownItem<String>(
                 label: tag,
                 value: tag,
                 selected: selectedTags.contains(tag),

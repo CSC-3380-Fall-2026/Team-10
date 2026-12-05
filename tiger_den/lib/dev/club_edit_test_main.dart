@@ -28,7 +28,7 @@ Future<void> main() async {
   );
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
-  } catch (e) {
+  } on Object catch (e) {
     debugPrint('Warning: Could not load .env file: $e');
   }
   runApp(const MaterialApp(
@@ -38,7 +38,7 @@ Future<void> main() async {
 }
 
 class ClubEditTestPage extends StatefulWidget {
-  const ClubEditTestPage({super.key});
+  const ClubEditTestPage({Key? super.key});
 
   @override
   State<ClubEditTestPage> createState() => _ClubEditTestPageState();
@@ -59,8 +59,8 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
       FirestoreService().streamPublicOrganizations();
 
   void _openEditor(Organization club) {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Scaffold(
+    Navigator.of(context).push(MaterialPageRoute<dynamic>(
+      builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: Text('Edit: ${club.name}')),
         body: SafeArea(
           child: Padding(
@@ -73,8 +73,8 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
   }
 
   void _openCreator() {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Scaffold(
+    Navigator.of(context).push(MaterialPageRoute<dynamic>(
+      builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: const Text('Create a Club')),
         body: SafeArea(
           child: Padding(
@@ -98,7 +98,7 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
             decoration: const InputDecoration(labelText: 'Test as'),
             items: <DropdownMenuItem<String>>[
               for (final MapEntry<String, String> entry in _testUsers.entries)
-                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+                DropdownMenuItem<String>(value: entry.key, child: Text(entry.value)),
             ],
             onChanged: (String? value) => setState(() => _userId = value!),
           ),

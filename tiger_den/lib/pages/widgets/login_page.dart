@@ -10,11 +10,11 @@ import 'signup_page.dart';
 /// The login screen for Tiger Den.
 class LoginPage extends StatefulWidget {
   const LoginPage({
-    super.key,
-    this.onLoginSuccess,
-    this.onNavigateToSignUp,
-    this.onForgotPassword,
-    this.authService,
+    Key? super.key,
+    VoidCallback? this.onLoginSuccess,
+    VoidCallback? this.onNavigateToSignUp,
+    VoidCallback? this.onForgotPassword,
+    AuthService? this.authService,
   });
 
   /// Optional callback invoked after a successful login.
@@ -91,7 +91,7 @@ class _LoginPageState extends State<LoginPage> {
       );
 
       widget.onLoginSuccess?.call();
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch(e) {
       String message;
       switch (e.code) {
         case 'user-not-found':
@@ -124,7 +124,7 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       final String message = 'An unexpected error occurred. Please try again.';
       setState(() => _errorMessage = message);
@@ -295,7 +295,7 @@ class _LoginPageState extends State<LoginPage> {
                           obscureText: !_isPasswordVisible,
                           textInputAction: TextInputAction.done,
                           enabled: !_isLoading,
-                          onFieldSubmitted: (_) => _submitLoginForm(),
+                          onFieldSubmitted: (String _) => _submitLoginForm(),
                           decoration: InputDecoration(
                             labelText: 'Password',
                             hintText: 'Enter your password',
@@ -384,7 +384,7 @@ class _LoginPageState extends State<LoginPage> {
                                         widget.onNavigateToSignUp!();
                                       } else {
                                         Navigator.of(context).push(
-                                          MaterialPageRoute(
+                                          MaterialPageRoute<dynamic>(
                                             settings: const RouteSettings(
                                               name: AuthRoutes.signUp,
                                             ),

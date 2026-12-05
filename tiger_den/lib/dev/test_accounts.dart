@@ -15,7 +15,7 @@ class TestAccount {
   final String password;
   final String username;
 
-  const TestAccount(this.label, this.email, this.password, this.username);
+  const TestAccount(String this.label, String this.email, String this.password, String this.username);
 }
 
 const List<TestAccount> testAccounts = <TestAccount>[

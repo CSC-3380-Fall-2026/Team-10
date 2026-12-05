@@ -8,7 +8,7 @@ import '../widgets/club_page.dart';
 
 
 class SearchPage extends StatefulWidget {
-  const SearchPage({super.key});
+  const SearchPage({Key? super.key});
 
   @override
   State<SearchPage> createState() => SearchPageState();
@@ -77,7 +77,7 @@ class SearchPageState extends State<SearchPage> {
                 imageUrls[objectId] = url;
               });
             }
-          } catch (e) {}
+          } on Object catch (e) {}
         } else { 
           String objectId = result['objectID'];
           try {
@@ -87,7 +87,7 @@ class SearchPageState extends State<SearchPage> {
                 imageUrls[objectId] = url;
               });
             }
-          } catch (e) {}
+          } on Object catch (e) {}
         }
       }
     }
@@ -252,7 +252,7 @@ class SearchPageState extends State<SearchPage> {
       eventLoading = true;
     });
     List<String> cat = <String>[];
-    List<String> tag = List.from(currentFilters);
+    List<String> tag = List<String>.from(currentFilters);
     if (currentFilters.contains("official")){
       cat.add("official");
       tag.remove("official");

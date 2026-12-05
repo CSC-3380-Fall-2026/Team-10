@@ -89,7 +89,7 @@ class AuthService {
       await _auth.sendPasswordResetEmail(email: trimmed);
     } on FirebaseAuthException catch (e) {
       throw PasswordResetException(e.code, _friendlyResetMessage(e.code));
-    } catch (_) {
+    } on Object catch (e) {
       throw PasswordResetException('unknown', _friendlyResetMessage('unknown'));
     }
   }
@@ -121,10 +121,10 @@ class AuthService {
 }
 
 /// Thrown by [AuthService.sendPasswordReset] when the reset email can't be
-/// sent. [message] is safe to show the user; [code] is for your own checks
+/// sent. [message] show the user; [code] is for checks
 /// (e.g. 'invalid-email', 'too-many-requests', 'network-request-failed').
 class PasswordResetException implements Exception {
-  const PasswordResetException(this.code, this.message);
+  const PasswordResetException(String this.code, String this.message);
 
   final String code;
   final String message;
