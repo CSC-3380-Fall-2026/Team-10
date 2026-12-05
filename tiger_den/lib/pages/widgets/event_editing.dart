@@ -53,7 +53,6 @@ class EventEditFormState extends State<EventEditForm> {
 
   bool isLoading = true;
   bool isSaving = false;
-  bool isPublic = true;
 
   TextEditingController titleController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
@@ -66,7 +65,7 @@ class EventEditFormState extends State<EventEditForm> {
 
   bool virtualChecked = false;
   bool allDayChecked = false;
-  
+
   /// "official" (for a club) or "casual"
   String category = "casual";
 
@@ -108,9 +107,6 @@ class EventEditFormState extends State<EventEditForm> {
     return orgId != null && adminMemberships.any((Membership m) => m.orgId == orgId);
   }
 
-  /// Returns whether the user is the creator, used for public/private visibility toggle 
-  bool isCreator() => event != null && event!.createdBy == widget.currentUserId;
-
   /// Loads the event and the user's memberships, and fills in the form
   Future<void> loadInitialData() async {
     try {
@@ -141,7 +137,6 @@ class EventEditFormState extends State<EventEditForm> {
     virtualChecked = e.location.isVirtual;
     meetingLinkController.text = e.location.meetingUrl ?? '';
     allDayChecked = e.allDay;
-    isPublic = e.visibility == EventVisibility.public;
     category = e.category == 'official' ? 'official' : 'casual';
     selectedClubId = e.organizationId;
     selectedTags = List<String>.from(e.tags);
@@ -266,22 +261,10 @@ class EventEditFormState extends State<EventEditForm> {
         'imageUrl': ?newImageUrl,
       };
 
-      final EventVisibility updatedVisibility = isCreator()
-
-          ? (isPublic ? EventVisibility.public : EventVisibility.membersOnly)
-          : event!.visibility;
-
       // Saves to the event's existing document (same ID, no copies). If the
       // title/times/location changed, attendees' calendars get updated too.
       await firestoreService.updateEvent(widget.eventId, changes);
-      if (isCreator() && updatedVisibility != event!.visibility) {
-        await firestoreService.setEventVisibility(
-          widget.eventId,
-          widget.currentUserId,
-          updatedVisibility,
-        );
-      }
-      await updateSearchIndex(updatedVisibility);
+      await updateSearchIndex();
 
       // Refresh so the page shows what's now saved.
       final Event? saved = await firestoreService.getEvent(widget.eventId);
@@ -301,22 +284,16 @@ class EventEditFormState extends State<EventEditForm> {
 
   /// Updates the event's search entry by its ID (overwrites, no duplicates).
   /// If search isn't set up (no Algolia keys in .env), this is skipped.
-  /// If an event is private, The event is hidden from search results.
-  Future<void> updateSearchIndex(EventVisibility visibility) async {
+  Future<void> updateSearchIndex() async {
     try {
-      if (visibility == EventVisibility.public) {
-        await SearchService().createIndex(
-          'event',
-          titleController.text.trim(),
-          descriptionController.text.trim(),
-          widget.eventId,
-          selectedTags,
-          category,
+      await SearchService().createIndex(
+        'event',
+        titleController.text.trim(),
+        descriptionController.text.trim(),
+        widget.eventId,
+        selectedTags,
+        category,
       );
-      }
-      else{
-        await SearchService().deleteIndex(widget.eventId);
-      }
     } catch (e) {
       debugPrint('Event saved, but the search index was not updated: $e');
     }
@@ -709,27 +686,6 @@ class EventEditFormState extends State<EventEditForm> {
       ],
     );
   }
-
-  ///Builds the row containings the checkboxes for public and private (hopefully)
-  Widget buildIsPublicRow() {
-    if (!isCreator()) return const SizedBox.shrink();
-    return Row(
-      children: <Widget>[
-        Checkbox(
-          checkColor: Colors.white,
-          fillColor: WidgetStateProperty.resolveWith(checkBoxGetColor),
-          value: isPublic,
-          onChanged: (bool? value) {
-            setState(() {
-              isPublic = value ?? true;
-            });
-          },
-        ),
-        const Text('Public event (anyone can find it)'),
-      ],
-    );
-  }
-
   Widget buildSaveButton() {
     return ElevatedButton(
       onPressed: isSaving ? null : () async => submitForm(),
@@ -767,7 +723,6 @@ class EventEditFormState extends State<EventEditForm> {
             buildEventTypeDropdown(),
             buildClubDropdown(),
             buildTagsDropdown(),
-            buildIsPublicRow(),
             buildSaveButton(), //add protections
             
           ],
