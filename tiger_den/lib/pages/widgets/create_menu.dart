@@ -11,7 +11,7 @@ import 'event_creation_ui.dart';
 /// Add it to any page with:
 ///   floatingActionButton: const CreateButton(),
 class CreateButton extends StatelessWidget {
-  const CreateButton({super.key});
+  const CreateButton({Key? super.key});
 
   void _showMenu(BuildContext context) {
     final String? uid = SessionService.instance.currentUid;
@@ -66,7 +66,7 @@ class CreateButton extends StatelessWidget {
 
 /// Full screen page that holds the event creation form
 class CreateEventPage extends StatelessWidget {
-  const CreateEventPage({super.key, required this.currentUserId});
+  const CreateEventPage({Key? super.key, required this.currentUserId});
 
   final String currentUserId;
 
@@ -99,7 +99,7 @@ class CreateEventPage extends StatelessWidget {
 
 /// Full screen page that holds the club creation form
 class CreateClubPage extends StatelessWidget {
-  const CreateClubPage({super.key, required this.currentUserId});
+  const CreateClubPage({Key? super.key, required this.currentUserId});
 
   final String currentUserId;
 

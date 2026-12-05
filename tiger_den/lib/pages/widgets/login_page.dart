@@ -10,7 +10,7 @@ import 'signup_page.dart';
 /// The login screen for Tiger Den.
 class LoginPage extends StatefulWidget {
   const LoginPage({
-    super.key,
+    Key? super.key,
     this.onLoginSuccess,
     this.onNavigateToSignUp,
     this.onForgotPassword,

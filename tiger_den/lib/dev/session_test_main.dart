@@ -29,7 +29,7 @@ Future<void> main() async {
 }
 
 class SessionTestPage extends StatefulWidget {
-  const SessionTestPage({super.key});
+  const SessionTestPage({Key? super.key});
 
   @override
   State<SessionTestPage> createState() => _SessionTestPageState();

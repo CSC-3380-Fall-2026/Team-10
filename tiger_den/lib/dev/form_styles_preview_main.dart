@@ -26,7 +26,7 @@ void main() {
 }
 
 class FormStylesPreviewPage extends StatefulWidget {
-  const FormStylesPreviewPage({super.key});
+  const FormStylesPreviewPage({Key? super.key});
 
   @override
   State<FormStylesPreviewPage> createState() => _FormStylesPreviewPageState();

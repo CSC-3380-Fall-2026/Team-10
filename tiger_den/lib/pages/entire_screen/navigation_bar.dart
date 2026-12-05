@@ -8,7 +8,7 @@ import '../widgets/profile_page.dart';
 /// (Home, Calendar, Profile, and Settings).
 class AppNavigationBar extends StatelessWidget {
   const AppNavigationBar({
-    super.key,
+    Key? super.key,
     required this.currentIndex,
   });
 

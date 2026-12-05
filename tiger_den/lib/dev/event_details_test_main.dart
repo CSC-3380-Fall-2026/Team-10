@@ -34,7 +34,7 @@ Future<void> main() async {
 }
 
 class EventDetailsTestPage extends StatefulWidget {
-  const EventDetailsTestPage({super.key});
+  const EventDetailsTestPage({Key? super.key});
 
   @override
   State<EventDetailsTestPage> createState() => _EventDetailsTestPageState();

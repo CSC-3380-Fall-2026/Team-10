@@ -20,7 +20,7 @@ import '../../services/session_service.dart';
 /// [currentUserId] to act as a specific user instead (used for testing).
 class ClubPage extends StatefulWidget {
   const ClubPage({
-    super.key,
+    Key? super.key,
     required this.orgId,
     this.currentUserId,
     this.firestoreService,

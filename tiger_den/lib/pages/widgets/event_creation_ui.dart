@@ -14,7 +14,7 @@ import '../../services/tag_service.dart';
 class EventCreationForm extends StatefulWidget {
   final String currentUserId;
   const EventCreationForm({
-    super.key,
+    Key? super.key,
     required this.currentUserId,
   });
 

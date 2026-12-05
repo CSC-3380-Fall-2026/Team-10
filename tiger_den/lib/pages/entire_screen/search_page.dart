@@ -8,7 +8,7 @@ import '../widgets/club_page.dart';
 
 
 class SearchPage extends StatefulWidget {
-  const SearchPage({super.key});
+  const SearchPage({Key? super.key});
 
   @override
   State<SearchPage> createState() => SearchPageState();

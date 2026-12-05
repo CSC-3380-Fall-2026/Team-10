@@ -39,7 +39,7 @@ class ProfilePage extends StatefulWidget {
   final String? currentUserId;
 
   const ProfilePage({
-    super.key,
+    Key? super.key,
     this.initialUser,
     this.initialClubs,
     this.initialEvents,

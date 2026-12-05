@@ -26,7 +26,7 @@ Future<void> main() async {
 }
 
 class PasswordResetTestPage extends StatefulWidget {
-  const PasswordResetTestPage({super.key});
+  const PasswordResetTestPage({Key? super.key});
 
   @override
   State<PasswordResetTestPage> createState() => _PasswordResetTestPageState();

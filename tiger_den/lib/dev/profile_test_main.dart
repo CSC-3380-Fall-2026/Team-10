@@ -43,7 +43,7 @@ Future<void> main() async {
 }
 
 class ProfileTestPage extends StatefulWidget {
-  const ProfileTestPage({super.key});
+  const ProfileTestPage({Key? super.key});
 
   @override
   State<ProfileTestPage> createState() => _ProfileTestPageState();

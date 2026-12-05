@@ -47,7 +47,7 @@ Future<void> main() async {
 }
 
 class DemoDataPage extends StatefulWidget {
-  const DemoDataPage({super.key});
+  const DemoDataPage({Key? super.key});
 
   @override
   State<DemoDataPage> createState() => _DemoDataPageState();

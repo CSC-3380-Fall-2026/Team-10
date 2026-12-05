@@ -22,7 +22,7 @@ class ClubEditForm extends StatefulWidget {
   final ImagePicker? imagePicker;
 
   const ClubEditForm({
-    super.key,
+    Key? super.key,
     required this.orgId,
     required this.currentUserId,
     this.firestoreService,

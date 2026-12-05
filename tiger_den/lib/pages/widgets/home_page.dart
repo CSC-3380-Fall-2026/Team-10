@@ -27,7 +27,7 @@ class ClubInfo {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({Key? super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();

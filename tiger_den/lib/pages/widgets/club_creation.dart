@@ -25,7 +25,7 @@ class ClubCreateForm extends StatefulWidget {
   final ValueChanged<String>? onCreated;
 
   const ClubCreateForm({
-    super.key,
+    Key? super.key,
     required this.currentUserId,
     this.firestoreService,
     this.imageService,

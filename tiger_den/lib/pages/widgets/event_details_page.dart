@@ -19,7 +19,7 @@ import '../../services/session_service.dart';
 /// [currentUserId] to act as a specific user instead (used for testing).
 class EventDetailsPage extends StatefulWidget {
   const EventDetailsPage({
-    super.key,
+    Key? super.key,
     required this.eventId,
     this.currentUserId,
     this.firestoreService,
