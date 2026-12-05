@@ -86,29 +86,29 @@ class Event {
   final DateTime? updatedAt;
 
   Event({
-    required this.id,
-    required this.title,
-    required this.createdBy,
-    required this.startTime,
-    required this.endTime,
-    required this.location,
-    this.description = '',
-    this.category = '',
-    this.tags = const <String>[],
-    this.imageUrl,
-    this.organizationId,
-    this.organizationName,
-    this.hostIds = const <String>[],
-    this.allDay = false,
-    this.timezone = 'America/Chicago',
-    this.capacity,
+    required String this.id,
+    required String this.title,
+    required String this.createdBy,
+    required DateTime this.startTime,
+    required DateTime this.endTime,
+    required EventLocation this.location,
+    String this.description = '',
+    String this.category = '',
+    List<String> this.tags = const <String>[],
+    String? this.imageUrl,
+    String? this.organizationId,
+    String? this.organizationName,
+    List<String> this.hostIds = const <String>[],
+    bool this.allDay = false,
+    String this.timezone = 'America/Chicago',
+    int? this.capacity,
     int? this.minCapacity,
-    this.attendeeCount = 0,
-    this.visibility = EventVisibility.public,
-    this.status = EventStatus.scheduled,
-    this.recurrence,
-    this.createdAt,
-    this.updatedAt,
+    int this.attendeeCount = 0,
+    EventVisibility this.visibility = EventVisibility.public,
+    EventStatus this.status = EventStatus.scheduled,
+    String? this.recurrence,
+    DateTime? this.createdAt,
+    DateTime? this.updatedAt,
   });
 
   factory Event.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -174,10 +174,10 @@ class Attendee {
   final DateTime? rsvpAt;
 
   Attendee({
-    required this.userId,
-    required this.displayName,
-    this.status = RsvpStatus.going,
-    this.rsvpAt,
+    required String this.userId,
+    required String this.displayName,
+    RsvpStatus this.status = RsvpStatus.going,
+    DateTime? this.rsvpAt,
   });
 
   factory Attendee.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
