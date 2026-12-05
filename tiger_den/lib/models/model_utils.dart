@@ -34,4 +34,3 @@ Map<String, String> stringMap(dynamic value) => value is Map
 /// Safely reads a nested map (e.g. an event's location).
 Map<String, dynamic> dynamicMap(dynamic value) =>
     value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
-

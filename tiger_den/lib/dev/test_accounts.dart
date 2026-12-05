@@ -24,13 +24,3 @@ const List<TestAccount> testAccounts = <TestAccount>[
   TestAccount(
       'Test User 2', 'testuser2@tigerden.dev', 'TigerDenTest2!', 'test_user_2'),
 ];
-
-// Easier method to get test accounts by the username, and returns null if they do not exist.
-TestAccount? getTestAccount(String username) {
-  for (final account in testAccounts) {
-    if (account.username == username) {
-      return account;
-    }
-  }
-  return null;
-}
