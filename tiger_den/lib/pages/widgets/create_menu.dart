@@ -66,7 +66,7 @@ class CreateButton extends StatelessWidget {
 
 /// Full screen page that holds the event creation form
 class CreateEventPage extends StatelessWidget {
-  const CreateEventPage({Key? super.key, required this.currentUserId});
+  const CreateEventPage({Key? super.key, required String this.currentUserId});
 
   final String currentUserId;
 
@@ -99,7 +99,7 @@ class CreateEventPage extends StatelessWidget {
 
 /// Full screen page that holds the club creation form
 class CreateClubPage extends StatelessWidget {
-  const CreateClubPage({Key? super.key, required this.currentUserId});
+  const CreateClubPage({Key? super.key, required String this.currentUserId});
 
   final String currentUserId;
 

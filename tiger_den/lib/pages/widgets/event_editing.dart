@@ -22,9 +22,9 @@ class EventEditForm extends StatefulWidget {
   final String currentUserId;
 
   const EventEditForm({
-    super.key,
-    required this.eventId,
-    required this.currentUserId,
+    Key? super.key,
+    required String this.eventId,
+    required String this.currentUserId,
   });
 
   @override
@@ -60,8 +60,7 @@ class EventEditFormState extends State<EventEditForm> {
   TextEditingController capacityController = TextEditingController();
   TextEditingController meetingLinkController = TextEditingController();
   TextEditingController minCapController = TextEditingController();
-  MultiSelectController<String> multiSelectController =
-      MultiSelectController<String>();
+  MultiSelectController<String> multiSelectController = MultiSelectController<String>();
 
   bool virtualChecked = false;
   bool allDayChecked = false;
@@ -140,10 +139,8 @@ class EventEditFormState extends State<EventEditForm> {
     category = e.category == 'official' ? 'official' : 'casual';
     selectedClubId = e.organizationId;
     selectedTags = List<String>.from(e.tags);
-    selectedStartDate = DateTime(
-        e.startTime.year, e.startTime.month, e.startTime.day);
-    selectedEndDate =
-        DateTime(e.endTime.year, e.endTime.month, e.endTime.day);
+    selectedStartDate = DateTime( e.startTime.year, e.startTime.month, e.startTime.day);
+    selectedEndDate = DateTime(e.endTime.year, e.endTime.month, e.endTime.day);
     selectedStartTime = TimeOfDay.fromDateTime(e.startTime);
     selectedEndTime = TimeOfDay.fromDateTime(e.endTime);
   }
@@ -309,7 +306,7 @@ class EventEditFormState extends State<EventEditForm> {
     multiSelectController.dispose();
     minCapController.dispose();
     // cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((dynamic _) {});
+    imageService.cleanUp().catchError((Object _) {});
     super.dispose();
   }
 
@@ -355,7 +352,7 @@ class EventEditFormState extends State<EventEditForm> {
     if (url != null && url.isNotEmpty) {
       return Image.network(
         url,
-        errorBuilder: (_, _, _) => const Text('Current image could not load.'),
+        errorBuilder: (BuildContext _, Object _, StackTrace? _) => const Text('Current image could not load.'),
       );
     }
     return const Text('No image. Tap to add one.');
@@ -404,7 +401,7 @@ class EventEditFormState extends State<EventEditForm> {
   Widget buildDatePicker({required bool isStart}) {
     final DateTime? selected = isStart ? selectedStartDate : selectedEndDate;
     return FormField<DateTime>(
-      validator: (_) => selected == null ? 'You must fill this out.' : null,
+      validator: (DateTime? _) => selected == null ? 'You must fill this out.' : null,
       builder: (FormFieldState<DateTime> state) {
         final String buttonText = selected == null
             ? (isStart ? 'Start Date' : 'End Date')
@@ -533,7 +530,7 @@ class EventEditFormState extends State<EventEditForm> {
   Widget buildTimePicker({required bool isStart}) {
     final TimeOfDay? selected = isStart ? selectedStartTime : selectedEndTime;
     return FormField<TimeOfDay>(
-      validator: (_) => (!allDayChecked && selected == null)
+      validator: (TimeOfDay? _) => (!allDayChecked && selected == null)
           ? 'You must fill this out.'
           : null,
       builder: (FormFieldState<TimeOfDay> state) {
@@ -627,8 +624,7 @@ class EventEditFormState extends State<EventEditForm> {
   Widget buildClubDropdown() {
     if (category != 'official') return const SizedBox.shrink();
     return FormField<String>(
-      validator: (_) =>
-          selectedClubId == null ? 'Select the club this event is for' : null,
+      validator: (String? _) => selectedClubId == null ? 'Select the club this event is for' : null,
       builder: (FormFieldState<String> state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -659,14 +655,11 @@ class EventEditFormState extends State<EventEditForm> {
     return MultiDropdown<String>(
       controller: multiSelectController,
       fieldDecoration: FieldDecoration(hintText: 'Select Tags'),
-      items: tagService
-          .fetchTags()
-          .map((String tag) => DropdownItem(
+      items: tagService.fetchTags().map((String tag) => DropdownItem<String>(
                 label: tag,
                 value: tag,
                 selected: selectedTags.contains(tag),
-              ))
-          .toList(),
+              )).toList(),
       onSelectionChange: (List<String> selectedItems) {
         setState(() => selectedTags = selectedItems);
       },

@@ -11,10 +11,10 @@ import 'signup_page.dart';
 class LoginPage extends StatefulWidget {
   const LoginPage({
     Key? super.key,
-    this.onLoginSuccess,
-    this.onNavigateToSignUp,
-    this.onForgotPassword,
-    this.authService,
+    VoidCallback? this.onLoginSuccess,
+    VoidCallback? this.onNavigateToSignUp,
+    VoidCallback? this.onForgotPassword,
+    AuthService? this.authService,
   });
 
   /// Optional callback invoked after a successful login.
@@ -295,7 +295,7 @@ class _LoginPageState extends State<LoginPage> {
                           obscureText: !_isPasswordVisible,
                           textInputAction: TextInputAction.done,
                           enabled: !_isLoading,
-                          onFieldSubmitted: (_) => _submitLoginForm(),
+                          onFieldSubmitted: (String _) => _submitLoginForm(),
                           decoration: InputDecoration(
                             labelText: 'Password',
                             hintText: 'Enter your password',

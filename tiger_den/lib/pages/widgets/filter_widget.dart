@@ -7,12 +7,12 @@ class FilterWidget extends StatefulWidget {
   /// List of already selected filters 
   final List<String> alreadySelected;
   /// Callback 
-  final Function(List<String>) onFiltersSubmitted; 
+  final void Function(List<String>) onFiltersSubmitted;
 
   const FilterWidget({ 
     Key? super.key,
     required List<String> this.alreadySelected,
-    required dynamic Function(List<String>) this.onFiltersSubmitted,
+    required void Function(List<String>) this.onFiltersSubmitted,
     });
   
 @override

@@ -7,8 +7,8 @@ import 'login_page.dart';
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({
     Key? super.key,
-    this.onPasswordResetSuccess,
-    this.onNavigateToLogin,
+    VoidCallback? this.onPasswordResetSuccess,
+    VoidCallback? this.onNavigateToLogin,
   });
 
   /// Optional callback invoked after successful password reset request.

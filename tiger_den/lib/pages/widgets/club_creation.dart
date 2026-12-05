@@ -26,11 +26,11 @@ class ClubCreateForm extends StatefulWidget {
 
   const ClubCreateForm({
     Key? super.key,
-    required this.currentUserId,
-    this.firestoreService,
-    this.imageService,
-    this.imagePicker,
-    this.onCreated,
+    required String this.currentUserId,
+    FirestoreService? this.firestoreService,
+    ImageService? this.imageService,
+    ImagePicker? this.imagePicker,
+    ValueChanged<String>? this.onCreated,
   });
 
   @override
@@ -282,7 +282,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((_) {});
+    imageService.cleanUp().catchError((dynamic _) {});
     super.dispose();
   }
 
@@ -345,7 +345,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   /// Category dropdown (required)
   Widget buildCategoryDropdown() {
     return FormField<String>(
-      validator: (_) =>
+      validator: (String? _) =>
           selectedCategory == null ? 'Select a category for this club' : null,
       builder: (FormFieldState<String> state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,

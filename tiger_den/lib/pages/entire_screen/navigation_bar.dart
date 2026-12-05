@@ -9,7 +9,7 @@ import '../widgets/profile_page.dart';
 class AppNavigationBar extends StatelessWidget {
   const AppNavigationBar({
     Key? super.key,
-    required this.currentIndex,
+    required int this.currentIndex,
   });
 
   /// The index of the currently active tab:
@@ -24,7 +24,7 @@ class AppNavigationBar extends StatelessWidget {
       1 => const Calendar(),
       2 => const ProfilePage(),
       // TODO: Add Settings page navigation once implemented.
-      _ => null,
+      int _ => null,
     };
 
     if (destination == null) return;

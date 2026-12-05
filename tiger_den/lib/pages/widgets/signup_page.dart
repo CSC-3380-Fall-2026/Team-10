@@ -10,9 +10,9 @@ import 'login_page.dart';
 class SignUpPage extends StatefulWidget {
   const SignUpPage({
     Key? super.key,
-    this.onSignUpSuccess,
-    this.onNavigateToLogin,
-    this.authService,
+    VoidCallback? this.onSignUpSuccess,
+    VoidCallback? this.onNavigateToLogin,
+    AuthService? this.authService,
   });
 
   /// Optional callback invoked after successful sign-up and profile creation.
@@ -330,7 +330,7 @@ class _SignUpPageState extends State<SignUpPage> {
                           obscureText: !_isPasswordVisible,
                           textInputAction: TextInputAction.done,
                           enabled: !_isLoading,
-                          onFieldSubmitted: (_) => _submitSignUpForm(),
+                          onFieldSubmitted: (String _) => _submitSignUpForm(),
                           decoration: InputDecoration(
                             labelText: 'Password',
                             hintText: 'Create a password (min. 6 characters)',

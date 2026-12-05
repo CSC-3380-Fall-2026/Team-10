@@ -23,11 +23,11 @@ class ClubEditForm extends StatefulWidget {
 
   const ClubEditForm({
     Key? super.key,
-    required this.orgId,
-    required this.currentUserId,
-    this.firestoreService,
-    this.imageService,
-    this.imagePicker,
+    required String this.orgId,
+    required String this.currentUserId,
+    FirestoreService? this.firestoreService,
+    ImageService? this.imageService,
+    ImagePicker? this.imagePicker,
   });
 
   @override
@@ -289,7 +289,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((_) {});
+    imageService.cleanUp().catchError((dynamic _) {});
     super.dispose();
   }
 
@@ -312,7 +312,7 @@ class ClubEditFormState extends State<ClubEditForm> {
       preview = Image.network(
         currentUrl,
         fit: BoxFit.contain,
-        errorBuilder: (_, _, _) => Text('Current $label could not load.'),
+        errorBuilder: (BuildContext _, Object _, StackTrace? _) => Text('Current $label could not load.'),
       );
     } else {
       preview = Text('No $label. Tap to add one. (Optional)');
@@ -366,7 +366,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     final List<String> options =
         ClubOptions.withCurrent(ClubOptions.categories, selectedCategory);
     return FormField<String>(
-      validator: (_) =>
+      validator: (String? _) =>
           selectedCategory == null ? 'Select a category for this club' : null,
       builder: (FormFieldState<String> state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,

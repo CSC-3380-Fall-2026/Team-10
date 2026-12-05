@@ -21,9 +21,9 @@ import '../../services/session_service.dart';
 class ClubPage extends StatefulWidget {
   const ClubPage({
     Key? super.key,
-    required this.orgId,
-    this.currentUserId,
-    this.firestoreService,
+    required String this.orgId,
+    String? this.currentUserId,
+    FirestoreService? this.firestoreService,
   });
 
   final String orgId;
