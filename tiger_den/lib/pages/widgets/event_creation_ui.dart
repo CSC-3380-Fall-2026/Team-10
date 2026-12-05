@@ -15,7 +15,7 @@ class EventCreationForm extends StatefulWidget {
   final String currentUserId;
   const EventCreationForm({
     Key? super.key,
-    required this.currentUserId,
+    required String this.currentUserId,
   });
 
   @override
@@ -749,7 +749,7 @@ class EventCreationFormState extends State<EventCreationForm> {
       fieldDecoration: FieldDecoration(
         hintText: 'Select Tags',
       ),
-      items: tagService.fetchTags().map((String item) => DropdownItem(
+      items: tagService.fetchTags().map((String item) => DropdownItem<String>(
         label: item, 
         value: item,)).toList(),
       onSelectionChange: (List<String> selectedItems) {

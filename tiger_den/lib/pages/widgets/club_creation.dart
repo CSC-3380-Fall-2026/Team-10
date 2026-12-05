@@ -380,7 +380,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       fieldDecoration: FieldDecoration(hintText: 'Select Tags'),
       items: tagService
           .fetchTags()
-          .map((String tag) => DropdownItem(
+          .map((String tag) => DropdownItem<String>(
                 label: tag,
                 value: tag,
                 selected: selectedTags.contains(tag),

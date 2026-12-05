@@ -401,7 +401,7 @@ class ClubEditFormState extends State<ClubEditForm> {
       controller: tagsController,
       fieldDecoration: FieldDecoration(hintText: 'Select Tags'),
       items: options
-          .map((String tag) => DropdownItem(
+          .map((String tag) => DropdownItem<String>(
                 label: tag,
                 value: tag,
                 selected: selectedTags.contains(tag),
