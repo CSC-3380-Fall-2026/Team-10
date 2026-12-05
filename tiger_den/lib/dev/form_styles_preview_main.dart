@@ -136,7 +136,7 @@ class _FormStylesPreviewPageState extends State<FormStylesPreviewPage> {
                 value: 'a',
                 enabled: false,
                 options: const <AppDropdownOption<String>>[AppDropdownOption('a', 'Can\'t change this')],
-                onChanged: (_) {},
+                onChanged: (String? _) {},
               ),
 
               heading('Checkboxes'),
@@ -157,7 +157,7 @@ class _FormStylesPreviewPageState extends State<FormStylesPreviewPage> {
                 label: 'Disabled checkbox',
                 value: true,
                 enabled: false,
-                onChanged: (_) {},
+                onChanged: (bool _) {},
               ),
 
               SizedBox(height: style.spaceLarge),

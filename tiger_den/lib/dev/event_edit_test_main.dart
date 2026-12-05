@@ -65,7 +65,7 @@ class _EventEditTestPageState extends State<EventEditTestPage> {
 
   void _openEditor(Event event) {
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Scaffold(
+      builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: Text('Edit: ${event.title}')),
         body: SafeArea(
           child: Padding(
@@ -89,7 +89,7 @@ class _EventEditTestPageState extends State<EventEditTestPage> {
             decoration: const InputDecoration(labelText: 'Test as'),
             items: <DropdownMenuItem<String>>[
               for (final MapEntry<String, String> entry in _testUsers.entries)
-                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+                DropdownMenuItem<String>(value: entry.key, child: Text(entry.value)),
             ],
             onChanged: (String? value) => setState(() => _userId = value!),
           ),

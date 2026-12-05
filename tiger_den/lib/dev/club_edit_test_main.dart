@@ -60,7 +60,7 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
 
   void _openEditor(Organization club) {
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Scaffold(
+      builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: Text('Edit: ${club.name}')),
         body: SafeArea(
           child: Padding(
@@ -74,7 +74,7 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
 
   void _openCreator() {
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Scaffold(
+      builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: const Text('Create a Club')),
         body: SafeArea(
           child: Padding(
