@@ -64,7 +64,7 @@ class _EventEditTestPageState extends State<EventEditTestPage> {
       .map((QuerySnapshot<Map<String, dynamic>> snap) => snap.docs.map(Event.fromDoc).toList());
 
   void _openEditor(Event event) {
-    Navigator.of(context).push(MaterialPageRoute(
+    Navigator.of(context).push(MaterialPageRoute<dynamic>(
       builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: Text('Edit: ${event.title}')),
         body: SafeArea(

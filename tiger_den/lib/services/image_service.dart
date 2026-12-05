@@ -78,7 +78,7 @@ class ImageService {
         print('Status code: ${response.statusCode}');
         print('Response body: ${response.body}'); 
 
-        final jsonData = jsonDecode(response.body);
+        final dynamic jsonData = jsonDecode(response.body);
 
         if(jsonData['data'] != null){
           String url = jsonData['data']['image']['url'];

@@ -271,7 +271,7 @@ class ClubEditFormState extends State<ClubEditForm> {
         changes['name'] as String,
         changes['description'] as String,
         widget.orgId,
-        List<String>.from(changes['tags'] as List),
+        List<String>.from(changes['tags'] as List<Object?>),
         'official',
       );
     } on Object catch (e) {

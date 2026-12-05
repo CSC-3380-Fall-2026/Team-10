@@ -384,7 +384,7 @@ class _LoginPageState extends State<LoginPage> {
                                         widget.onNavigateToSignUp!();
                                       } else {
                                         Navigator.of(context).push(
-                                          MaterialPageRoute(
+                                          MaterialPageRoute<dynamic>(
                                             settings: const RouteSettings(
                                               name: AuthRoutes.signUp,
                                             ),
