@@ -11,3 +11,4 @@ linter:
     always_specify_types: true
     always_declare_return_types: true
     type_init_formals: false
+    avoid_dynamic_calls: true

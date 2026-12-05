@@ -25,24 +25,25 @@ class EventLocation {
     String? this.meetingUrl,
   });
 
-  factory EventLocation.fromMap(dynamic raw) {
-    final Map<String, dynamic> m = dynamicMap(raw);
+  factory EventLocation.fromMap(Object? raw) {
+    final Map<String, Object?> m = objectMap(raw); 
     return EventLocation(
-      name: m['name'] ?? '',
-      address: m['address'],
-      geo: m['geo'] is GeoPoint ? m['geo'] : null,
-      isVirtual: m['isVirtual'] ?? false,
-      meetingUrl: m['meetingUrl'],
+      name: m['name'] as String? ?? '',
+      address: m['address'] as String?,
+      geo: m['geo'] is GeoPoint ? m['geo'] as GeoPoint : null,
+      isVirtual: m['isVirtual'] as bool? ?? false,
+      meetingUrl: m['meetingUrl'] as String?,
     );
   }
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
+  Map<String, Object?> toMap() => <String, Object?>{
         'name': name,
         'address': address,
         'geo': geo,
         'isVirtual': isVirtual,
         'meetingUrl': meetingUrl,
       };
+
 }
 
 /// An event. Publicly visible, but owned by the user in [createdBy]
