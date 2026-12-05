@@ -18,11 +18,11 @@ class EventLocation {
   final String? meetingUrl; // Zoom/Teams link if virtual
 
   EventLocation({
-    required this.name,
-    this.address,
-    this.geo,
-    this.isVirtual = false,
-    this.meetingUrl,
+    required String this.name,
+    String? this.address,
+    GeoPoint? this.geo,
+    bool this.isVirtual = false,
+    String? this.meetingUrl,
   });
 
   factory EventLocation.fromMap(dynamic raw) {
