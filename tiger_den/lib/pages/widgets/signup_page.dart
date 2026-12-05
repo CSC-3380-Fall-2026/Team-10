@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../base_designs/input_field_design/app_text_field.dart';
 import '../../base_designs/sitewide/design_main.dart';
 import '../../services/auth_service.dart';
 import '../entire_screen/auth_gate.dart';
@@ -41,7 +42,6 @@ class _SignUpPageState extends State<SignUpPage> {
 
   late final AuthService _authService;
 
-  bool _isPasswordVisible = false;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -277,17 +277,15 @@ class _SignUpPageState extends State<SignUpPage> {
                         ],
 
                         // Name Field
-                        TextFormField(
+                        AppTextField(
+                          label: 'Full Name',
+                          hint: 'Jane Doe',
                           controller: _nameController,
                           keyboardType: TextInputType.name,
                           textInputAction: TextInputAction.next,
                           textCapitalization: TextCapitalization.words,
                           enabled: !_isLoading,
-                          decoration: const InputDecoration(
-                            labelText: 'Full Name',
-                            hintText: 'Jane Doe',
-                            prefixIcon: Icon(Icons.person_outline),
-                          ),
+                          prefixIcon: Icons.person_outline,
                           validator: (String? value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Please enter your full name';
@@ -301,16 +299,15 @@ class _SignUpPageState extends State<SignUpPage> {
                         SizedBox(height: style.spaceMedium),
 
                         // Email Field
-                        TextFormField(
+                        AppTextField(
+                          label: 'Email Address',
+                          hint: 'user@example.com',
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           enabled: !_isLoading,
-                          decoration: const InputDecoration(
-                            labelText: 'Email Address',
-                            hintText: 'user@example.com',
-                            prefixIcon: Icon(Icons.email_outlined),
-                          ),
+                          prefixIcon: Icons.email_outlined,
+                          autofillHints: const <String>[AutofillHints.email],
                           validator: (String? value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Please enter your email address';
@@ -325,32 +322,15 @@ class _SignUpPageState extends State<SignUpPage> {
                         SizedBox(height: style.spaceMedium),
 
                         // Password Field
-                        TextFormField(
+                        AppTextField(
+                          label: 'Password',
+                          hint: 'Create a password (min. 6 characters)',
                           controller: _passwordController,
-                          obscureText: !_isPasswordVisible,
+                          isPassword: true,
                           textInputAction: TextInputAction.done,
                           enabled: !_isLoading,
+                          prefixIcon: Icons.lock_outline,
                           onFieldSubmitted: (String _) => _submitSignUpForm(),
-                          decoration: InputDecoration(
-                            labelText: 'Password',
-                            hintText: 'Create a password (min. 6 characters)',
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _isPasswordVisible
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _isPasswordVisible = !_isPasswordVisible;
-                                });
-                              },
-                              tooltip: _isPasswordVisible
-                                  ? 'Hide password'
-                                  : 'Show password',
-                            ),
-                          ),
                           validator: (String? value) {
                             if (value == null || value.isEmpty) {
                               return 'Please create a password';

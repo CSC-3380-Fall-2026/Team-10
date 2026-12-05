@@ -328,13 +328,13 @@ class _HomePageState extends State<HomePage> {
             // Play/Pause trigger in top-right (clear of the bottom-right FAB)
             if (showPlaybackToggle)
               Positioned(
-                top: 8.0,
-                right: 8.0,
+                top: style.spaceSmall,
+                right: style.spaceSmall,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onTogglePlayback,
                   child: Container(
-                    padding: const EdgeInsets.all(4.0),
+                    padding: EdgeInsets.all(style.spaceExtraSmall),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.4),
                       shape: BoxShape.circle,
@@ -351,9 +351,9 @@ class _HomePageState extends State<HomePage> {
               ),
             // Label text overlay
             Positioned(
-              bottom: 12.0,
-              left: 14.0,
-              right: 14.0,
+              bottom: style.spaceMedium * 0.75,
+              left: style.spaceMedium,
+              right: style.spaceMedium,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,7 +368,7 @@ class _HomePageState extends State<HomePage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2.0),
+                  SizedBox(height: style.spaceExtraSmall / 2),
                   Text(
                     subtitle,
                     style: TextStyle(
@@ -391,10 +391,10 @@ class _HomePageState extends State<HomePage> {
     required int count,
     required int activeIndex,
   }) {
-    if (count <= 1) return const SizedBox(height: 12.0);
+    if (count <= 1) return SizedBox(height: context.style.spaceMedium * 0.75);
     final int safeIndex = activeIndex.clamp(0, count - 1);
     return Padding(
-      padding: const EdgeInsets.only(top: 8.0),
+      padding: EdgeInsets.only(top: context.style.spaceSmall),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
@@ -402,7 +402,9 @@ class _HomePageState extends State<HomePage> {
             Container(
               width: i == safeIndex ? 16.0 : 6.0,
               height: 6.0,
-              margin: const EdgeInsets.symmetric(horizontal: 3.0),
+              margin: EdgeInsets.symmetric(
+                horizontal: context.style.spaceExtraSmall * 0.75,
+              ),
               decoration: BoxDecoration(
                 color: i == safeIndex
                     ? AppColors.purple
@@ -423,9 +425,9 @@ class _HomePageState extends State<HomePage> {
           return _buildCarouselPlaceholder(
             context,
             height: carouselHeight,
-            child: const Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Text(
+            child: Padding(
+              padding: EdgeInsets.all(context.style.spaceMedium),
+              child: const Text(
                 'Could not load events.',
                 textAlign: TextAlign.center,
               ),
@@ -449,7 +451,7 @@ class _HomePageState extends State<HomePage> {
             context,
             height: carouselHeight,
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.all(context.style.spaceMedium),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -458,7 +460,7 @@ class _HomePageState extends State<HomePage> {
                     color: AppColors.purple,
                     size: 36.0,
                   ),
-                  const SizedBox(height: 8.0),
+                  SizedBox(height: context.style.spaceSmall),
                   Text(
                     'No public events available yet.',
                     textAlign: TextAlign.center,
@@ -528,9 +530,9 @@ class _HomePageState extends State<HomePage> {
           return _buildCarouselPlaceholder(
             context,
             height: carouselHeight,
-            child: const Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Text(
+            child: Padding(
+              padding: EdgeInsets.all(context.style.spaceMedium),
+              child: const Text(
                 'Could not load clubs.',
                 textAlign: TextAlign.center,
               ),
@@ -554,7 +556,7 @@ class _HomePageState extends State<HomePage> {
             context,
             height: carouselHeight,
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.all(context.style.spaceMedium),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -563,7 +565,7 @@ class _HomePageState extends State<HomePage> {
                     color: AppColors.purple,
                     size: 36.0,
                   ),
-                  const SizedBox(height: 8.0),
+                  SizedBox(height: context.style.spaceSmall),
                   Text(
                     'No public clubs available yet.',
                     textAlign: TextAlign.center,
@@ -658,9 +660,9 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.only(
-                    top: 12.0,
-                    bottom: 16.0,
+                  padding: EdgeInsets.only(
+                    top: context.style.spaceMedium * 0.75,
+                    bottom: context.style.spaceMedium,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -670,17 +672,17 @@ class _HomePageState extends State<HomePage> {
                         context,
                         title: 'Featured Events',
                       ),
-                      const SizedBox(height: 8.0),
+                      SizedBox(height: context.style.spaceSmall),
                       _buildEventsSlideshow(context, carouselHeight),
 
-                      const SizedBox(height: 20.0),
+                      SizedBox(height: context.style.spaceLarge),
 
                       // Club Slideshow
                       _buildSectionHeader(
                         context,
                         title: 'Featured Clubs',
                       ),
-                      const SizedBox(height: 8.0),
+                      SizedBox(height: context.style.spaceSmall),
                       _buildClubsSlideshow(context, carouselHeight),
                     ],
                   ),

@@ -176,7 +176,7 @@ class _ClubPageState extends State<ClubPage> {
   Widget _buildMessage(String text) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(context.style.spaceLarge),
         child: Text(text, textAlign: TextAlign.center),
       ),
     );
@@ -199,7 +199,10 @@ class _ClubPageState extends State<ClubPage> {
         children: <Widget>[
           _buildHeader(context, club),
           Padding(
-            padding: EdgeInsets.all(style.spaceMedium),
+            padding: EdgeInsets.symmetric(
+              horizontal: style.pageMargin,
+              vertical: style.spaceMedium,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -295,7 +298,8 @@ class _ClubPageState extends State<ClubPage> {
               : Container(color: AppColors.purple.withValues(alpha: 0.2)),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
+          padding: EdgeInsets.fromLTRB(
+              context.style.pageMargin, context.style.spaceMedium, context.style.pageMargin, 0),
           child: Row(
             children: <Widget>[
               logoUrl != null && logoUrl.isNotEmpty
@@ -311,7 +315,7 @@ class _ClubPageState extends State<ClubPage> {
                       ),
                     )
                   : fallbackLogo,
-              const SizedBox(width: 16.0),
+              SizedBox(width: context.style.spaceMedium),
               Expanded(
                 child: Text(
                   club.name,
@@ -330,7 +334,8 @@ class _ClubPageState extends State<ClubPage> {
 
   Widget _buildChip(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+      padding: EdgeInsets.symmetric(
+          horizontal: context.style.spaceSmall, vertical: context.style.spaceExtraSmall),
       decoration: BoxDecoration(
         color: AppColors.purple.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12.0),
@@ -348,12 +353,12 @@ class _ClubPageState extends State<ClubPage> {
 
   Widget _buildInfoRow(IconData icon, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
+      padding: EdgeInsets.only(bottom: context.style.spaceSmall),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Icon(icon, size: 20.0, color: AppColors.purple),
-          const SizedBox(width: 10.0),
+          SizedBox(width: context.style.spaceSmall),
           Expanded(child: SelectableText(value)),
         ],
       ),
@@ -439,7 +444,7 @@ class _ClubPageState extends State<ClubPage> {
     return Row(
       children: <Widget>[
         Icon(icon, color: iconColor),
-        const SizedBox(width: 8.0),
+        SizedBox(width: context.style.spaceSmall),
         Expanded(
           child: Text(
             status,
@@ -461,7 +466,7 @@ class _ClubPageState extends State<ClubPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _buildStatusRow(icon, status, iconColor: iconColor),
-        const SizedBox(height: 8.0),
+        SizedBox(height: context.style.spaceSmall),
         SizedBox(
           height: 48.0,
           child: OutlinedButton(

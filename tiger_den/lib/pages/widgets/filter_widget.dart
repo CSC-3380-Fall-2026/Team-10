@@ -1,5 +1,5 @@
-import '../../services/tag_service.dart';
 import 'package:flutter/material.dart';
+import '../../base_designs/input_field_design/app_checkbox.dart';
 import '../../base_designs/sitewide/design_main.dart';
 import '../../services/tag_service.dart';
 
@@ -134,13 +134,12 @@ class FilterWidgetState extends State<FilterWidget> {
           return SizedBox.shrink();
         }
         bool isChecked = selectedFilters.contains(tag);
-        return CheckboxListTile(
-          visualDensity: VisualDensity.compact,
-          title: Text(tag),
+        return AppCheckbox(
+          label: tag,
           value: isChecked,
-          onChanged: (bool? value) {
+          onChanged: (bool value) {
             setState(() {
-              if (value == true) {
+              if (value) {
                 selectedFilters.add(tag);
               } else {
                 selectedFilters.remove(tag);
@@ -166,12 +165,12 @@ class FilterWidgetState extends State<FilterWidget> {
   }
 /// Builds select/deselect all check mark
 Widget selectAll() {
-  return CheckboxListTile(
-    title: Text(selectText),
+  return AppCheckbox(
+    label: selectText,
     value: allSelected,
-    onChanged: (bool? value) {
+    onChanged: (bool value) {
       setState(() {
-        if (value == true) {
+        if (value) {
           allSelected = true;
           selectText = "Deselect All";
           for (String tag in availableTags) {
@@ -200,12 +199,12 @@ Widget selectAll() {
     bool unoChecked = selectedFilters.contains("casual");
     return Column(
       children: <Widget>[
-        CheckboxListTile(
-          title: Text("official"),
+        AppCheckbox(
+          label: "official",
           value: offChecked,
-          onChanged: (bool? value) {
+          onChanged: (bool value) {
             setState(() {
-              if (value == true) {
+              if (value) {
                 selectedFilters.add("official");
               } else {
                 selectedFilters.remove("official");
@@ -214,12 +213,12 @@ Widget selectAll() {
             });
           },
         ),
-        CheckboxListTile(
-          title: Text("casual"),
+        AppCheckbox(
+          label: "casual",
           value: unoChecked,
-          onChanged: (bool? value) {
+          onChanged: (bool value) {
             setState(() {
-              if (value == true) {
+              if (value) {
                 selectedFilters.add("casual");
               } else {
                 selectedFilters.remove("casual");
