@@ -130,7 +130,7 @@ class FilterWidgetState extends State<FilterWidget> {
       itemCount: avTags.length,
       itemBuilder: (BuildContext context, int index) {
         String tag = avTags[index];
-        if(tag == "official" || tag == 'unofficial'){
+        if(tag == "official" || tag == 'casual'){
           return SizedBox.shrink();
         }
         bool isChecked = selectedFilters.contains(tag);
@@ -158,7 +158,7 @@ class FilterWidgetState extends State<FilterWidget> {
   String selectText = "Select All";
   ///Updates the text and checkmark for select all
   void updateSelectAll() {
-    bool matchesAll = ((availableTags.every((String tag) => selectedFilters.contains(tag))) && selectedFilters.contains("official") && selectedFilters.contains("unofficial"));
+    bool matchesAll = ((availableTags.every((String tag) => selectedFilters.contains(tag))) && selectedFilters.contains("official") && selectedFilters.contains("casual"));
     setState(() {
       allSelected = matchesAll;
       selectText = allSelected ? "Deselect All" : "Select All";
@@ -180,7 +180,7 @@ Widget selectAll() {
             }
           }
           if (!selectedFilters.contains("official")) selectedFilters.add("official");
-          if (!selectedFilters.contains("unofficial")) selectedFilters.add("unofficial");
+          if (!selectedFilters.contains("casual")) selectedFilters.add("casual");
         } else {
           allSelected = false;
           selectText = "Select All";
@@ -188,7 +188,7 @@ Widget selectAll() {
             selectedFilters.remove(tag);
           }
           if (selectedFilters.contains("official")) selectedFilters.remove("official");
-          if (selectedFilters.contains("unofficial")) selectedFilters.remove("unofficial");
+          if (selectedFilters.contains("casual")) selectedFilters.remove("casual");
         }
       });
     },
@@ -197,7 +197,7 @@ Widget selectAll() {
   ///Builds the list of categories with check boxes
   Widget listCategories() { 
     bool offChecked = selectedFilters.contains("official");
-    bool unoChecked = selectedFilters.contains("unofficial");
+    bool unoChecked = selectedFilters.contains("casual");
     return Column(
       children: <Widget>[
         CheckboxListTile(
@@ -215,14 +215,14 @@ Widget selectAll() {
           },
         ),
         CheckboxListTile(
-          title: Text("unofficial"),
+          title: Text("casual"),
           value: unoChecked,
           onChanged: (bool? value) {
             setState(() {
               if (value == true) {
-                selectedFilters.add("unofficial");
+                selectedFilters.add("casual");
               } else {
-                selectedFilters.remove("unofficial");
+                selectedFilters.remove("casual");
               }
               updateSelectAll();
             });
