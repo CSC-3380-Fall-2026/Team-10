@@ -7,18 +7,8 @@ class ClubOptions {
 
   /// The categories a club can pick from.
   static const List<String> categories = <String>[
-    'Academic',
-    'Professional',
-    'Cultural',
-    'Faith & Spiritual',
-    'Greek Life',
-    'Hobby & Interest',
-    'Arts & Performance',
-    'Sports & Recreation',
-    'Service & Volunteer',
-    'Social',
-    'Student Government',
-    'Other',
+    'official',
+    'casual'
   ];
 
   /// The days a club can say it meets on.
