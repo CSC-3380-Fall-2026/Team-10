@@ -28,3 +28,16 @@ void main() {
     expect(find.text('1'), findsOneWidget);
   });
 }
+//makes sure core pages build without throwing layout or null errors
+void testPagesRender() {
+  testWidgets('core pages render without crashing', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: SearchPage()),
+    );
+    expect(find.byType(SearchPage), findsOneWidget);
+    await tester.pumpWidget(
+      const MaterialApp(home: Calendar(currentUserId: 'test_user_a')),
+    );
+    expect(find.byType(Calendar), findsOneWidget);
+  });
+}
