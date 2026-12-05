@@ -190,9 +190,16 @@ class EventEditFormState extends State<EventEditForm> {
     setState(() => isSaving = true);
     try {
       String? newImageUrl;
+      bool errorShown = false;
       if (selectedImage != null) {
-        newImageUrl = await imageService.uploadImageToImgbb(selectedImage);
-        if (newImageUrl == null) {
+        try{
+          newImageUrl = await imageService.uploadImageToImgbb(selectedImage);
+        } on Exception catch (e){
+          errorShown = true;
+          String text = e.toString();
+          ('Image Failed to Upload: $text');
+        }
+        if (newImageUrl == null && errorShown == false) {
           showMessage('Image upload failed. Event not saved.');
           return;
         }
@@ -361,6 +368,7 @@ class EventEditFormState extends State<EventEditForm> {
         height: 100,
         width: double.infinity,
         alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
         child: displayPicture(),
       ),
     );
