@@ -112,37 +112,37 @@ class Event {
     DateTime? this.updatedAt,
   });
 
-  factory Event.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
+  factory Event.fromDoc(DocumentSnapshot<Map<String, Object?>> doc) {
+    final Map<String, Object?> d = doc.data() ?? <String, Object?>{};
     return Event(
       id: doc.id,
-      title: d['title'] ?? '',
-      description: d['description'] ?? '',
-      category: d['category'] ?? '',
+      title: d['title'] as String? ?? '' ,
+      description: d['description'] as String? ?? '',
+      category: d['category'] as String? ?? '',
       tags: stringList(d['tags']),
-      imageUrl: d['imageUrl'],
-      organizationId: d['organizationId'],
-      organizationName: d['organizationName'],
-      createdBy: d['createdBy'] ?? '',
+      imageUrl: d['imageUrl'] as String?,
+      organizationId: d['organizationId'] as String?,
+      organizationName: d['organizationName'] as String?,
+      createdBy: d['createdBy'] as String? ?? '',
       hostIds: stringList(d['hostIds']),
       startTime: dateFrom(d['startTime']) ?? DateTime.now(),
       endTime: dateFrom(d['endTime']) ?? DateTime.now(),
-      allDay: d['allDay'] ?? false,
-      timezone: d['timezone'] ?? 'America/Chicago',
+      allDay: d['allDay'] as bool? ?? false,
+      timezone: d['timezone'] as String? ?? 'America/Chicago',
       location: EventLocation.fromMap(d['location']),
-      capacity: d['capacity'],
-      minCapacity: d['minCapacity'],
-      attendeeCount: d['attendeeCount'] ?? 0,
+      capacity: (d['capacity'] as num?)?.toInt(),  //in case a double is returned so it doesnt break
+      minCapacity: (d['minCapacity'] as num?)?.toInt(),
+      attendeeCount: (d['attendeeCount'] as num?)?.toInt() ?? 0,
       visibility: enumFrom(
           EventVisibility.values, d['visibility'], EventVisibility.public),
       status: enumFrom(EventStatus.values, d['status'], EventStatus.scheduled),
-      recurrence: d['recurrence'],
+      recurrence: d['recurrence'] as String?,
       createdAt: dateFrom(d['createdAt']),
       updatedAt: dateFrom(d['updatedAt']),
     );
   }
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
+  Map<String, Object?> toMap() => <String, Object?>{
         'title': title,
         'description': description,
         'category': category,
@@ -181,17 +181,17 @@ class Attendee {
     DateTime? this.rsvpAt,
   });
 
-  factory Attendee.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
+  factory Attendee.fromDoc(DocumentSnapshot<Map<String, Object?>> doc) {
+    final Map<String, Object?> d = doc.data() ?? <String, Object?>{};
     return Attendee(
       userId: doc.id,
-      displayName: d['displayName'] ?? '',
+      displayName: d['displayName'] as String? ?? '',
       status: enumFrom(RsvpStatus.values, d['status'], RsvpStatus.going),
       rsvpAt: dateFrom(d['rsvpAt']),
     );
   }
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
+  Map<String, Object?> toMap() => <String, Object?>{
         'displayName': displayName,
         'status': status.name,
       };

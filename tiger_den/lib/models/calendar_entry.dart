@@ -35,24 +35,24 @@ class CalendarEntry {
     String? this.color,
   });
 
-  factory CalendarEntry.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
+  factory CalendarEntry.fromDoc(DocumentSnapshot<Map<String, Object?>> doc) {
+    Map<String, Object?> d = doc.data() ?? <String, Object?>{};
     return CalendarEntry(
       id: doc.id,
-      eventId: d['eventId'],
-      title: d['title'] ?? '',
+      eventId: d['eventId'] as String?,
+      title: d['title'] as String? ?? '',
       startTime: dateFrom(d['startTime']) ?? DateTime.now(),
       endTime: dateFrom(d['endTime']) ?? DateTime.now(),
-      allDay: d['allDay'] ?? false,
-      location: d['location'],
+      allDay: d['allDay'] as bool? ?? false,
+      location: d['location'] as String?,
       type: enumFrom(
           CalendarEntryType.values, d['type'], CalendarEntryType.personal),
-      reminderMinutesBefore: d['reminderMinutesBefore'],
-      color: d['color'],
+      reminderMinutesBefore: (d['reminderMinutesBefore'] as num?)?.toInt(),
+      color: d['color'] as String?,
     );
   }
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
+  Map<String, Object?> toMap() => <String, Object?>{
         'eventId': eventId,
         'title': title,
         'startTime': Timestamp.fromDate(startTime),

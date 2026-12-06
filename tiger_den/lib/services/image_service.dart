@@ -59,39 +59,42 @@ class ImageService {
 
   ///Uploads the selected file to Imgbb and returns its URL string.
   Future<String?> uploadImageToImgbb(XFile? image) async {
-      try {
-        String? apiKey = dotenv.env['IMGBB_IMAGE_API_KEY']?.trim();
-        if(apiKey == null) return null; 
-        final Uri uri = Uri.parse('https://api.imgbb.com/1/upload?key=$apiKey');
-        if (image == null) return null;
+    XFile? ima = image;
+    try {
+      String? apiKey = dotenv.env['IMGBB_IMAGE_API_KEY']?.trim();
+      if(apiKey == null) return null; 
+      final Uri uri = Uri.parse('https://api.imgbb.com/1/upload?key=$apiKey');
+      if (ima == null) return null;
 
-        final http.MultipartRequest request = http.MultipartRequest('POST', uri);
-        request.files.add(
-          await http.MultipartFile.fromPath(
-            'image', 
-            image.path,
-          ),
-        );
+      final http.MultipartRequest request = http.MultipartRequest('POST', uri);
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'image', 
+          ima.path,
+        ),
+      );
         
-        final http.StreamedResponse streamedResponse = await request.send();
-        final http.Response response = await http.Response.fromStream(streamedResponse);
-        print('Status code: ${response.statusCode}');
-        print('Response body: ${response.body}'); 
+      final http.StreamedResponse streamedResponse = await request.send();
+      final http.Response response = await http.Response.fromStream(streamedResponse);
+      print('Status code: ${response.statusCode}');
+      print('Response body: ${response.body}'); 
 
-        final dynamic jsonData = jsonDecode(response.body);
+      Map<String, Object?>? jsonData = jsonDecode(response.body) as Map<String, Object?>;
+      Map<String, Object?>? data = jsonData['data'] as Map<String, Object?>?;
+      Map<String, Object?>? image = data?['image'] as Map<String, Object?>?;
+      String? url = image?['url'] as String?;
 
-        if(jsonData['data'] != null){
-          String url = jsonData['data']['image']['url'];
-          return url;
-        } else {
-          print("Failed to grab data from json");
-          return null;}
-      }  on FormatException catch(e) {
-        throw FormatException('Unexpected Output. Imgbb is most likely down. Exact Error: $e');
-      } on Object catch (e) {
-        print('Upload failed: $e');
-        return null;
-      }
+      if(url != null && url.isNotEmpty){
+        return url;
+      } else {
+        print("Failed to grab data from json");
+        return null;}
+    }  on FormatException catch(e) {
+      throw FormatException('Unexpected Output. Imgbb is most likely down. Exact Error: $e');
+    } on Object catch (e) {
+      print('Upload failed: $e');
+      return null;
+    }
   }
    ///Gets the image url from events
   Future<String> getEventImageURL(String id) async {

@@ -1,7 +1,7 @@
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-typedef SearchResult = Map<String, dynamic>;
+typedef SearchResult = Map<String, Object?>;
 class SearchService {
   SearchClient? client;
   ///Enviornmental variable used to enable search index write and search; the Algolia ID for our project
@@ -135,12 +135,12 @@ class SearchService {
         filters = conditions.map((String c) => <String>[c]).toList();
       }
       SearchMethodParams searchParams = SearchMethodParams(
-        requests: <dynamic>[
+        requests: <SearchForHits>[
           SearchForHits(
             indexName: 'project_SEARCH',
             query: input,
             facetFilters: filters,
-            page: 0,  
+            page: page,  
             hitsPerPage: 20,
             typoTolerance: true,
             minWordSizefor1Typo: 4, //Seems to be the recommended size to start for 1 typo
@@ -149,14 +149,15 @@ class SearchService {
         ],
       );
       SearchResponses searchResponse = await client!.search(searchMethodParams: searchParams);
-      dynamic result = searchResponse.results.first;
-      if (result.isNotEmpty) {
-        dynamic hits = result['hits'];
-        List<SearchResult> cleanedResults = <SearchResult>[];
-        if (hits != null) {
-          for (dynamic hit in hits) {
-            
-            cleanedResults.add(hit); 
+      SearchResult? result = searchResponse.results.first is SearchResult ? searchResponse.results.first as SearchResult : null;
+      List<SearchResult> cleanedResults = <SearchResult>[];
+      if (result != null) {
+        //it wont let me just cast it as search result for some reason
+        Object? allHits = result['hits'];
+        List<SearchResult> hits = allHits is List ? allHits.whereType<SearchResult>().toList() : <SearchResult>[];
+        if (hits.isNotEmpty) {
+          for (SearchResult hit in hits) {
+            cleanedResults.add(hit);
           }
         }
         return cleanedResults;
