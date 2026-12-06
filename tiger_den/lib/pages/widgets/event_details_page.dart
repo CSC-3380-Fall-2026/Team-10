@@ -190,7 +190,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
   Widget _buildMessage(String text) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(context.style.spaceLarge),
         child: Text(text, textAlign: TextAlign.center),
       ),
     );
@@ -203,7 +203,10 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
     final bool isOfficial = event.category == 'official';
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(style.spaceMedium),
+      padding: EdgeInsets.symmetric(
+        horizontal: style.pageMargin,
+        vertical: style.spaceMedium,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -291,7 +294,8 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
 
   Widget _buildChip(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+      padding: EdgeInsets.symmetric(
+          horizontal: context.style.spaceSmall, vertical: context.style.spaceExtraSmall),
       decoration: BoxDecoration(
         color: AppColors.purple.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12.0),
@@ -309,12 +313,12 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
 
   Widget _buildInfoRow(IconData icon, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
+      padding: EdgeInsets.only(bottom: context.style.spaceSmall),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Icon(icon, size: 20.0, color: AppColors.purple),
-          const SizedBox(width: 10.0),
+          SizedBox(width: context.style.spaceSmall),
           Expanded(child: SelectableText(value)),
         ],
       ),
@@ -349,17 +353,17 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const Row(
+              Row(
                 children: <Widget>[
-                  Icon(Icons.check_circle, color: Colors.green),
-                  SizedBox(width: 8.0),
-                  Text(
+                  const Icon(Icons.check_circle, color: Colors.green),
+                  SizedBox(width: context.style.spaceSmall),
+                  const Text(
                     'You\'re going. It\'s on your calendar.',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
-              const SizedBox(height: 8.0),
+              SizedBox(height: context.style.spaceSmall),
               SizedBox(
                 height: 48.0,
                 child: OutlinedButton(

@@ -168,8 +168,11 @@ class CalendarState extends State<Calendar> {
         : '${shortTime(entry.startTime)} ${entry.title}';
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: 2),
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+      margin: EdgeInsets.only(top: context.style.spaceExtraSmall / 2),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.style.spaceExtraSmall / 2,
+        vertical: context.style.spaceExtraSmall / 4,
+      ),
       decoration: BoxDecoration(
         color: entryColor(entry),
         borderRadius: BorderRadius.circular(3),
@@ -240,7 +243,7 @@ class CalendarState extends State<Calendar> {
  
             },
             child: Padding(
-              padding: EdgeInsets.only(left: 2),
+              padding: EdgeInsets.only(left: style.spaceExtraSmall / 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
+import '../../base_designs/input_field_design/app_text_field.dart';
 import '../../base_designs/sitewide/design_main.dart';
 import '../entire_screen/auth_gate.dart';
 import 'login_page.dart';
@@ -238,23 +239,16 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   /// Builds the email input field
   Widget buildEmailField() {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    return TextFormField(
+    return AppTextField(
+      label: 'Email',
+      hint: 'Enter your email',
       controller: emailController,
       keyboardType: TextInputType.emailAddress,
-      textInputAction: TextInputAction.next,
+      textInputAction: TextInputAction.done,
       enabled: !isLoading,
-      style: TextStyle(
-        color: colorScheme.onSurface,
-        fontSize: 16,
-      ),
-      cursorColor: colorScheme.primary,
-      decoration: const InputDecoration(
-        labelText: 'Email',
-        hintText: 'Enter your email',
-        border: OutlineInputBorder(),
-        prefixIcon: Icon(Icons.person_outline),
-      ),
+      prefixIcon: Icons.email_outlined,
+      autofillHints: const <String>[AutofillHints.email],
+      onFieldSubmitted: (String _) => submitSendLinkForm(),
       validator: (String? value) {
         if (value == null || value.trim().isEmpty) {
           return 'Please enter your email';

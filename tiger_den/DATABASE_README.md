@@ -544,3 +544,15 @@ Profile shows a trash icon on clubs you own and events you created. Each delete 
 - `deleteOrganization(orgId, requestedBy)` (owner only) deletes the club, its `members`, every member's `users/{uid}/memberships/{orgId}` entry, and all of the club's events. It returns the deleted event IDs so they can be removed from search too.
 - `deleteEvent(eventId)` deletes the event, its `attendees`, and everyone's calendar copy (`users/{uid}/calendar/{eventId}`).
 - `canDeleteEvent(event, uid)` is true for the event's creator, its hosts, or an owner/admin of its club.
+
+
+
+## Formatting and Input Styles
+
+Every screen except the event/club create and edit forms now follows `design_main.dart`:
+
+- Spacing uses `context.style.spaceExtraSmall / spaceSmall / spaceMedium / spaceLarge / spaceExtraLarge` instead of hard-coded numbers.
+- Page edges use `context.style.pageMargin`, which grows on wider screens.
+- Text boxes use `AppTextField`, checkboxes use `AppCheckbox`, and the search bar uses `appInputDecoration` (all in `base_designs/input_field_design`).
+
+`AppTextField` also has two optional settings: `onFieldSubmitted` (runs when Enter is pressed) and `textCapitalization` (e.g. `TextCapitalization.words` for names).

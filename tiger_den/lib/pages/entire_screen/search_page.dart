@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/search_service.dart';
+import '../../base_designs/input_field_design/input_decoration.dart';
 import '../../base_designs/sitewide/design_main.dart';
 import '../../services/image_service.dart';
 import '../widgets/filter_widget.dart';
@@ -284,20 +285,27 @@ class SearchPageState extends State<SearchPage> {
         right: cont.style.spaceMedium,
         bottom: cont.style.spaceExtraSmall,
       ),
-      child: TextField( 
+      child: TextField(
         controller: searchController,
+        textInputAction: TextInputAction.search,
+        style: appInputTextStyle(cont),
+        cursorColor: AppColors.purple,
         onSubmitted: (String value) async {
           search();
         },
-        decoration: InputDecoration(
-          hintText: "Search...",
+        decoration: appInputDecoration(
+          cont,
+          label: 'Search',
+          hint: 'Search events and clubs',
+          prefixIcon: Icons.search,
           suffixIcon: IconButton(
             icon: const Icon(Icons.filter_alt),
-              onPressed: () {
-                Scaffold.of(cont).openEndDrawer();
-              },
-            ),
+            tooltip: 'Filters',
+            onPressed: () {
+              Scaffold.of(cont).openEndDrawer();
+            },
           ),
+        ),
       )
     );
   }

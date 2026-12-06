@@ -178,8 +178,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10.0),
                 ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.style.spaceLarge,
+                  vertical: context.style.spaceSmall,
+                ),
               ),
               child: const Text(
                 'No',
@@ -194,8 +196,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10.0),
                 ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.style.spaceLarge,
+                  vertical: context.style.spaceSmall,
+                ),
               ),
               child: const Text(
                 'Yes',
@@ -215,10 +219,17 @@ class _ProfilePageState extends State<ProfilePage> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => Scaffold(
-          appBar: AppBar(title: Text(title)),
+          appBar: AppBar(
+            foregroundColor: Colors.purple,
+            backgroundColor: Colors.grey,
+            title: Text(title),
+          ),
           body: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.style.pageMargin,
+                vertical: context.style.spaceMedium,
+              ),
               child: form,
             ),
           ),
@@ -246,7 +257,7 @@ class _ProfilePageState extends State<ProfilePage> {
       context: context,
       builder: (BuildContext sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: EdgeInsets.all(context.style.spaceMedium),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -259,14 +270,14 @@ class _ProfilePageState extends State<ProfilePage> {
                   color: Colors.black87,
                 ),
               ),
-              const SizedBox(height: 4.0),
+              SizedBox(height: context.style.spaceExtraSmall),
               Text(
                 isPending
                     ? 'Your request to join is waiting for approval.'
                     : 'You are a member of this club.',
                 style: TextStyle(color: Colors.grey.shade700),
               ),
-              const SizedBox(height: 16.0),
+              SizedBox(height: context.style.spaceMedium),
               OutlinedButton(
                 onPressed: () => Navigator.of(sheetContext).pop(true),
                 style: OutlinedButton.styleFrom(
@@ -437,7 +448,7 @@ class _ProfilePageState extends State<ProfilePage> {
       children: <Widget>[
         Center(
           child: Padding(
-            padding: const EdgeInsets.all(24.0),
+            padding: EdgeInsets.all(context.style.spaceLarge),
             child: Text(
               text,
               textAlign: TextAlign.center,
@@ -538,7 +549,10 @@ class _ProfilePageState extends State<ProfilePage> {
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.style.pageMargin,
+        vertical: context.style.spaceLarge,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -546,7 +560,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Row(
             children: <Widget>[
               _buildAvatar(photoUrl, displayName),
-              const SizedBox(width: 16.0),
+              SizedBox(width: context.style.spaceMedium),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,7 +574,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4.0),
+                    SizedBox(height: context.style.spaceExtraSmall),
                     Text(
                       displayName,
                       style: TextStyle(
@@ -576,12 +590,12 @@ class _ProfilePageState extends State<ProfilePage> {
             ],
           ),
 
-          const SizedBox(height: 20.0),
+          SizedBox(height: context.style.spaceLarge),
 
           // Bio Section (Slide 5: Bordered container for Bio)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(16.0),
+            padding: EdgeInsets.all(context.style.spaceMedium),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12.0),
@@ -605,7 +619,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     color: Colors.purple,
                   ),
                 ),
-                const SizedBox(height: 8.0),
+                SizedBox(height: context.style.spaceSmall),
                 Text(
                   bio,
                   style: TextStyle(
@@ -618,7 +632,7 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
 
-          const SizedBox(height: 24.0),
+          SizedBox(height: context.style.spaceLarge),
 
           // Clubs Section (Slides 5 & 6)
           const Text(
@@ -629,10 +643,10 @@ class _ProfilePageState extends State<ProfilePage> {
               color: Colors.black87,
             ),
           ),
-          const SizedBox(height: 12.0),
+          SizedBox(height: context.style.spaceMedium * 0.75),
           _buildClubsList(user),
 
-          const SizedBox(height: 24.0),
+          SizedBox(height: context.style.spaceLarge),
 
           // Events Section (Slide 6)
           const Text(
@@ -643,14 +657,14 @@ class _ProfilePageState extends State<ProfilePage> {
               color: Colors.black87,
             ),
           ),
-          const SizedBox(height: 12.0),
+          SizedBox(height: context.style.spaceMedium * 0.75),
           _buildEventsList(user),
 
-          const SizedBox(height: 32.0),
+          SizedBox(height: context.style.spaceExtraLarge),
 
           _buildSignOutButton(),
 
-          const SizedBox(height: 16.0),
+          SizedBox(height: context.style.spaceMedium),
         ],
       ),
     );
@@ -837,15 +851,15 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildListLoading() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 8.0),
-      child: Center(child: CircularProgressIndicator()),
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: context.style.spaceSmall),
+      child: const Center(child: CircularProgressIndicator()),
     );
   }
 
   Widget _buildListMessage(String text) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: EdgeInsets.symmetric(vertical: context.style.spaceSmall),
       child: Text(text, style: const TextStyle(color: Colors.grey)),
     );
   }
@@ -862,7 +876,7 @@ class _ProfilePageState extends State<ProfilePage> {
       children: <Widget>[
         for (final _CardData card in cards)
           Container(
-            margin: const EdgeInsets.only(bottom: 10.0),
+            margin: EdgeInsets.only(bottom: context.style.spaceSmall),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12.0),
@@ -881,8 +895,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 borderRadius: BorderRadius.circular(12.0),
                 onTap: card.onTap,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14.0, vertical: 12.0),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: context.style.spaceMedium,
+                    vertical: context.style.spaceMedium * 0.75,
+                  ),
                   child: Row(
                     children: <Widget>[
                       Container(
@@ -898,7 +914,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           size: 20.0,
                         ),
                       ),
-                      const SizedBox(width: 12.0),
+                      SizedBox(width: context.style.spaceMedium * 0.75),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -926,9 +942,11 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                       if (card.tag != null)
                         Container(
-                          margin: const EdgeInsets.only(left: 8.0),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8.0, vertical: 2.0),
+                          margin: EdgeInsets.only(left: context.style.spaceSmall),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.style.spaceSmall,
+                            vertical: context.style.spaceExtraSmall / 2,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.purple.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8.0),

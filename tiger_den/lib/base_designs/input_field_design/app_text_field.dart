@@ -44,7 +44,9 @@ class AppTextField extends StatefulWidget {
     IconData? this.prefixIcon,
     bool this.enabled = true,
     void Function(String)? this.onChanged,
+    void Function(String)? this.onFieldSubmitted,
     Iterable<String>? this.autofillHints,
+    TextCapitalization this.textCapitalization = TextCapitalization.none,
   })  : assert(controller == null || initialValue == null,
             'Use either controller or initialValue, not both.'),
         assert(!isPassword || maxLines == 1,
@@ -86,7 +88,13 @@ class AppTextField extends StatefulWidget {
   final IconData? prefixIcon;
   final bool enabled;
   final ValueChanged<String>? onChanged;
+
+  /// Called when the user presses the keyboard's done/next button.
+  final ValueChanged<String>? onFieldSubmitted;
   final Iterable<String>? autofillHints;
+
+  /// e.g. TextCapitalization.words for names.
+  final TextCapitalization textCapitalization;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -141,7 +149,9 @@ class _AppTextFieldState extends State<AppTextField> {
       maxLength: widget.maxLength,
       enabled: widget.enabled,
       onChanged: widget.onChanged,
+      onFieldSubmitted: widget.onFieldSubmitted,
       autofillHints: widget.autofillHints,
+      textCapitalization: widget.textCapitalization,
     );
   }
 }

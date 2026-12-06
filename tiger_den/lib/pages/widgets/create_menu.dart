@@ -89,7 +89,7 @@ class CreateEventPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: EdgeInsets.symmetric(horizontal: context.style.pageMargin),
           child: EventCreationForm(currentUserId: currentUserId),
         ),
       ),
@@ -122,7 +122,7 @@ class CreateClubPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: EdgeInsets.symmetric(horizontal: context.style.pageMargin),
           child: ClubCreateForm(currentUserId: currentUserId),
         ),
       ),

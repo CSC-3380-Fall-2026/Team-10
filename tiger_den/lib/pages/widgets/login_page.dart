@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../base_designs/input_field_design/app_text_field.dart';
 import '../../base_designs/sitewide/design_main.dart';
 import '../../services/auth_service.dart';
 import '../entire_screen/auth_gate.dart';
@@ -45,7 +46,6 @@ class _LoginPageState extends State<LoginPage> {
 
   late final AuthService _authService;
 
-  bool _isPasswordVisible = false;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -266,16 +266,15 @@ class _LoginPageState extends State<LoginPage> {
                         ],
 
                         // Email Field
-                        TextFormField(
+                        AppTextField(
+                          label: 'Email Address',
+                          hint: 'user@example.com',
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           enabled: !_isLoading,
-                          decoration: const InputDecoration(
-                            labelText: 'Email Address',
-                            hintText: 'user@example.com',
-                            prefixIcon: Icon(Icons.email_outlined),
-                          ),
+                          prefixIcon: Icons.email_outlined,
+                          autofillHints: const <String>[AutofillHints.email],
                           validator: (String? value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Please enter your email address';
@@ -290,32 +289,15 @@ class _LoginPageState extends State<LoginPage> {
                         SizedBox(height: style.spaceMedium),
 
                         // Password Field
-                        TextFormField(
+                        AppTextField(
+                          label: 'Password',
+                          hint: 'Enter your password',
                           controller: _passwordController,
-                          obscureText: !_isPasswordVisible,
+                          isPassword: true,
                           textInputAction: TextInputAction.done,
                           enabled: !_isLoading,
+                          prefixIcon: Icons.lock_outline,
                           onFieldSubmitted: (String _) => _submitLoginForm(),
-                          decoration: InputDecoration(
-                            labelText: 'Password',
-                            hintText: 'Enter your password',
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _isPasswordVisible
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _isPasswordVisible = !_isPasswordVisible;
-                                });
-                              },
-                              tooltip: _isPasswordVisible
-                                  ? 'Hide password'
-                                  : 'Show password',
-                            ),
-                          ),
                           validator: (String? value) {
                             if (value == null || value.isEmpty) {
                               return 'Please enter your password';
