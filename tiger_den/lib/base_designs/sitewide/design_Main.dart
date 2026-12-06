@@ -6,7 +6,7 @@ class AppColors {
   AppColors._();
   static const Color purple = Color(0xFF6A1B9A);
   static const Color yellow = Color(0xFFFFC72C);
-  static const Color black = Color(0x000000);
+  static const Color black = Color(0xFF000000);
   static const Color white = Color(0xFFFFFFFF);
 }
  
@@ -16,7 +16,7 @@ class AppStyle {
   static const double _designWidth = 390;
   static const double maxContentWidth = 1200;
  
-  AppStyle._(this.width);
+  AppStyle._(double this.width);
   
   factory AppStyle.of(BuildContext context) =>
       AppStyle._(MediaQuery.sizeOf(context).width);
@@ -125,7 +125,7 @@ extension AppStyleContext on BuildContext {
 }
  
 class MainApp extends StatelessWidget {
-  const MainApp({super.key, required this.child});
+  const MainApp({Key? super.key, required Widget this.child});
   final Widget child;
  
   @override

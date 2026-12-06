@@ -1,11 +1,16 @@
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+import 'package:tiger_den/models/event.dart';
+import 'package:tiger_den/models/organization.dart';
+import 'firestore_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'dart:convert'; 
+import 'package:flutter/material.dart';
 
 ///Manages image compression and upload
 class ImageService {
@@ -13,14 +18,16 @@ class ImageService {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
   ///User local directory used to temporarily store images for compression
   late Directory imageDir;
+  ///Holds pre-made functions used to fetch things from our database
+  FirestoreService fireService = FirestoreService();
 
 
-  ///Disposes what is left over after using
+  ///Disposes what is left over after 
   Future<void> cleanUp() async{await destroyImageFolder();}
 
   ///Compresses image file and gives it a unique time based name
   Future<XFile?> compressFile(XFile? file) async {
-    makeImageFolder();
+    await makeImageFolder();
     String fileName = p.basename(file!.path);
     String targetPath = p.join(imageDir.path, "compressed_${fileName}_${DateTime.now().millisecondsSinceEpoch}.jpg".trim());
     XFile? result = await FlutterImageCompress.compressAndGetFile(
@@ -43,9 +50,11 @@ class ImageService {
   }
     ///Disposes temporary image folder and all its contents
   Future<void> destroyImageFolder() async {
+    try {
       if (await imageDir.exists()) {
       await imageDir.delete(recursive: true);
     }
+    }on Object catch (e){debugPrint("error: $e");} 
   }
 
   ///Uploads the selected file to Imgbb and returns its URL string.
@@ -53,10 +62,10 @@ class ImageService {
       try {
         String? apiKey = dotenv.env['IMGBB_IMAGE_API_KEY']?.trim();
         if(apiKey == null) return null; 
-        final uri = Uri.parse('https://api.imgbb.com/1/upload?key=$apiKey');
+        final Uri uri = Uri.parse('https://api.imgbb.com/1/upload?key=$apiKey');
         if (image == null) return null;
 
-        final request = http.MultipartRequest('POST', uri);
+        final http.MultipartRequest request = http.MultipartRequest('POST', uri);
         request.files.add(
           await http.MultipartFile.fromPath(
             'image', 
@@ -64,12 +73,12 @@ class ImageService {
           ),
         );
         
-        final streamedResponse = await request.send();
-        final response = await http.Response.fromStream(streamedResponse);
+        final http.StreamedResponse streamedResponse = await request.send();
+        final http.Response response = await http.Response.fromStream(streamedResponse);
         print('Status code: ${response.statusCode}');
         print('Response body: ${response.body}'); 
 
-        final jsonData = jsonDecode(response.body);
+        final dynamic jsonData = jsonDecode(response.body);
 
         if(jsonData['data'] != null){
           String url = jsonData['data']['image']['url'];
@@ -77,9 +86,38 @@ class ImageService {
         } else {
           print("Failed to grab data from json");
           return null;}
-      } catch (e) {
+      }  on FormatException catch(e) {
+        throw FormatException('Unexpected Output. Imgbb is most likely down. Exact Error: $e');
+      } on Object catch (e) {
         print('Upload failed: $e');
         return null;
       }
   }
+   ///Gets the image url from events
+  Future<String> getEventImageURL(String id) async {
+    try {
+      final Future<Event?> ev = fireService.getEvent(id);
+      final Event? event = await ev;
+      return event!.imageUrl!;
+    } on Object catch (e){
+      print("error: failure to grab event image url;");
+      return "";
+    }
+  }
+  ///Gets the image url from clubs 
+  Future<String> getClubImageURL(String id, bool isBanner) async {
+    try {
+      final Future<Organization?> cl = fireService.getOrganization(id);
+      final Organization? club = await cl;
+      if(isBanner) {
+        return club!.bannerUrl!;
+      }
+      return club!.logoUrl!;
+    } on Object catch (e){
+      print("error: failure to grab club image url;");
+      return "";
+    }
+  }
+
+
 }

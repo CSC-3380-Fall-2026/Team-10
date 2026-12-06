@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'model_utils.dart';
 
+//To avoid issues and bugs, capacity will remain and act as max capacity. minCapacity is minium capcity
+
 enum EventVisibility { public, membersOnly }
 
 enum EventStatus { scheduled, cancelled, completed }
@@ -16,31 +18,32 @@ class EventLocation {
   final String? meetingUrl; // Zoom/Teams link if virtual
 
   EventLocation({
-    required this.name,
-    this.address,
-    this.geo,
-    this.isVirtual = false,
-    this.meetingUrl,
+    required String this.name,
+    String? this.address,
+    GeoPoint? this.geo,
+    bool this.isVirtual = false,
+    String? this.meetingUrl,
   });
 
-  factory EventLocation.fromMap(dynamic raw) {
-    final m = dynamicMap(raw);
+  factory EventLocation.fromMap(Object? raw) {
+    final Map<String, Object?> m = objectMap(raw); 
     return EventLocation(
-      name: m['name'] ?? '',
-      address: m['address'],
-      geo: m['geo'] is GeoPoint ? m['geo'] : null,
-      isVirtual: m['isVirtual'] ?? false,
-      meetingUrl: m['meetingUrl'],
+      name: m['name'] as String? ?? '',
+      address: m['address'] as String?,
+      geo: m['geo'] is GeoPoint ? m['geo'] as GeoPoint : null,
+      isVirtual: m['isVirtual'] as bool? ?? false,
+      meetingUrl: m['meetingUrl'] as String?,
     );
   }
 
-  Map<String, dynamic> toMap() => {
+  Map<String, Object?> toMap() => <String, Object?>{
         'name': name,
         'address': address,
         'geo': geo,
         'isVirtual': isVirtual,
         'meetingUrl': meetingUrl,
       };
+
 }
 
 /// An event. Publicly visible, but owned by the user in [createdBy]
@@ -70,6 +73,8 @@ class Event {
 
   /// Null means unlimited.
   final int? capacity;
+  ///Null means no min
+  final int? minCapacity;
   final int attendeeCount;
 
   final EventVisibility visibility;
@@ -82,32 +87,33 @@ class Event {
   final DateTime? updatedAt;
 
   Event({
-    required this.id,
-    required this.title,
-    required this.createdBy,
-    required this.startTime,
-    required this.endTime,
-    required this.location,
-    this.description = '',
-    this.category = '',
-    this.tags = const [],
-    this.imageUrl,
-    this.organizationId,
-    this.organizationName,
-    this.hostIds = const [],
-    this.allDay = false,
-    this.timezone = 'America/Chicago',
-    this.capacity,
-    this.attendeeCount = 0,
-    this.visibility = EventVisibility.public,
-    this.status = EventStatus.scheduled,
-    this.recurrence,
-    this.createdAt,
-    this.updatedAt,
+    required String this.id,
+    required String this.title,
+    required String this.createdBy,
+    required DateTime this.startTime,
+    required DateTime this.endTime,
+    required EventLocation this.location,
+    String this.description = '',
+    String this.category = '',
+    List<String> this.tags = const <String>[],
+    String? this.imageUrl,
+    String? this.organizationId,
+    String? this.organizationName,
+    List<String> this.hostIds = const <String>[],
+    bool this.allDay = false,
+    String this.timezone = 'America/Chicago',
+    int? this.capacity,
+    int? this.minCapacity,
+    int this.attendeeCount = 0,
+    EventVisibility this.visibility = EventVisibility.public,
+    EventStatus this.status = EventStatus.scheduled,
+    String? this.recurrence,
+    DateTime? this.createdAt,
+    DateTime? this.updatedAt,
   });
 
   factory Event.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final d = doc.data() ?? {};
+    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
     return Event(
       id: doc.id,
       title: d['title'] ?? '',
@@ -125,6 +131,7 @@ class Event {
       timezone: d['timezone'] ?? 'America/Chicago',
       location: EventLocation.fromMap(d['location']),
       capacity: d['capacity'],
+      minCapacity: d['minCapacity'],
       attendeeCount: d['attendeeCount'] ?? 0,
       visibility: enumFrom(
           EventVisibility.values, d['visibility'], EventVisibility.public),
@@ -135,7 +142,7 @@ class Event {
     );
   }
 
-  Map<String, dynamic> toMap() => {
+  Map<String, dynamic> toMap() => <String, dynamic>{
         'title': title,
         'description': description,
         'category': category,
@@ -151,6 +158,7 @@ class Event {
         'timezone': timezone,
         'location': location.toMap(),
         'capacity': capacity,
+        'minCapacity': minCapacity,
         'attendeeCount': attendeeCount,
         'visibility': visibility.name,
         'status': status.name,
@@ -167,14 +175,14 @@ class Attendee {
   final DateTime? rsvpAt;
 
   Attendee({
-    required this.userId,
-    required this.displayName,
-    this.status = RsvpStatus.going,
-    this.rsvpAt,
+    required String this.userId,
+    required String this.displayName,
+    RsvpStatus this.status = RsvpStatus.going,
+    DateTime? this.rsvpAt,
   });
 
   factory Attendee.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final d = doc.data() ?? {};
+    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
     return Attendee(
       userId: doc.id,
       displayName: d['displayName'] ?? '',
@@ -183,7 +191,7 @@ class Attendee {
     );
   }
 
-  Map<String, dynamic> toMap() => {
+  Map<String, dynamic> toMap() => <String, dynamic>{
         'displayName': displayName,
         'status': status.name,
       };

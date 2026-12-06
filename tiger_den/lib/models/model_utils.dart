@@ -5,7 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// convert values safely into proper Dart types.
 
 /// Firestore stores dates as `Timestamp`. This turns one into a Dart DateTime.
-DateTime? dateFrom(dynamic value) {
+DateTime? dateFrom(Object? value) {
   if (value is Timestamp) return value.toDate();
   if (value is DateTime) return value;
   return null;
@@ -13,24 +13,26 @@ DateTime? dateFrom(dynamic value) {
 
 /// Turns a stored string like "going" back into an enum value like RsvpStatus.going.
 /// If the value is missing or unrecognized, returns [fallback] instead of crashing.
-T enumFrom<T extends Enum>(List<T> values, dynamic name, T fallback) {
-  for (final v in values) {
+T enumFrom<T extends Enum>(List<T> values, Object? name, T fallback) {
+  for (final T v in values) {
     if (v.name == name) return v;
   }
   return fallback;
 }
 
 /// Safely reads a list of strings (e.g. tags, adminIds).
-List<String> stringList(dynamic value) => value is List
-    ? value.map<String>((e) => e.toString()).toList()
+List<String> stringList(Object? value) => value is List
+    ? value.map<String>((Object? e) => e.toString()).toList()
     : <String>[];
 
 /// Safely reads a map of strings (e.g. socialLinks).
-Map<String, String> stringMap(dynamic value) => value is Map
+Map<String, String> stringMap(Object? value) => value is Map
     ? value.map<String, String>(
-        (k, v) => MapEntry(k.toString(), v.toString()))
+        (Object? k, Object? v) => MapEntry<String, String>(k.toString(), v.toString()),
+      )
     : <String, String>{};
 
 /// Safely reads a nested map (e.g. an event's location).
-Map<String, dynamic> dynamicMap(dynamic value) =>
-    value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
+Map<String, Object?> objectMap(Object? value) =>
+    value is Map ? Map<String, Object?>.from(value) : <String, Object?>{};
+

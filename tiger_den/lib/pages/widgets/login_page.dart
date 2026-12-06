@@ -1,20 +1,21 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../base_designs/input_field_design/app_text_field.dart';
 import '../../base_designs/sitewide/design_main.dart';
 import '../../services/auth_service.dart';
+import '../entire_screen/auth_gate.dart';
+import 'forgot_password_page.dart';
 import 'signup_page.dart';
 
 /// The login screen for Tiger Den.
-///
-/// TODO: Add Checkbox for "Remember Me" functionality.
 class LoginPage extends StatefulWidget {
   const LoginPage({
-    super.key,
-    this.onLoginSuccess,
-    this.onNavigateToSignUp,
-    this.onForgotPassword,
-    this.authService,
+    Key? super.key,
+    VoidCallback? this.onLoginSuccess,
+    VoidCallback? this.onNavigateToSignUp,
+    VoidCallback? this.onForgotPassword,
+    AuthService? this.authService,
   });
 
   /// Optional callback invoked after a successful login.
@@ -24,7 +25,7 @@ class LoginPage extends StatefulWidget {
   final VoidCallback? onNavigateToSignUp;
 
   /// Optional custom callback when the user taps "Forgot Password?".
-  /// If not provided, a default password-reset dialog is shown.
+  /// If not provided, navigates to [ForgotPasswordPage].
   final VoidCallback? onForgotPassword;
 
   /// Optional custom [AuthService] instance (useful for testing/dependency injection).
@@ -38,14 +39,13 @@ class LoginPage extends StatefulWidget {
 typedef LoginScreen = LoginPage;
 
 class _LoginPageState extends State<LoginPage> {
-  final _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
   late final AuthService _authService;
 
-  bool _isPasswordVisible = false;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -75,8 +75,8 @@ class _LoginPageState extends State<LoginPage> {
       _errorMessage = null;
     });
 
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
+    final String email = _emailController.text.trim();
+    final String password = _passwordController.text;
 
     try {
       await _authService.logIn(email, password);
@@ -91,7 +91,7 @@ class _LoginPageState extends State<LoginPage> {
       );
 
       widget.onLoginSuccess?.call();
-    } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch(e) {
       String message;
       switch (e.code) {
         case 'user-not-found':
@@ -124,9 +124,9 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
-      final message = 'An unexpected error occurred. Please try again.';
+      final String message = 'An unexpected error occurred. Please try again.';
       setState(() => _errorMessage = message);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -141,109 +141,30 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _showForgotPasswordDialog() async {
+  void _navigateToForgotPassword() {
     if (widget.onForgotPassword != null) {
       widget.onForgotPassword!();
       return;
     }
 
-    final resetEmailController =
-        TextEditingController(text: _emailController.text.trim());
-    final resetFormKey = GlobalKey<FormState>();
-
-    await showDialog(
-      context: context,
-      builder: (dialogContext) {
-        final style = dialogContext.style;
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(style.radius),
-          ),
-          title: Text(
-            'Reset Password',
-            style: style.textTheme.titleLarge,
-          ),
-          content: Form(
-            key: resetFormKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Enter your email address and we will send you a link to reset your password.',
-                  style: style.textTheme.bodyMedium,
-                ),
-                SizedBox(height: style.spaceMedium),
-                TextFormField(
-                  controller: resetEmailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(value.trim())) {
-                      return 'Please enter a valid email address';
-                    }
-                    return null;
-                  },
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (resetFormKey.currentState!.validate()) {
-                  final email = resetEmailController.text.trim();
-                  Navigator.of(dialogContext).pop();
-
-                  try {
-                    await _authService.sendPasswordReset(email);
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Password reset link sent to $email'),
-                        backgroundColor: Colors.green.shade700,
-                      ),
-                    );
-                  } catch (e) {
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Failed to send reset email: $e'),
-                        backgroundColor: Theme.of(context).colorScheme.error,
-                      ),
-                    );
-                  }
-                }
-              },
-              child: const Text('Send Reset Link'),
-            ),
-          ],
-        );
-      },
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: AuthRoutes.forgotPassword),
+        builder: (BuildContext context) => const ForgotPasswordPage(),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     // Access the sitewide design variables from design_main.dart
-    final style = context.style;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final AppStyle style = context.style;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
 
     // Responsive form container max width for medium and expanded screens
-    final isCompact = style.screen == ScreenSize.compact;
-    final maxCardWidth = isCompact ? double.infinity : 460.0;
+    final bool isCompact = style.screen == ScreenSize.compact;
+    final double maxCardWidth = isCompact ? double.infinity : 460.0;
 
     return Scaffold(
       body: SafeArea(
@@ -276,20 +197,15 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+                      children: <Widget>[
                         // App Icon / Branding
                         Center(
-                          child: Container(
-                            width: style.s(72),
-                            height: style.s(72),
-                            decoration: BoxDecoration(
-                              color: colorScheme.primaryContainer,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.pets,
-                              size: style.s(40),
-                              color: colorScheme.onPrimaryContainer,
+                          child: ClipOval(
+                            child: Image.asset(
+                              'logo/tigerDen_logo.png',
+                              width: style.s(88),
+                              height: style.s(88),
+                              fit: BoxFit.cover,
                             ),
                           ),
                         ),
@@ -315,7 +231,7 @@ class _LoginPageState extends State<LoginPage> {
                         SizedBox(height: style.spaceLarge),
 
                         // Error Banner (if any)
-                        if (_errorMessage != null) ...[
+                        if (_errorMessage != null) ...<Widget>[
                           Container(
                             padding: EdgeInsets.all(style.spaceSmall),
                             decoration: BoxDecoration(
@@ -323,7 +239,7 @@ class _LoginPageState extends State<LoginPage> {
                               borderRadius: BorderRadius.circular(style.radius),
                             ),
                             child: Row(
-                              children: [
+                              children: <Widget>[
                                 Icon(
                                   Icons.error_outline,
                                   color: colorScheme.onErrorContainer,
@@ -345,17 +261,16 @@ class _LoginPageState extends State<LoginPage> {
                         ],
 
                         // Email Field
-                        TextFormField(
+                        AppTextField(
+                          label: 'Email Address',
+                          hint: 'user@example.com',
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           enabled: !_isLoading,
-                          decoration: const InputDecoration(
-                            labelText: 'Email Address',
-                            hintText: 'user@example.com',
-                            prefixIcon: Icon(Icons.email_outlined),
-                          ),
-                          validator: (value) {
+                          prefixIcon: Icons.email_outlined,
+                          autofillHints: const <String>[AutofillHints.email],
+                          validator: (String? value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Please enter your email address';
                             }
@@ -369,33 +284,16 @@ class _LoginPageState extends State<LoginPage> {
                         SizedBox(height: style.spaceMedium),
 
                         // Password Field
-                        TextFormField(
+                        AppTextField(
+                          label: 'Password',
+                          hint: 'Enter your password',
                           controller: _passwordController,
-                          obscureText: !_isPasswordVisible,
+                          isPassword: true,
                           textInputAction: TextInputAction.done,
                           enabled: !_isLoading,
-                          onFieldSubmitted: (_) => _submitLoginForm(),
-                          decoration: InputDecoration(
-                            labelText: 'Password',
-                            hintText: 'Enter your password',
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _isPasswordVisible
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _isPasswordVisible = !_isPasswordVisible;
-                                });
-                              },
-                              tooltip: _isPasswordVisible
-                                  ? 'Hide password'
-                                  : 'Show password',
-                            ),
-                          ),
-                          validator: (value) {
+                          prefixIcon: Icons.lock_outline,
+                          onFieldSubmitted: (String _) => _submitLoginForm(),
+                          validator: (String? value) {
                             if (value == null || value.isEmpty) {
                               return 'Please enter your password';
                             }
@@ -410,7 +308,7 @@ class _LoginPageState extends State<LoginPage> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
-                            onPressed: _isLoading ? null : _showForgotPasswordDialog,
+                            onPressed: _isLoading ? null : _navigateToForgotPassword,
                             child: Text(
                               'Forgot Password?',
                               style: style.textTheme.bodyMedium?.copyWith(
@@ -448,7 +346,7 @@ class _LoginPageState extends State<LoginPage> {
                         // Sign Up Row
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
+                          children: <Widget>[
                             Text(
                               "Don't have an account?",
                               style: style.textTheme.bodyMedium?.copyWith(
@@ -463,8 +361,11 @@ class _LoginPageState extends State<LoginPage> {
                                         widget.onNavigateToSignUp!();
                                       } else {
                                         Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (context) =>
+                                          MaterialPageRoute<dynamic>(
+                                            settings: const RouteSettings(
+                                              name: AuthRoutes.signUp,
+                                            ),
+                                            builder: (BuildContext context) =>
                                                 const SignUpPage(),
                                           ),
                                         );

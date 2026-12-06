@@ -17,25 +17,26 @@ class CalendarEntry {
   final DateTime endTime;
   final bool allDay;
   final String? location;
+  //Type everywhere else is used to signal if its a event or club, i also dont get what the point of this is < (Logan)
   final CalendarEntryType type;
   final int? reminderMinutesBefore;
   final String? color; // e.g. '#4A90E2'
 
   CalendarEntry({
-    required this.id,
-    required this.title,
-    required this.startTime,
-    required this.endTime,
-    this.eventId,
-    this.allDay = false,
-    this.location,
-    this.type = CalendarEntryType.personal,
-    this.reminderMinutesBefore,
-    this.color,
+    required String this.id,
+    required String this.title,
+    required DateTime this.startTime,
+    required DateTime this.endTime,
+    String? this.eventId,
+    bool this.allDay = false,
+    String? this.location,
+    CalendarEntryType this.type = CalendarEntryType.personal,
+    int? this.reminderMinutesBefore,
+    String? this.color,
   });
 
   factory CalendarEntry.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final d = doc.data() ?? {};
+    Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
     return CalendarEntry(
       id: doc.id,
       eventId: d['eventId'],
@@ -51,7 +52,7 @@ class CalendarEntry {
     );
   }
 
-  Map<String, dynamic> toMap() => {
+  Map<String, dynamic> toMap() => <String, dynamic>{
         'eventId': eventId,
         'title': title,
         'startTime': Timestamp.fromDate(startTime),

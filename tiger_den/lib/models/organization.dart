@@ -34,27 +34,27 @@ class Organization {
   final DateTime? updatedAt;
 
   Organization({
-    required this.id,
-    required this.name,
-    required this.ownerId,
-    this.description = '',
-    this.category = '',
-    this.tags = const [],
-    this.logoUrl,
-    this.bannerUrl,
-    this.contactEmail,
-    this.socialLinks = const {},
-    this.meetingInfo = const {},
-    this.adminIds = const [],
-    this.memberCount = 0,
-    this.isPublic = true,
-    this.requiresApproval = false,
-    this.createdAt,
-    this.updatedAt,
+    required String this.id,
+    required String this.name,
+    required String this.ownerId,
+    String this.description = '',
+    String this.category = '',
+    List<String> this.tags = const <String>[],
+    String? this.logoUrl,
+    String? this.bannerUrl,
+    String? this.contactEmail,
+    Map<String, String> this.socialLinks = const <String, String>{},
+    Map<String, String> this.meetingInfo = const <String, String>{},
+    List<String> this.adminIds = const <String>[],
+    int this.memberCount = 0,
+    bool this.isPublic = true,
+    bool this.requiresApproval = false,
+    DateTime? this.createdAt,
+    DateTime? this.updatedAt,
   });
 
   factory Organization.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final d = doc.data() ?? {};
+    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
     return Organization(
       id: doc.id,
       name: d['name'] ?? '',
@@ -76,7 +76,7 @@ class Organization {
     );
   }
 
-  Map<String, dynamic> toMap() => {
+  Map<String, dynamic> toMap() => <String, dynamic>{
         'name': name,
         'description': description,
         'category': category,
@@ -104,15 +104,15 @@ class OrgMember {
   final DateTime? joinedAt;
 
   OrgMember({
-    required this.userId,
-    required this.displayName,
-    this.role = OrgRole.member,
-    this.status = MemberStatus.active,
-    this.joinedAt,
+    required String this.userId,
+    required String this.displayName,
+    OrgRole this.role = OrgRole.member,
+    MemberStatus this.status = MemberStatus.active,
+    DateTime? this.joinedAt,
   });
 
   factory OrgMember.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final d = doc.data() ?? {};
+    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
     return OrgMember(
       userId: doc.id,
       displayName: d['displayName'] ?? '',
@@ -122,7 +122,7 @@ class OrgMember {
     );
   }
 
-  Map<String, dynamic> toMap() => {
+  Map<String, dynamic> toMap() => <String, dynamic>{
         'displayName': displayName,
         'role': role.name,
         'status': status.name,
@@ -141,15 +141,15 @@ class Membership {
   final DateTime? joinedAt;
 
   Membership({
-    required this.orgId,
-    required this.orgName,
-    this.role = OrgRole.member,
-    this.status = MemberStatus.active,
-    this.joinedAt,
+    required String this.orgId,
+    required String this.orgName,
+    OrgRole this.role = OrgRole.member,
+    MemberStatus this.status = MemberStatus.active,
+    DateTime? this.joinedAt,
   });
 
   factory Membership.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final d = doc.data() ?? {};
+    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
     return Membership(
       orgId: doc.id,
       orgName: d['orgName'] ?? '',
@@ -159,7 +159,7 @@ class Membership {
     );
   }
 
-  Map<String, dynamic> toMap() => {
+  Map<String, dynamic> toMap() => <String, dynamic>{
         'orgName': orgName,
         'role': role.name,
         'status': status.name,
