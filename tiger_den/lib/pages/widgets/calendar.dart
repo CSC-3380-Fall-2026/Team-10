@@ -15,7 +15,7 @@ import 'event_details_page.dart';
 /// By default it shows whoever is logged in (SessionService). Pass
 /// [currentUserId] to show a specific user's calendar instead (e.g. in tests).
 class Calendar extends StatefulWidget {
-  const Calendar({Key? super.key, this.currentUserId, this.firestoreService});
+  const Calendar({Key? super.key, String? this.currentUserId, FirestoreService? this.firestoreService});
 
   /// Whose calendar to show. Null = the logged-in user.
   final String? currentUserId;
@@ -168,11 +168,8 @@ class CalendarState extends State<Calendar> {
         : '${shortTime(entry.startTime)} ${entry.title}';
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.only(top: context.style.spaceExtraSmall / 2),
-      padding: EdgeInsets.symmetric(
-        horizontal: context.style.spaceExtraSmall / 2,
-        vertical: context.style.spaceExtraSmall / 4,
-      ),
+      margin: const EdgeInsets.only(top: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
       decoration: BoxDecoration(
         color: entryColor(entry),
         borderRadius: BorderRadius.circular(3),
@@ -243,7 +240,7 @@ class CalendarState extends State<Calendar> {
  
             },
             child: Padding(
-              padding: EdgeInsets.only(left: style.spaceExtraSmall / 2),
+              padding: EdgeInsets.only(left: 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[

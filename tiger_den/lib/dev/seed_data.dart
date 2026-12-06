@@ -17,8 +17,8 @@ import '../services/firestore_service.dart';
 /// HOW TO RUN IT (one time):
 ///   1. Delete the old users / organizations / events collections in the
 ///      Firebase console first, so old and new test data don't mix.
-///   2. In main.dart, add `import 'dev/seed_data.dart';` at the top, and
-///      `await seedSampleData();` right after `await Firebase.initializeApp(...)`.
+///   2. In main.dart, add 'import 'dev/seed_data.dart';' at the top, and
+///      'await seedSampleData();' right after 'await Firebase.initializeApp(...)'.
 ///   3. Run the app once, check the Firebase console, then REMOVE those
 ///      lines so it doesn't create duplicates every launch.
 ///

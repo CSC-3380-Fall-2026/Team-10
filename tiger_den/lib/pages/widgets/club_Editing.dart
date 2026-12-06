@@ -214,7 +214,7 @@ class ClubEditFormState extends State<ClubEditForm> {
       final String? meetingTime = selectedMeetingTime != null
           ? ClubOptions.formatTime(selectedMeetingTime!)
           : oldMeetingTimeText;
-      final Map<String, dynamic> changes = <String, dynamic>{
+      final Map<String, Object?> changes = <String, Object?>{
         'name': nameController.text.trim(),
         'description': descriptionController.text.trim(),
         'category': selectedCategory ?? '',
@@ -264,7 +264,7 @@ class ClubEditFormState extends State<ClubEditForm> {
   /// description and tags. Uses the club's ID, so it overwrites the old
   /// entry instead of adding a second one. If search isn't set up (e.g. no
   /// Algolia keys in .env), the club is still saved and this is skipped.
-  Future<void> updateSearchIndex(Map<String, dynamic> changes) async {
+  Future<void> updateSearchIndex(Map<String, Object?> changes) async {
     try {
       await SearchService().createIndex(
         'club',
@@ -289,7 +289,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((dynamic _) {});
+    imageService.cleanUp().catchError((Error _) {});
     super.dispose();
   }
 

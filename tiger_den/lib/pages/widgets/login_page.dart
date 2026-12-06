@@ -35,7 +35,7 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-/// Backwards compatibility alias for `LoginScreen`.
+/// Backwards compatibility alias for 'LoginScreen'.
 typedef LoginScreen = LoginPage;
 
 class _LoginPageState extends State<LoginPage> {
@@ -361,7 +361,7 @@ class _LoginPageState extends State<LoginPage> {
                                         widget.onNavigateToSignUp!();
                                       } else {
                                         Navigator.of(context).push(
-                                          MaterialPageRoute<dynamic>(
+                                          MaterialPageRoute<void>(
                                             settings: const RouteSettings(
                                               name: AuthRoutes.signUp,
                                             ),

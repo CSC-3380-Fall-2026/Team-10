@@ -241,7 +241,7 @@ class EventEditFormState extends State<EventEditForm> {
 
       // Only the fields the form edits. createdBy, attendeeCount, status and
       // createdAt are left alone, so the event keeps its owner and RSVPs.
-      final Map<String, dynamic> changes = <String, dynamic>{
+      final Map<String, Object?> changes = <String, Object?>{
         'title': titleController.text.trim(),
         'description': descriptionController.text.trim(),
         'category': category,

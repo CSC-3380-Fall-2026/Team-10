@@ -282,7 +282,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((dynamic _) {});
+    imageService.cleanUp().catchError((Object e) {});
     super.dispose();
   }
 

@@ -61,7 +61,7 @@ class AuthService {
   /// Passwords never pass through our code or Firestore.
   ///
   /// If something goes wrong, this throws a [PasswordResetException] whose
-  /// `message` is friendly enough to show the user directly:
+  /// 'message' is friendly enough to show the user directly:
   ///
   ///   try {
   ///     await AuthService().sendPasswordReset(email);

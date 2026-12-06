@@ -60,8 +60,8 @@ class _EventDetailsTestPageState extends State<EventDetailsTestPage> {
       .orderBy('startTime', descending: true)
       .limit(30)
       .snapshots()
-      .map((QuerySnapshot<Map<String, dynamic>> snap) => snap.docs
-          .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+      .map((QuerySnapshot<Map<String, Object?>> snap) => snap.docs
+          .map((QueryDocumentSnapshot<Map<String, Object?>> doc) =>
               Event.fromDoc(doc))
           .toList());
 

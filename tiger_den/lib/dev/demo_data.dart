@@ -240,7 +240,7 @@ class DemoData {
     }
   }
 
-  // ---------------------------------------------------------------------------
+  // --------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------
 
@@ -275,7 +275,7 @@ class DemoData {
     final String id;
     if (existingId != null) {
       id = existingId;
-      await _db.updateEvent(id, <String, dynamic>{
+      await _db.updateEvent(id, <String, Object?>{
         'startTime': Timestamp.fromDate(event.startTime),
         'endTime': Timestamp.fromDate(event.endTime),
         'status': EventStatus.scheduled.name,
@@ -287,7 +287,7 @@ class DemoData {
   }
 
   Future<String?> _findId(String collection, String field, String value) async {
-    final QuerySnapshot<Map<String, dynamic>> snap = await _firestore
+    final QuerySnapshot<Map<String, Object?>> snap = await _firestore
         .collection(collection)
         .where(field, isEqualTo: value)
         .limit(1)

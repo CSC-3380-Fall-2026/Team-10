@@ -61,10 +61,10 @@ class _EventEditTestPageState extends State<EventEditTestPage> {
       .orderBy('startTime', descending: true)
       .limit(30)
       .snapshots()
-      .map((QuerySnapshot<Map<String, dynamic>> snap) => snap.docs.map(Event.fromDoc).toList());
+      .map((QuerySnapshot<Map<String, Object?>> snap) => snap.docs.map(Event.fromDoc).toList());
 
   void _openEditor(Event event) {
-    Navigator.of(context).push(MaterialPageRoute<dynamic>(
+    Navigator.of(context).push(MaterialPageRoute<Object?>(
       builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: Text('Edit: ${event.title}')),
         body: SafeArea(
