@@ -534,3 +534,13 @@ Run it with: `flutter run -t lib/dev/demo_data_main.dart -d emulator-5554`
 - **Reset live demo steps** removes testuser1 from Tiger Chess Club and cancels its RSVP to Friday Night Blitz, so the demo's Join and RSVP steps can be practiced again.
 
 Jordan Lee, Maya Patel and Chris Nguyen (`demo_jordan`, `demo_maya`, `demo_chris`) are profile-only users with no logins. Run "Create / refresh" the day before the demo.
+
+
+
+## Deleting Clubs and Events
+
+Profile shows a trash icon on clubs you own and events you created. Each delete asks "Are you sure?" first, and also removes the item from search. Images are not deleted.
+
+- `deleteOrganization(orgId, requestedBy)` (owner only) deletes the club, its `members`, every member's `users/{uid}/memberships/{orgId}` entry, and all of the club's events. It returns the deleted event IDs so they can be removed from search too.
+- `deleteEvent(eventId)` deletes the event, its `attendees`, and everyone's calendar copy (`users/{uid}/calendar/{eventId}`).
+- `canDeleteEvent(event, uid)` is true for the event's creator, its hosts, or an owner/admin of its club.

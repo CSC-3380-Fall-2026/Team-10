@@ -6,7 +6,7 @@ import 'input_decoration.dart';
 /// One choice in an [AppDropdown]: the [value] your code uses, and the
 /// [label] the user sees.
 class AppDropdownOption<T> {
-  const AppDropdownOption<T>(T this.value, String this.label);
+  const AppDropdownOption(T this.value, String this.label);
 
   final T value;
   final String label;

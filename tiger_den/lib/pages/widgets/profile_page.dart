@@ -8,6 +8,7 @@ import '../../models/organization.dart';
 import '../../services/auth_service.dart';
 import '../../services/current_user_service.dart';
 import '../../services/firestore_service.dart';
+import '../../services/search_service.dart';
 import '../entire_screen/navigation_bar.dart';
 import '../entire_screen/search_page.dart';
 import 'club_Editing.dart';
@@ -21,6 +22,8 @@ import 'login_page.dart';
 ///   - Tap a club you own/admin to edit it; tap any other club to leave it
 ///     (or cancel a pending join request).
 ///   - Tap an event to edit it.
+///   - The trash icon deletes a club you own, or an event you created
+///     (after an "Are you sure?" prompt). It's removed from search too.
 ///   - Sign Out logs out of Firebase.
 ///
 /// Pass [currentUserId] to show a specific user's profile instead of the
@@ -295,6 +298,62 @@ class _ProfilePageState extends State<ProfilePage> {
           : 'You left ${membership.orgName}.');
     } on Object catch (e) {
       _showMessage('Could not leave the club: $e');
+    }
+  }
+
+  /// Deletes a club the user owns, along with its events, after asking.
+  Future<void> _deleteClub(AppUser user, Membership membership) async {
+    final bool? confirmed = await _confirm(
+      'Delete ${membership.orgName}? This also deletes all of its events '
+      'and can\'t be undone.',
+    );
+    if (confirmed != true) return;
+
+    final FirestoreService? fs = _getFirestoreService();
+    if (fs == null) return;
+    try {
+      final List<String> eventIds =
+          await fs.deleteOrganization(membership.orgId, user.id);
+      await _removeFromSearch(<String>[membership.orgId, ...eventIds]);
+      _showMessage('${membership.orgName} was deleted.');
+    } on Object catch (e) {
+      _showMessage('Could not delete the club: $e');
+    }
+  }
+
+  /// Deletes an event the user is allowed to delete, after asking.
+  Future<void> _deleteEvent(AppUser user, Event event) async {
+    final FirestoreService? fs = _getFirestoreService();
+    if (fs == null) return;
+    if (!await fs.canDeleteEvent(event, user.id)) {
+      _showMessage('You don\'t have permission to delete this event.');
+      return;
+    }
+
+    final bool? confirmed = await _confirm(
+      'Delete ${event.title}? This can\'t be undone.',
+    );
+    if (confirmed != true) return;
+
+    try {
+      await fs.deleteEvent(event.id);
+      await _removeFromSearch(<String>[event.id]);
+      _showMessage('${event.title} was deleted.');
+    } on Object catch (e) {
+      _showMessage('Could not delete the event: $e');
+    }
+  }
+
+  /// Removes deleted clubs/events from search. If search isn't set up (no
+  /// Algolia keys in .env), this is skipped.
+  Future<void> _removeFromSearch(List<String> ids) async {
+    try {
+      final SearchService search = SearchService();
+      for (final String id in ids) {
+        await search.deleteIndex(id);
+      }
+    } on Object catch (e) {
+      debugPrint('Deleted, but not removed from search: $e');
     }
   }
 
@@ -703,6 +762,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 title: m.orgName,
                 tag: _clubTag(m),
                 onTap: () => _onClubTapped(user, m),
+                onDelete: m.role == OrgRole.owner &&
+                        m.status == MemberStatus.active
+                    ? () => _deleteClub(user, m)
+                    : null,
               ),
           ],
           icon: Icons.groups_rounded,
@@ -751,6 +814,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 subtitle: _formatDate(e.startTime),
                 tag: e.status == EventStatus.cancelled ? 'Cancelled' : null,
                 onTap: () => _onEventTapped(user, e),
+                onDelete: () => _deleteEvent(user, e),
               ),
           ],
           icon: Icons.event_rounded,
@@ -878,6 +942,14 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                         ),
+                      if (card.onDelete != null)
+                        IconButton(
+                          icon: Icon(Icons.delete_outline,
+                              color: Colors.red.shade700),
+                          tooltip: 'Delete',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: card.onDelete,
+                        ),
                       Icon(Icons.chevron_right,
                           color: Colors.grey.shade400, size: 20.0),
                     ],
@@ -898,10 +970,14 @@ class _CardData {
     String? this.subtitle,
     String? this.tag,
     FutureOr<void> Function()? this.onTap,
+    FutureOr<void> Function()? this.onDelete,
   });
 
   final String title;
   final String? subtitle;
   final String? tag;
   final FutureOr<void> Function()? onTap;
+
+  /// Shows a trash icon when set (only for things the user may delete)
+  final FutureOr<void> Function()? onDelete;
 }

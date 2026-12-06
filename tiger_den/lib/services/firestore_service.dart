@@ -450,6 +450,64 @@ class FirestoreService {
     await batch.commit();
   }
 
+  /// Whether [uid] is allowed to delete [event]: its creator, one of its
+  /// hosts, or an owner/admin of the club it belongs to.
+  Future<bool> canDeleteEvent(Event event, String uid) async {
+    if (event.createdBy == uid || event.hostIds.contains(uid)) return true;
+    final String? orgId = event.organizationId;
+    if (orgId == null) return false;
+    final DocumentSnapshot<Map<String, dynamic>> member =
+        await _orgMembers(orgId).doc(uid).get();
+    final Map<String, dynamic>? data = member.data();
+    if (data == null || data['status'] == MemberStatus.pending.name) {
+      return false;
+    }
+    return data['role'] == OrgRole.owner.name ||
+        data['role'] == OrgRole.admin.name;
+  }
+
+  /// Permanently deletes a club. Only its owner ([requestedBy]) can do this.
+  ///
+  /// Removes the club, its member list, every member's "My Clubs" entry,
+  /// and all of the club's events (with their RSVPs and calendar copies).
+  /// Returns the IDs of the deleted events, so they can also be removed
+  /// from search. Images are not deleted.
+  Future<List<String>> deleteOrganization(
+      String orgId, String requestedBy) async {
+    final DocumentSnapshot<Map<String, dynamic>> orgDoc =
+        await _orgs.doc(orgId).get();
+    if (!orgDoc.exists) return <String>[];
+    if (orgDoc.data()?['ownerId'] != requestedBy) {
+      throw StateError('Only the club\'s owner can delete it.');
+    }
+
+    final QuerySnapshot<Map<String, dynamic>> clubEvents =
+        await _events.where('organizationId', isEqualTo: orgId).get();
+    final List<String> eventIds = <String>[];
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in clubEvents.docs) {
+      await deleteEvent(doc.id);
+      eventIds.add(doc.id);
+    }
+
+    // A Firestore batch holds at most 500 writes, and each member needs 2.
+    final QuerySnapshot<Map<String, dynamic>> members =
+        await _orgMembers(orgId).get();
+    const int chunkSize = 200;
+    for (int i = 0; i < members.docs.length; i += chunkSize) {
+      final WriteBatch batch = _db.batch();
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+          in members.docs.skip(i).take(chunkSize)) {
+        batch.delete(doc.reference);
+        batch.delete(_userMemberships(doc.id).doc(orgId));
+      }
+      await batch.commit();
+    }
+
+    await _orgs.doc(orgId).delete();
+    return eventIds;
+  }
+
   // ===========================================================================
   // RSVPs
   // ===========================================================================
