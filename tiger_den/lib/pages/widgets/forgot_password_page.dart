@@ -155,20 +155,13 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
   /// Builds the app icon (idk this was in kade's)
   Widget buildIcon() {
     final AppStyle style = context.style;
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
     return Center(
-      child: Container(
-        width: style.s(72),
-        height: style.s(72),
-        decoration: BoxDecoration(
-          color: colorScheme.primaryContainer,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          Icons.pets,
-          size: style.s(40),
-          color: colorScheme.onPrimaryContainer,
+      child: ClipOval(
+        child: Image.asset(
+          'logo/tigerDen_logo.png',
+          width: style.s(88),
+          height: style.s(88),
+          fit: BoxFit.cover,
         ),
       ),
     );
