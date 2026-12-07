@@ -31,8 +31,10 @@ Future<void> main() async {
   );
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
-  } on Object catch (e) {
-    debugPrint('Warning: Could not load .env file: $e');
+  } on Exception catch (e) {
+    debugPrint("Error, improper .env: $e");
+  } on Error catch (e) {
+    debugPrint("Error loading .env file: $e");
   }
   runApp(
     MaterialApp(
@@ -93,7 +95,9 @@ class _DemoDataPageState extends State<DemoDataPage> {
         await action(me);
         _addLog('Done!');
       }
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      _addLog('Error: $e');
+    } on Error catch (e) {
       _addLog('Error: $e');
     } finally {
       if (mounted) setState(() => _busy = false);

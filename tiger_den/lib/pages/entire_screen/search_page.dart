@@ -78,7 +78,11 @@ class SearchPageState extends State<SearchPage> {
                 imageUrls[objectId] = url;
               });
             }
-          } on Object catch (e) {}
+          } on Exception catch (e) {
+            debugPrint('Event image exception for $objectId: $e');
+          } on Error catch (e) {
+            debugPrint('Event image error for $objectId: $e');
+          }
         } else { 
           String objectId = result['objectID'] as String;
           try {
@@ -88,7 +92,11 @@ class SearchPageState extends State<SearchPage> {
                 imageUrls[objectId] = url;
               });
             }
-          } on Object catch (e) {}
+          } on Exception catch (e) {
+            debugPrint('Club image exception for $objectId: $e');
+          } on Error catch (e) {
+            debugPrint('Club image error for $objectId: $e');
+          }
         }
       }
     }

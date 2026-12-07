@@ -134,7 +134,17 @@ class _SignUpPageState extends State<SignUpPage> {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
-    } on Object catch (e) {
+   } on Exception catch (e) {
+      if (!mounted) return;
+      final String message = 'Unable to sign up due to a connection or service issue. Please try again.';
+      setState(() => _errorMessage = message);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } on Error catch (e) {
       if (!mounted) return;
       final String message = 'An unexpected error occurred during sign up. Please try again.';
       setState(() => _errorMessage = message);

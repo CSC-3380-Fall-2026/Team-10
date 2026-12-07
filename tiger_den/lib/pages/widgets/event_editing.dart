@@ -114,9 +114,7 @@ class EventEditFormState extends State<EventEditForm> {
   Future<void> loadInitialData() async {
     try {
       final Event? loaded = await firestoreService.getEvent(widget.eventId);
-      final List<Membership> memberships = await firestoreService
-          .streamMyMemberships(widget.currentUserId)
-          .first;
+      final List<Membership> memberships = await firestoreService.streamMyMemberships(widget.currentUserId).first;
       if (!mounted) return;
       setState(() {
         event = loaded;
@@ -124,7 +122,11 @@ class EventEditFormState extends State<EventEditForm> {
         if (loaded != null) fillForm(loaded);
         isLoading = false;
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      if (!mounted) return;
+      setState(() => isLoading = false);
+      showMessage('Failed to load Event Details due to a connection issue: $e');
+    } on Error catch (e) {
       if (!mounted) return;
       setState(() => isLoading = false);
       showMessage('Error loading event: $e');
@@ -172,7 +174,9 @@ class EventEditFormState extends State<EventEditForm> {
         return;
       }
       setState(() => selectedImage = compressed);
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      showMessage('Failed to access or compress image to size for database: $e');
+    } on Error catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -239,8 +243,7 @@ class EventEditFormState extends State<EventEditForm> {
             : event!.organizationName; // keep the existing name copy
       }
 
-      // Only the fields the form edits. createdBy, attendeeCount, status and
-      // createdAt are left alone, so the event keeps its owner and RSVPs.
+      // Only the fields the form edits. createdBy, attendeeCount, status and createdAt are left alone, so the event keeps its owner and RSVPs.
       final Map<String, Object?> changes = <String, Object?>{
         'title': titleController.text.trim(),
         'description': descriptionController.text.trim(),
@@ -255,12 +258,11 @@ class EventEditFormState extends State<EventEditForm> {
           address: event!.location.address,
           geo: event!.location.geo,
           isVirtual: virtualChecked,
-          meetingUrl:
-              virtualChecked ? meetingLinkController.text.trim() : null,
+          meetingUrl: virtualChecked ? meetingLinkController.text.trim() : null,
         ).toMap(),
         'capacity': int.tryParse(capacityController.text.trim()),
         'tags': selectedTags,
-        'imageUrl': ?newImageUrl,
+        'imageUrl': newImageUrl,
       };
 
       final EventVisibility updatedVisibility = isCreator()
@@ -268,8 +270,7 @@ class EventEditFormState extends State<EventEditForm> {
           ? (isPublic ? EventVisibility.public : EventVisibility.membersOnly)
           : event!.visibility;
 
-      // Saves to the event's existing document (same ID, no copies). If the
-      // title/times/location changed, attendees' calendars get updated too.
+      /// Saves to the event's existing document (same ID, no copies). If the title/times/location changed, attendees calendars get updated too.
       await firestoreService.updateEvent(widget.eventId, changes);
       if (isCreator() && updatedVisibility != event!.visibility) {
         await firestoreService.setEventVisibility(
@@ -289,7 +290,9 @@ class EventEditFormState extends State<EventEditForm> {
         });
       }
       showMessage('Event Updated Successfully!');
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      showMessage('Event Not Updated: Connection issue while saving event: $e');
+    } on Error catch (e) {
       showMessage('Event Not Updated: Error saving event: $e');
     } finally {
       if (mounted) setState(() => isSaving = false);
@@ -299,7 +302,7 @@ class EventEditFormState extends State<EventEditForm> {
   /// Updates the event's search entry by its ID (overwrites, no duplicates).
   /// If search isn't set up (no Algolia keys in .env), this is skipped.
   /// If an event is private, The event is hidden from search results.
-  Future<void> updateSearchIndex(EventVisibility visibility) async {
+ Future<void> updateSearchIndex(EventVisibility visibility) async {
     try {
       if (visibility == EventVisibility.public) {
         await SearchService().createIndex(
@@ -314,8 +317,10 @@ class EventEditFormState extends State<EventEditForm> {
       else{
         await SearchService().deleteIndex(widget.eventId);
       }
-    } on Object catch (e) {
-      debugPrint('Event saved, but the search index was not updated: $e');
+    } on Exception catch (e) {
+      debugPrint('Issue connecting to search. Event saved, but the search index was not updated. Try re-saving: $e');
+    } on Error catch (e) {
+      debugPrint('Event saved, but the search index was not updated. Try re-saving: $e');
     }
   }
 
@@ -333,9 +338,9 @@ class EventEditFormState extends State<EventEditForm> {
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
+  // --------------------------------------------------------------------
   // Form fields (same as the event creation form)
-  // ---------------------------------------------------------------------------
+  // --------------------------------------------------------------------
 
   /// Changes the checkbox color based on the current widget state
   Color checkBoxGetColor(Set<WidgetState> states) {

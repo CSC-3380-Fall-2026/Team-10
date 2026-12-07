@@ -13,14 +13,14 @@ import '../services/firestore_service.dart';
 ///   flutter run -t lib/dev/club_page_test_main.dart -d emulator-5554
 ///
 /// Test users (from seed_data.dart):
-///   User A - owner of User A's Club              (sees "You own this club")
+///   User A - owner of User A's Club            (sees "You own this club")
 ///   User B - owner of User B's Club, admin of User A's Club
-///   User C - member of both clubs                    (sees "Leave club")
-///   User D - pending in User B's Club                (sees "Cancel request")
-///   User E - in no clubs                             (sees "Join")
+///   User C - member of both clubs               (sees "Leave club")
+///   User D - pending in User B's Club            (sees "Cancel request")
+///   User E - in no clubs                         (sees "Join")
 ///
-/// Joining and leaving here really change the database (member count and
-/// the test user's "My Clubs"). Leave or cancel afterward to undo it.
+/// Joining and leaving here really change the database (member count and the test user's "My Clubs"). 
+/// Leave or cancel afterward to undo it.
 ///
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
@@ -62,8 +62,7 @@ class _ClubPageTestPageState extends State<ClubPageTestPage> {
 
   // Created once (not in build) so the list doesn't re-read the database
   // every time the page redraws.
-  late final Stream<List<Organization>> _clubs =
-      FirestoreService().streamPublicOrganizations();
+  late final Stream<List<Organization>> _clubs = FirestoreService().streamPublicOrganizations();
 
   @override
   Widget build(BuildContext context) {

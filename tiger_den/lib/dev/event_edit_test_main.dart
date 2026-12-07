@@ -26,8 +26,10 @@ Future<void> main() async {
   );
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
-  } on Object catch (e) {
-    debugPrint('Warning: Could not load .env file: $e');
+  } on Exception catch (e) {
+    debugPrint("Error, improper .env: $e");
+  } on Error catch (e) {
+    debugPrint("Error loading .env file: $e");
   }
   runApp(const MaterialApp(
     debugShowCheckedModeBanner: false,

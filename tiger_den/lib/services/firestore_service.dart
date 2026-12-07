@@ -135,8 +135,8 @@ class FirestoreService {
   ///
   ///If the change includes a NEW 'name', the copies of the club's name
   /// stored elsewhere are updated too, so nothing shows the old name:
-  ///    - events/{eventId}.organizationNameb (the club's events)
-  ///    - users/{uid}/memberships/{orgId}.orgName (members' "My Clubs" lists)
+  ///    -events/{eventId}.organizationNameb (the club's events)
+  ///    -users/{uid}/memberships/{orgId}.orgName (members' "My Clubs" lists)
   /// When the name is unchanged, nothing extra is read or written.
   Future<void> updateOrganization(
       String orgId, Map<String, Object?> changes) async {
@@ -164,8 +164,7 @@ class FirestoreService {
 
   /// Rewrites every stored copy of a club's name after it's renamed.
   Future<void> _renameClubCopies(String orgId, String newName) async {
-    final QuerySnapshot<Map<String, Object?>> events =
-        await _events.where('organizationId', isEqualTo: orgId).get();
+    final QuerySnapshot<Map<String, Object?>> events =  await _events.where('organizationId', isEqualTo: orgId).get();
     final QuerySnapshot<Map<String, Object?>> members = await _orgMembers(orgId).get();
 
     final List<MapEntry<DocumentReference<Object?>, Map<String, Object?>>> refsAndChanges = <MapEntry<DocumentReference<Object?>, Map<String, Object?>>>[
@@ -196,8 +195,7 @@ class FirestoreService {
       final DocumentSnapshot<Map<String, Object?>> existing = await tx.get(memberRef);
       if (existing.exists) return; // already a member, nothing to do
 
-      final MemberStatus status =
-          org.requiresApproval ? MemberStatus.pending : MemberStatus.active;
+      final MemberStatus status = org.requiresApproval ? MemberStatus.pending : MemberStatus.active;
 
       tx.set(memberRef, <String, Object?>{
         ...OrgMember(
@@ -353,13 +351,11 @@ class FirestoreService {
   /// Updates only the fields you pass in. Dates must be Timestamps, 
   ///    updateEvent(id, {'startTime': Timestamp.fromDate(newStart)});
   ///
-  //This always edits the event's existing document (same ID), so it never
-  /// makes a copy. If the event doesn't exist, it throws instead.
+  //This always edits the event's existing document (same ID), so it never makes a copy. If the event doesn't exist, it throws instead.
   ///
-  //RSVPs copy the event's title, times and location into each attendee's
-  /// calendar (users/{uid}/calendar/{eventId}). If [changes] touches any of
-  /// those, the copies are updated too, so attendees never see old info.
-  /// Other changes (description, tags, capacity...) cost no extra writes.
+  //RSVPs copy the event's title, times and location into each attendee's calendar (users/{uid}/calendar/{eventId}). 
+  /// If [changes] touches any of those, the copies are updated too, so attendees never see old info.
+  /// Other changes (description, tags, capacity, etc..) cost no extra writes.
   Future<void> updateEvent(
       String eventId, Map<String, Object?> changes) async {
     await _events.doc(eventId).update(<Object, Object?>{
@@ -373,8 +369,7 @@ class FirestoreService {
     }
   }
 
-  /// Picks out the event fields that are copied into attendees' calendars,
-  /// renamed to how CalendarEntry stores them.
+  /// Picks out the event fields that are copied into attendees' calendars, renamed to how CalendarEntry stores them.
   static Map<String, Object?> _calendarCopyFields(
       Map<String, Object?> eventChanges) {
     final Map<String, Object?> result = <String, Object?>{};
@@ -388,8 +383,7 @@ class FirestoreService {
     return result;
   }
 
-  /// Updates the calendar copy of an event for everyone who RSVP'd
-  /// "going" or "interested" (people who said "not going" have no copy).
+  /// Updates the calendar copy of an event for everyone who RSVP'd (people who said "not going" have no copy)
   Future<void> _updateAttendeeCalendars(
       String eventId, Map<String, Object?> calendarChanges) async {
     final QuerySnapshot<Map<String, Object?>> attendees = await _eventAttendees(eventId).get();
@@ -402,15 +396,13 @@ class FirestoreService {
     for (int i = 0; i < uids.length; i += chunkSize) {
       final WriteBatch batch = _db.batch();
       for (final String uid in uids.skip(i).take(chunkSize)) {
-        batch.set(_userCalendar(uid).doc(eventId), calendarChanges,
-            SetOptions(merge: true));
+        batch.set(_userCalendar(uid).doc(eventId), calendarChanges, SetOptions(merge: true));
       }
       await batch.commit();
     }
   }
 
-  /// Marks an event cancelled. (Keeps it in the database so attendees
-  /// can still see "Cancelled" instead of it just vanishing.)
+  /// Marks an event cancelled. (Keeps it in the database so attendees can still see "Cancelled" instead of it just vanishing.)
   Future<void> cancelEvent(String eventId) =>
       updateEvent(eventId, <String, Object?>{'status': EventStatus.cancelled.name});
 
@@ -429,8 +421,7 @@ class FirestoreService {
         eventId, <String, Object?>{'visibility': visibility.name});
   }
 
-  /// Permanently deletes an event. Note: Firestore does NOT delete
-  /// subcollections automatically, so this removes attendees first.
+  /// Permanently deletes an event. Note: Firestore does NOT delete subcollections automatically, so this removes attendees first.
   Future<void> deleteEvent(String eventId) async {
     final QuerySnapshot<Map<String, Object?>> attendees = await _eventAttendees(eventId).get();
     final WriteBatch batch = _db.batch();
@@ -442,14 +433,12 @@ class FirestoreService {
     await batch.commit();
   }
 
-  ///Whether [uid] is allowed to delete [event]: its creator, one of its
-  /// hosts, or an owner/admin of the club it belongs to.
+  ///Whether [uid] is allowed to delete [event]: its creator, one of its hosts, or an owner/admin of the club it belongs to.
   Future<bool> canDeleteEvent(Event event, String uid) async {
     if (event.createdBy == uid || event.hostIds.contains(uid)) return true;
     final String? orgId = event.organizationId;
     if (orgId == null) return false;
-    final DocumentSnapshot<Map<String, Object?>> member =
-        await _orgMembers(orgId).doc(uid).get();
+    final DocumentSnapshot<Map<String, Object?>> member = await _orgMembers(orgId).doc(uid).get();
     final Map<String, Object?>? data = member.data();
     if (data == null || data['status'] == MemberStatus.pending.name) {
       return false;
@@ -462,8 +451,7 @@ class FirestoreService {
   ///
   /// Removes the club, its member list, every member's "My Clubs" entry,
   ///and all of the club's events (with their RSVPs and calendar copies).
-  /// Returns the IDs of the deleted events, so they can also be removed
-  /// from search. Images are not deleted.
+  /// Returns the IDs of the deleted events, so they can also be removed from search. Images are not deleted.
   Future<List<String>> deleteOrganization(
       String orgId, String requestedBy) async {
     final DocumentSnapshot<Map<String, Object?>> orgDoc =
@@ -476,20 +464,17 @@ class FirestoreService {
     final QuerySnapshot<Map<String, Object?>> clubEvents =
         await _events.where('organizationId', isEqualTo: orgId).get();
     final List<String> eventIds = <String>[];
-    for (final QueryDocumentSnapshot<Map<String, Object?>> doc
-        in clubEvents.docs) {
+    for (final QueryDocumentSnapshot<Map<String, Object?>> doc in clubEvents.docs) { 
       await deleteEvent(doc.id);
       eventIds.add(doc.id);
     }
 
     // A Firestore batch holds at most 500 writes, and each member needs 2.
-    final QuerySnapshot<Map<String, Object?>> members =
-        await _orgMembers(orgId).get();
+    final QuerySnapshot<Map<String, Object?>> members = await _orgMembers(orgId).get();
     const int chunkSize = 200;
     for (int i = 0; i < members.docs.length; i += chunkSize) {
       final WriteBatch batch = _db.batch();
-      for (final QueryDocumentSnapshot<Map<String, Object?>> doc
-          in members.docs.skip(i).take(chunkSize)) {
+      for (final QueryDocumentSnapshot<Map<String, Object?>> doc in members.docs.skip(i).take(chunkSize)) {
         batch.delete(doc.reference);
         batch.delete(_userMemberships(doc.id).doc(orgId));
       }
@@ -512,8 +497,7 @@ class FirestoreService {
 
     await _db.runTransaction((Transaction tx) async {
       final DocumentSnapshot<Map<String, Object?>> existing = await tx.get(attendeeRef);
-      final bool wasGoing =
-          existing.exists && existing.data()?['status'] == RsvpStatus.going.name;
+      final bool wasGoing = existing.exists && existing.data()?['status'] == RsvpStatus.going.name;
       final bool isGoing = status == RsvpStatus.going;
 
       tx.set(attendeeRef, <String, Object?>{
@@ -574,13 +558,11 @@ class FirestoreService {
 
   /// Everyone who RSVP'd to an event.
   Stream<List<Attendee>> streamAttendees(String eventId) =>
-      _eventAttendees(eventId).snapshots()
-          .map((QuerySnapshot<Map<String, Object?>> snap) => snap.docs.map(Attendee.fromDoc).toList());
+      _eventAttendees(eventId).snapshots().map((QuerySnapshot<Map<String, Object?>> snap) => snap.docs.map(Attendee.fromDoc).toList());
 
   /// This user's RSVP on one event, or null if they haven't responded.
   Stream<Attendee?> streamMyRsvp(String eventId, String uid) =>
-      _eventAttendees(eventId).doc(uid).snapshots()
-          .map((DocumentSnapshot<Map<String, Object?>> doc) => doc.exists ? Attendee.fromDoc(doc) : null);
+      _eventAttendees(eventId).doc(uid).snapshots().map((DocumentSnapshot<Map<String, Object?>> doc) => doc.exists ? Attendee.fromDoc(doc) : null);
 
   // ===========================================================================
   // CALENDAR
@@ -599,9 +581,7 @@ class FirestoreService {
   }
 
   Future<void> updateCalendarEntry(
-          String uid, String entryId, Map<String, Object?> changes) =>
-      _userCalendar(uid).doc(entryId).update(changes);
+          String uid, String entryId, Map<String, Object?> changes) => _userCalendar(uid).doc(entryId).update(changes);
 
-  Future<void> deleteCalendarEntry(String uid, String entryId) =>
-      _userCalendar(uid).doc(entryId).delete();
+  Future<void> deleteCalendarEntry(String uid, String entryId) => _userCalendar(uid).doc(entryId).delete();
 }

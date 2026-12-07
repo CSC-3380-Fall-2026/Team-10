@@ -88,7 +88,13 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         owner = user;
         isLoading = false;
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+      });
+      showMessage('Error loading your profile: $e');
+    } on Error catch (e) {
       if (!mounted) return;
       setState(() {
         isLoading = false;
@@ -128,7 +134,9 @@ class ClubCreateFormState extends State<ClubCreateForm> {
           selectedBanner = compressed;
         }
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      showMessage('Could not pick image: $e');
+    } on Error catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -206,8 +214,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         requiresApproval: requiresApproval,
       );
 
-      // Creates the club AND makes the creator its owner (in the club's
-      // members list and in their "My Clubs" list), all in one step.
+      // Creates the club AND makes the creator its owner (in the club's members list and in their "My Clubs" list), all in one step.
       final String newId = await firestoreService.createOrganization(newClub, creator);
       await addToSearchIndex(newId, newClub);
 
@@ -219,7 +226,9 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       }
       showMessage('Club Created Successfully!');
       widget.onCreated?.call(newId);
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      showMessage('Club Not Created: Error saving club: $e');
+    } on Error catch (e) {
       showMessage('Club Not Created: Error saving club: $e');
     } finally {
       if (mounted) {
@@ -230,8 +239,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     }
   }
 
-  /// Adds the new club to search. If search isn't set up (e.g. no Algolia
-  /// keys in .env), the club is still created and this is skipped.
+  /// Adds the new club to search. If search isn't set up (no Algolia keys in .env), the club is still created and this is skipped.
   Future<void> addToSearchIndex(String orgId, Organization club) async {
     try {
       await SearchService().createIndex(
@@ -242,7 +250,9 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         club.tags,
         'official',
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      debugPrint('Issue connecting to search. Club created, but it was not added to search: $e');
+    } on Error catch (e) {
       debugPrint('Club created, but it was not added to search: $e');
     }
   }

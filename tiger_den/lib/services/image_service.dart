@@ -54,7 +54,11 @@ class ImageService {
       if (await imageDir.exists()) {
       await imageDir.delete(recursive: true);
     }
-    }on Object catch (e){debugPrint("error: $e");} 
+    } on Exception catch (e) {
+      debugPrint("Error deleting image folder: $e");
+    }on Error catch (e) {
+      debugPrint("Error deleting image folder: $e");
+    }
   }
 
   ///Uploads the selected file to Imgbb and returns its URL string.
@@ -91,8 +95,11 @@ class ImageService {
         return null;}
     }  on FormatException catch(e) {
       throw FormatException('Unexpected Output. Imgbb is most likely down. Exact Error: $e');
-    } on Object catch (e) {
-      print('Upload failed: $e');
+    } on Exception catch (e) {
+      debugPrint('Network issue during ImgBB upload: $e');
+      return null;
+    } on Error catch (e) {
+      debugPrint('Upload failed. Error: $e');
       return null;
     }
   }
@@ -102,8 +109,11 @@ class ImageService {
       final Future<Event?> ev = fireService.getEvent(id);
       final Event? event = await ev;
       return event!.imageUrl!;
-    } on Object catch (e){
-      print("error: failure to grab event image url;");
+    } on Exception catch (e) {
+      debugPrint("Connection issue, failed to grab event image url: $e");
+      return "";
+    } on Error catch (e) {
+      debugPrint("Error: failed to grab event image url: $e");
       return "";
     }
   }
@@ -116,8 +126,11 @@ class ImageService {
         return club!.bannerUrl!;
       }
       return club!.logoUrl!;
-    } on Object catch (e){
-      print("error: failure to grab club image url;");
+    } on Exception catch (e) {
+      debugPrint("Connection issue, failed to grab club image url: $e");
+      return "";
+    } on Error catch (e) {
+      debugPrint("Error: failed to grab club image url: $e");
       return "";
     }
   }

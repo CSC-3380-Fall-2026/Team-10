@@ -98,7 +98,13 @@ class ClubEditFormState extends State<ClubEditForm> {
         if (org != null) fillForm(org);
         isLoading = false;
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+      });
+      showMessage('Failed to fetch club details: $e');
+    } on Error catch (e) {
       if (!mounted) return;
       setState(() {
         isLoading = false;
@@ -160,7 +166,9 @@ class ClubEditFormState extends State<ClubEditForm> {
           selectedBanner = compressed;
         }
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      showMessage('Failed to access or convert image: $e');
+    } on Error catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -249,9 +257,11 @@ class ClubEditFormState extends State<ClubEditForm> {
         });
       }
       showMessage('Club Updated Successfully!');
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      showMessage('Club Not Updated: Network issue while saving club: $e');
+    } on Error catch (e) {
       showMessage('Club Not Updated: Error saving club: $e');
-    } finally {
+    }finally {
       if (mounted) {
         setState(() {
           isSaving = false;
@@ -274,7 +284,9 @@ class ClubEditFormState extends State<ClubEditForm> {
         List<String>.from(changes['tags'] as List<Object?>),
         'official',
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      debugPrint('Issue connecting to search. Club saved, but the search index was not updated: $e');
+    } on Error catch (e) {
       debugPrint('Club saved, but the search index was not updated: $e');
     }
   }
@@ -361,10 +373,9 @@ class ClubEditFormState extends State<ClubEditForm> {
     );
   }
 
-  /// Category dropdown (required)
+  /// Category dropdown 
   Widget buildCategoryDropdown() {
-    final List<String> options =
-        ClubOptions.withCurrent(ClubOptions.categories, selectedCategory);
+    final List<String> options = ClubOptions.withCurrent(ClubOptions.categories, selectedCategory);
     return FormField<String>(
       validator: (String? _) =>
           selectedCategory == null ? 'Select a category for this club' : null,
@@ -394,7 +405,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     );
   }
 
-  /// Tags multi-select, using the same TagService list as events
+  /// Tags multiselect
   Widget buildTagsDropdown() {
     final List<String> options = ClubOptions.withAll(tagService.fetchTags(), selectedTags);
     return MultiDropdown<String>(
@@ -463,8 +474,7 @@ class ClubEditFormState extends State<ClubEditForm> {
 
   /// Meeting day dropdown, meeting time picker, and meeting location
   Widget buildMeetingInfoFields() {
-    final List<String> days =
-        ClubOptions.withCurrent(ClubOptions.meetingDays, selectedMeetingDay);
+    final List<String> days = ClubOptions.withCurrent(ClubOptions.meetingDays, selectedMeetingDay);
     final String timeText = selectedMeetingTime != null
         ? ClubOptions.formatTime(selectedMeetingTime!)
         : (oldMeetingTimeText ?? 'Meeting Time');

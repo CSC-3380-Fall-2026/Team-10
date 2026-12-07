@@ -95,7 +95,9 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
       }
       await _db.rsvp(event, user, RsvpStatus.going);
       _showMessage('You\'re going! It\'s been added to your calendar.');
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      _showMessage('Failed to save RSVP due to a connection issue: $e');
+    } on Error catch (e) {
       _showMessage('Could not RSVP: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -109,16 +111,18 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
     try {
       await _db.cancelRsvp(event.id, uid);
       _showMessage('RSVP cancelled. It\'s been removed from your calendar.');
-    } on Object catch (e) {
-      _showMessage('Could not cancel your RSVP: $e');
+    } on Exception catch (e) {
+      _showMessage('Failed to save RSVP due to a connection issue: $e');
+    } on Error catch (e) {
+      _showMessage('Could not RSVP: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  // ---------------------------------------------------------------------------
+  //-------------------------------------------------------------------
   // Formatting
-  // ---------------------------------------------------------------------------
+  //---------------------------------------------------------------------------
 
   static const List<String> _weekdays = <String>[
     'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',

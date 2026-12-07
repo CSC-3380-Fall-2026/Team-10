@@ -124,9 +124,19 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (!mounted) return;
-      final String message = 'An unexpected error occurred. Please try again.';
+      final String message = 'Unable to sign in due to a connection issue. Please try again.\nError: $e';
+      setState(() => _errorMessage = message);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } on Error catch (e) {
+      if (!mounted) return;
+      final String message = 'An unexpected error occurred. Please try again. \nError: $e';
       setState(() => _errorMessage = message);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

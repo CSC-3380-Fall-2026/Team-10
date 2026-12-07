@@ -1,5 +1,6 @@
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter/foundation.dart';
 
 typedef SearchResult = Map<String, Object?>;
 class SearchService {
@@ -68,11 +69,14 @@ class SearchService {
         },
       );
       await client!.waitTask(indexName: 'project_SEARCH', taskID: response.taskID);
-      print("Successfully indexed to Algolia via SearchClient!");
-  } on Object catch (e) {
-    print("Algolia indexing failed: $e");
-    return "";
-  }
+      debugPrint("Successfully indexed to Algolia via SearchClient!");
+    } on Exception catch (e) {
+      debugPrint("Network or Algolia issue while indexing: $e");
+      return "";
+    } on Error catch (e) {
+      debugPrint("Algolia indexing failed, Error: $e");
+      return "";
+    }
     return id;
   }
 ///Deletes database object for searching
@@ -86,9 +90,11 @@ class SearchService {
         indexName: 'project_SEARCH',
         objectID: indexId,
       );
-      print("Successfully deleted from Algolia!");
-    } on Object catch (e) {
-      print("Delete failed: $e");
+      debugPrint("Successfully deleted from Algolia!");
+    } on Exception catch (e) {
+      debugPrint("Network or Algolia issue while deleting index: $e");
+    } on Error catch (e) {
+      debugPrint("Deletion failed, Error: $e");
     }
   }
 
@@ -162,8 +168,11 @@ class SearchService {
         }
         return cleanedResults;
       }
-    } on Object catch (e) {
-      print("Search Failed: $e");
+    } on Exception catch (e) {
+      debugPrint("Network issue while searching: $e");
+      return <SearchResult>[];
+    } on Error catch (e) {
+      debugPrint("Search Failed. Error: $e");
       return <SearchResult>[];
     }
     return <SearchResult>[];

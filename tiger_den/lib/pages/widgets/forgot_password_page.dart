@@ -89,9 +89,19 @@ class ForgotPasswordPageState extends State<ForgotPasswordPage> {
           backgroundColor: Colors.green.shade700,
         ),
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (!mounted) return;
-      final String message = 'Error: $e\nAn unexpected error occurred. Please try again.';
+      final String message = 'Could not send password reset email due to a connection or authentication issue. Please try again. \nError: $e';
+      setState(() => errorMessage = message);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } on Error catch (e) {
+      if (!mounted) return;
+      final String message = 'An unexpected error occurred. Please try again. \nError: $e';
       setState(() => errorMessage = message);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
