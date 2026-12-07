@@ -454,8 +454,7 @@ class FirestoreService {
   /// Returns the IDs of the deleted events, so they can also be removed from search. Images are not deleted.
   Future<List<String>> deleteOrganization(
       String orgId, String requestedBy) async {
-    final DocumentSnapshot<Map<String, Object?>> orgDoc =
-        await _orgs.doc(orgId).get();
+    final DocumentSnapshot<Map<String, Object?>> orgDoc = await _orgs.doc(orgId).get();
     if (!orgDoc.exists) return <String>[];
     if (orgDoc.data()?['ownerId'] != requestedBy) {
       throw StateError('Only the club\'s owner can delete it.');
