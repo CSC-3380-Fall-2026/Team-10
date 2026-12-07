@@ -74,9 +74,17 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   XFile? selectedLogo;
   XFile? selectedBanner;
 
-  void showMessage(String text) {
+  void showMessage(String text, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(text),
+        duration:
+            isError ? const Duration(seconds: 6) : const Duration(seconds: 4),
+      ),
+    );
   }
 
   /// Loads the current user's profile (needed to make them the owner)
@@ -93,7 +101,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       setState(() {
         isLoading = false;
       });
-      showMessage('Error loading your profile: $e');
+      showMessage('Error loading your profile: $e', isError: true);
     }
   }
 
@@ -142,22 +150,51 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     return result;
   }
 
+  /// Deletes the newly created club from Firebase if Algolia search indexing
+  /// failed, keeping Firebase and Algolia in sync and notifying the user.
+  Future<void> _revertCreatedClub(
+    String orgId,
+    String ownerId, {
+    String? errorDetail,
+  }) async {
+    try {
+      await firestoreService.deleteOrganization(orgId, ownerId);
+      final String detail = errorDetail == null ? '' : ' ($errorDetail)';
+      showMessage(
+        'Failed to upload club to search$detail. '
+        'The club was removed from Firebase to keep search in sync. '
+        'Please try again.',
+        isError: true,
+      );
+    } on Object catch (rollbackError) {
+      showMessage(
+        'Club was saved to Firebase, failed to upload to search, '
+        'and could not be removed automatically: $rollbackError',
+        isError: true,
+      );
+    }
+  }
+
   /// Validates the form and creates the club in Firestore
   Future<void> submitForm() async {
     if (isSaving || createdOrgId != null) return; // never create twice
     if (!clubFormKey.currentState!.validate()) {
-      showMessage('Form validation failed');
+      showMessage('Form validation failed', isError: true);
       return;
     }
     final AppUser? creator = owner;
     if (creator == null) {
-      showMessage('Your profile isn\'t loaded, so the club can\'t be created.');
+      showMessage(
+        'Your profile isn\'t loaded, so the club can\'t be created.',
+        isError: true,
+      );
       return;
     }
 
     setState(() {
       isSaving = true;
     });
+    String? newId;
     try {
       String? logoUrl;
       String? bannerUrl;
@@ -165,20 +202,20 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         if (selectedLogo != null) {
           logoUrl = await imageService.uploadImageToImgbb(selectedLogo);
           if (logoUrl == null) {
-            showMessage('Logo upload failed. Club not created.');
+            showMessage('Logo upload failed. Club not created.', isError: true);
             return;
           }
         }
         if (selectedBanner != null) {
           bannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
           if (bannerUrl == null) {
-            showMessage('Banner upload failed. Club not created.');
+            showMessage('Banner upload failed. Club not created.', isError: true);
             return;
           }
         }
-      } on Exception catch(e){
-        String text = e.toString();
-        showMessage('Image Failed to Upload: $text');
+      } on Exception catch (e) {
+        final String text = e.toString();
+        showMessage('Image Failed to Upload: $text', isError: true);
       }
       final String email = contactEmailController.text.trim();
       final Organization newClub = Organization(
@@ -208,8 +245,14 @@ class ClubCreateFormState extends State<ClubCreateForm> {
 
       // Creates the club AND makes the creator its owner (in the club's
       // members list and in their "My Clubs" list), all in one step.
-      final String newId = await firestoreService.createOrganization(newClub, creator);
-      await addToSearchIndex(newId, newClub);
+      newId = await firestoreService.createOrganization(newClub, creator);
+      if (newClub.isPublic) {
+        final bool searchSynced = await addToSearchIndex(newId, newClub);
+        if (!searchSynced) {
+          await _revertCreatedClub(newId, creator.id);
+          return;
+        }
+      }
 
       if (mounted) {
         setState(() {
@@ -220,7 +263,11 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       showMessage('Club Created Successfully!');
       widget.onCreated?.call(newId);
     } on Object catch (e) {
-      showMessage('Club Not Created: Error saving club: $e');
+      if (newId != null) {
+        await _revertCreatedClub(newId, creator.id, errorDetail: e.toString());
+      } else {
+        showMessage('Club Not Created: Error saving club: $e', isError: true);
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -230,11 +277,11 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     }
   }
 
-  /// Adds the new club to search. If search isn't set up (e.g. no Algolia
-  /// keys in .env), the club is still created and this is skipped.
-  Future<void> addToSearchIndex(String orgId, Organization club) async {
+  /// Adds the new club to search. Returns true if indexing succeeded,
+  /// or false if Algolia failed.
+  Future<bool> addToSearchIndex(String orgId, Organization club) async {
     try {
-      await SearchService().createIndex(
+      final String indexId = await SearchService().createIndex(
         'club',
         club.name,
         club.description,
@@ -242,8 +289,10 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         club.tags,
         'official',
       );
+      return indexId.isNotEmpty;
     } on Object catch (e) {
       debugPrint('Club created, but it was not added to search: $e');
+      return false;
     }
   }
 
@@ -282,7 +331,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((dynamic _) {});
+    imageService.cleanUp().catchError((Object _) {});
     super.dispose();
   }
 

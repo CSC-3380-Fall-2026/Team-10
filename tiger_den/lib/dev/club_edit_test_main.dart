@@ -4,7 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import '../firebase_options.dart';
 import '../models/organization.dart';
-import '../pages/widgets/club_Editing.dart';
+import '../pages/widgets/club_editing.dart';
 import '../pages/widgets/club_creation.dart';
 import '../services/firestore_service.dart';
 
