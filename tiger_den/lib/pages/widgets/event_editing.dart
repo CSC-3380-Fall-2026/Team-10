@@ -84,9 +84,17 @@ class EventEditFormState extends State<EventEditForm> {
   XFile? selectedImage;
   ImagePicker picker = ImagePicker();
 
-  void showMessage(String text) {
+  void showMessage(String text, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(text),
+        duration:
+            isError ? const Duration(seconds: 6) : const Duration(seconds: 4),
+      ),
+    );
   }
 
   /// The clubs the current user owns or is an admin of
@@ -177,32 +185,69 @@ class EventEditFormState extends State<EventEditForm> {
     }
   }
 
+  /// Reverts Firebase edits if syncing the Algolia search index failed,
+  /// keeping Firebase and Algolia in sync and notifying the user.
+  Future<void> _revertEventChanges({
+    required Map<String, Object?> previousChanges,
+    required EventVisibility previousVisibility,
+    required bool visibilityChanged,
+    String? errorDetail,
+  }) async {
+    try {
+      await firestoreService.updateEvent(widget.eventId, previousChanges);
+      if (visibilityChanged) {
+        await firestoreService.setEventVisibility(
+          widget.eventId,
+          widget.currentUserId,
+          previousVisibility,
+        );
+      }
+      final String detail = errorDetail == null ? '' : ' ($errorDetail)';
+      showMessage(
+        'Failed to update search index$detail. '
+        'Event changes were reverted in Firebase to keep search in sync. '
+        'Please try again.',
+        isError: true,
+      );
+    } on Object catch (rollbackError) {
+      showMessage(
+        'Event changes were saved to Firebase, failed to update search, '
+        'and could not be reverted automatically: $rollbackError',
+        isError: true,
+      );
+    }
+  }
+
   /// Validates the form and saves the changes to the existing event
   Future<void> submitForm() async {
     if (isSaving) return;
     if (!eventFormKey.currentState!.validate()) {
-      showMessage('Form validation failed');
+      showMessage('Form validation failed', isError: true);
       return;
     }
-    if (event == null || !canEdit()) {
-      showMessage('You do not have permission to edit this event.');
+    final Event? currentEvent = event;
+    if (currentEvent == null || !canEdit()) {
+      showMessage('You do not have permission to edit this event.', isError: true);
       return;
     }
 
     setState(() => isSaving = true);
+    bool firestoreUpdated = false;
+    bool visibilityUpdated = false;
+    Map<String, Object?> previousChanges = <String, Object?>{};
     try {
       String? newImageUrl;
       bool errorShown = false;
       if (selectedImage != null) {
-        try{
+        try {
           newImageUrl = await imageService.uploadImageToImgbb(selectedImage);
-        } on Exception catch(e){
+        } on Exception catch (e) {
           errorShown = true;
-          String text = e.toString();
-          ('Image Failed to Upload: $text');
+          final String text = e.toString();
+          showMessage('Image Failed to Upload: $text', isError: true);
         }
-        if (newImageUrl == null && errorShown == false) {
-          showMessage('Image upload failed. Event not saved.');
+        if (newImageUrl == null && !errorShown) {
+          showMessage('Image upload failed. Event not saved.', isError: true);
           return;
         }
       }
@@ -224,7 +269,7 @@ class EventEditFormState extends State<EventEditForm> {
         allDayChecked ? 59 : (selectedEndTime?.minute ?? 59),
       );
       if (endDateTime.isBefore(startDateTime)) {
-        showMessage('The event can\'t end before it starts.');
+        showMessage('The event can\'t end before it starts.', isError: true);
         return;
       }
 
@@ -233,15 +278,16 @@ class EventEditFormState extends State<EventEditForm> {
       String? orgName;
       if (category == 'official' && selectedClubId != null) {
         orgId = selectedClubId;
-        final Iterable<Membership> match = userMemberships.where((Membership m) => m.orgId == orgId);
+        final Iterable<Membership> match =
+            userMemberships.where((Membership m) => m.orgId == orgId);
         orgName = match.isNotEmpty
             ? match.first.orgName
-            : event!.organizationName; // keep the existing name copy
+            : currentEvent.organizationName; // keep the existing name copy
       }
 
       // Only the fields the form edits. createdBy, attendeeCount, status and
       // createdAt are left alone, so the event keeps its owner and RSVPs.
-      final Map<String, dynamic> changes = <String, dynamic>{
+      final Map<String, Object?> changes = <String, Object?>{
         'title': titleController.text.trim(),
         'description': descriptionController.text.trim(),
         'category': category,
@@ -252,8 +298,8 @@ class EventEditFormState extends State<EventEditForm> {
         'allDay': allDayChecked,
         'location': EventLocation(
           name: locationController.text.trim(),
-          address: event!.location.address,
-          geo: event!.location.geo,
+          address: currentEvent.location.address,
+          geo: currentEvent.location.geo,
           isVirtual: virtualChecked,
           meetingUrl:
               virtualChecked ? meetingLinkController.text.trim() : null,
@@ -263,22 +309,50 @@ class EventEditFormState extends State<EventEditForm> {
         'imageUrl': ?newImageUrl,
       };
 
-      final EventVisibility updatedVisibility = isCreator()
+      previousChanges = <String, Object?>{
+        'title': currentEvent.title,
+        'description': currentEvent.description,
+        'category': currentEvent.category,
+        'organizationId': currentEvent.organizationId,
+        'organizationName': currentEvent.organizationName,
+        'startTime': Timestamp.fromDate(currentEvent.startTime),
+        'endTime': Timestamp.fromDate(currentEvent.endTime),
+        'allDay': currentEvent.allDay,
+        'location': currentEvent.location.toMap(),
+        'capacity': currentEvent.capacity,
+        'tags': List<String>.from(currentEvent.tags),
+        if (newImageUrl != null) 'imageUrl': currentEvent.imageUrl,
+      };
 
+      final EventVisibility updatedVisibility = isCreator()
           ? (isPublic ? EventVisibility.public : EventVisibility.membersOnly)
-          : event!.visibility;
+          : currentEvent.visibility;
 
       // Saves to the event's existing document (same ID, no copies). If the
       // title/times/location changed, attendees' calendars get updated too.
       await firestoreService.updateEvent(widget.eventId, changes);
-      if (isCreator() && updatedVisibility != event!.visibility) {
+      firestoreUpdated = true;
+      if (isCreator() && updatedVisibility != currentEvent.visibility) {
         await firestoreService.setEventVisibility(
           widget.eventId,
           widget.currentUserId,
           updatedVisibility,
         );
+        visibilityUpdated = true;
       }
-      await updateSearchIndex(updatedVisibility);
+
+      final bool searchSynced = await updateSearchIndex(
+        currentEvent.visibility,
+        updatedVisibility,
+      );
+      if (!searchSynced) {
+        await _revertEventChanges(
+          previousChanges: previousChanges,
+          previousVisibility: currentEvent.visibility,
+          visibilityChanged: visibilityUpdated,
+        );
+        return;
+      }
 
       // Refresh so the page shows what's now saved.
       final Event? saved = await firestoreService.getEvent(widget.eventId);
@@ -290,32 +364,48 @@ class EventEditFormState extends State<EventEditForm> {
       }
       showMessage('Event Updated Successfully!');
     } on Object catch (e) {
-      showMessage('Event Not Updated: Error saving event: $e');
+      if (firestoreUpdated) {
+        await _revertEventChanges(
+          previousChanges: previousChanges,
+          previousVisibility: currentEvent.visibility,
+          visibilityChanged: visibilityUpdated,
+          errorDetail: e.toString(),
+        );
+      } else {
+        showMessage('Event Not Updated: Error saving event: $e', isError: true);
+      }
     } finally {
       if (mounted) setState(() => isSaving = false);
     }
   }
 
   /// Updates the event's search entry by its ID (overwrites, no duplicates).
-  /// If search isn't set up (no Algolia keys in .env), this is skipped.
-  /// If an event is private, The event is hidden from search results.
-  Future<void> updateSearchIndex(EventVisibility visibility) async {
+  /// If an event is private, the event is hidden from search results.
+  /// Returns true if Algolia succeeded (or no Algolia change was needed),
+  /// and false if Algolia failed.
+  Future<bool> updateSearchIndex(
+    EventVisibility previousVisibility,
+    EventVisibility updatedVisibility,
+  ) async {
     try {
-      if (visibility == EventVisibility.public) {
-        await SearchService().createIndex(
+      if (updatedVisibility == EventVisibility.public) {
+        final String indexId = await SearchService().createIndex(
           'event',
           titleController.text.trim(),
           descriptionController.text.trim(),
           widget.eventId,
           selectedTags,
           category,
-      );
+        );
+        return indexId.isNotEmpty;
       }
-      else{
+      if (previousVisibility == EventVisibility.public) {
         await SearchService().deleteIndex(widget.eventId);
       }
+      return true;
     } on Object catch (e) {
       debugPrint('Event saved, but the search index was not updated: $e');
+      return false;
     }
   }
 
