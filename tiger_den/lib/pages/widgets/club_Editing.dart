@@ -11,6 +11,12 @@ import '../../services/image_service.dart';
 import '../../services/search_service.dart';
 import '../../services/tag_service.dart';
 
+import '../../base_designs/input_field_design/app_checkbox.dart';
+import '../../base_designs/input_field_design/app_dropdown.dart';
+import '../../base_designs/input_field_design/app_text_field.dart';
+import '../../base_designs/input_field_design/input_decoration.dart';
+import '../../base_designs/sitewide/design_main.dart';
+
 /// A form for editing an existing club. It starts filled in with the club's
 /// current info and saves back to the SAME club (same ID, never a copy).
 /// Only the club's owner or an admin can edit.
@@ -305,6 +311,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     required XFile? selected,
     required bool isLogo,
   }) {
+    final AppStyle style = context.style;
     Widget preview;
     if (selected != null) {
       preview = Image.file(File(selected.path), fit: BoxFit.contain);
@@ -320,15 +327,22 @@ class ClubEditFormState extends State<ClubEditForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Center(child: Text(label)),
-        GestureDetector(
+        Center(child: Text(label, style: style.textTheme.labelLarge)),
+        SizedBox(height: style.spaceExtraSmall),        GestureDetector(
           onTap: () async => pickImage(isLogo: isLogo),
           child: Container(
-            height: 100,
+            height: style.s(120),
             width: double.infinity,
             alignment: Alignment.center,
-            decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
-            child: preview,
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              border: Border.all(color: AppInputColors.border),
+              borderRadius: BorderRadius.circular(style.radius),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(style.radius),
+              child: preview,
+            ),
           ),
         ),
       ],
@@ -336,12 +350,9 @@ class ClubEditFormState extends State<ClubEditForm> {
   }
 
   Widget buildNameField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Club Name',
       controller: nameController,
-      decoration: const InputDecoration(
-        labelText: 'Club Name',
-        border: UnderlineInputBorder(),
-      ),
       validator: (String? value) {
         if (value == null || value.trim().isEmpty) {
           return 'This section must be filled out.';
@@ -352,12 +363,10 @@ class ClubEditFormState extends State<ClubEditForm> {
   }
 
   Widget buildDescriptionField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Club Description',
       controller: descriptionController,
-      decoration: const InputDecoration(
-        labelText: 'Club Description',
-        border: UnderlineInputBorder(),
-      ),
+      maxLines: 4,
     );
   }
 
@@ -365,41 +374,44 @@ class ClubEditFormState extends State<ClubEditForm> {
   Widget buildCategoryDropdown() {
     final List<String> options =
         ClubOptions.withCurrent(ClubOptions.categories, selectedCategory);
-    return FormField<String>(
-      validator: (String? _) =>
-          selectedCategory == null ? 'Select a category for this club' : null,
-      builder: (FormFieldState<String> state) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          DropdownMenu<String>(
-            expandedInsets: EdgeInsets.zero,
-            initialSelection: selectedCategory,
-            label: const Text('Category'),
-            onSelected: (String? value) {
-              if (value != null) {
-                state.didChange(value);
-                setState(() => selectedCategory = value);
-              }
-            },
-            dropdownMenuEntries: <DropdownMenuEntry<String>>[
-              for (final String c in options)
-                DropdownMenuEntry<String>(value: c, label: c),
-            ],
-          ),
-          if (state.hasError)
-            Text(state.errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        ],
-      ),
+    return AppDropdown<String>(
+      key: ValueKey<String?>(selectedCategory),
+      label: 'Category',
+      value: selectedCategory,
+      isRequired: true,
+      options: <AppDropdownOption<String>>[
+        for (final String c in options) AppDropdownOption<String>(c, c),
+      ],
+      onChanged: (String? value) {
+        if (value != null) {
+          setState(() => selectedCategory = value);
+        }
+      },
     );
   }
 
   /// Tags multi-select, using the same TagService list as events
   Widget buildTagsDropdown() {
+    final AppStyle style = context.style;
     final List<String> options = ClubOptions.withAll(tagService.fetchTags(), selectedTags);
     return MultiDropdown<String>(
       controller: tagsController,
-      fieldDecoration: FieldDecoration(hintText: 'Select Tags'),
+      fieldDecoration: FieldDecoration(
+        labelText: 'Tags',
+        hintText: 'Select Tags',
+        labelStyle: const TextStyle(color: AppInputColors.label),
+        hintStyle: const TextStyle(color: AppInputColors.hint),
+        backgroundColor: AppColors.white,
+        borderRadius: style.radius,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(style.radius),
+          borderSide: const BorderSide(color: AppInputColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(style.radius),
+          borderSide: const BorderSide(color: AppColors.purple, width: 2),
+        ),
+      ),
       items: options
           .map((String tag) => DropdownItem<String>(
                 label: tag,
@@ -414,13 +426,10 @@ class ClubEditFormState extends State<ClubEditForm> {
   }
 
   Widget buildContactEmailField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Contact Email',
       controller: contactEmailController,
       keyboardType: TextInputType.emailAddress,
-      decoration: const InputDecoration(
-        labelText: 'Contact Email',
-        border: UnderlineInputBorder(),
-      ),
       validator: (String? value) {
         final String text = value?.trim() ?? '';
         if (text.isEmpty) return null; //optional
@@ -433,15 +442,17 @@ class ClubEditFormState extends State<ClubEditForm> {
   }
 
   Widget buildSocialLinksFields() {
+    final AppStyle style = context.style;
     return Column(
       children: <Widget>[
-        TextFormField(
+        AppTextField(
+          label: 'Instagram Link',
           controller: instagramController,
-          decoration: const InputDecoration(labelText: 'Instagram Link'),
         ),
-        TextFormField(
+        SizedBox(height: style.spaceMedium),
+        AppTextField(
+          label: 'Discord Link',
           controller: discordController,
-          decoration: const InputDecoration(labelText: 'Discord Link'),
         ),
       ],
     );
@@ -449,34 +460,33 @@ class ClubEditFormState extends State<ClubEditForm> {
 
   ///Builds meeting dropdown for the days
   Widget buildMeetingDay(List<String> days){
-    return DropdownMenu<String>(
-      expandedInsets: EdgeInsets.zero,
-      initialSelection: selectedMeetingDay,
-      label: const Text('Meeting Day'),
-      onSelected: (String? value) =>
-        setState(() => selectedMeetingDay = value),
-      dropdownMenuEntries: <DropdownMenuEntry<String>>[
-        for (final String d in days) DropdownMenuEntry<String>(value: d, label: d),
-      ],
+    return AppDropdown<String>(
+      key: ValueKey<String?>(selectedMeetingDay),
+      label: 'Meeting Day',
+      value: selectedMeetingDay,
+      options: <AppDropdownOption<String>>[
+        for (final String d in days) AppDropdownOption<String>(d, d),
+       ],
+      onChanged: (String? value) => setState(() => selectedMeetingDay = value),
     );
   }
 
   /// Meeting day dropdown, meeting time picker, and meeting location
   Widget buildMeetingInfoFields() {
+    final AppStyle style = context.style;
     final List<String> days =
         ClubOptions.withCurrent(ClubOptions.meetingDays, selectedMeetingDay);
     final String timeText = selectedMeetingTime != null
         ? ClubOptions.formatTime(selectedMeetingTime!)
         : (oldMeetingTimeText ?? 'Meeting Time');
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // buildMeetingDay(days),
+        buildMeetingDay(days),
+        SizedBox(height: style.spaceMedium),
         Row(
           children: <Widget>[
-            Expanded(flex: 14, child: buildMeetingDay(days)), //if u think this looks bad u can move buildMeetingday() up, delete this expanded, and then delete the 2 flex: # below
             Expanded(
-              flex: 12,
               child: ElevatedButton(
                 onPressed: () async {
                   final TimeOfDay? picked = await showTimePicker(
@@ -494,56 +504,48 @@ class ClubEditFormState extends State<ClubEditForm> {
                 child: Text(timeText),
               ),
             ),
-            if (selectedMeetingTime != null || oldMeetingTimeText != null)
-              Expanded(
-                flex: 5, 
-                child: TextButton(
-                  onPressed: () => setState(() {
-                    selectedMeetingTime = null;
-                    oldMeetingTimeText = null;
-                  }),
-                  child: const Text('Clear time'),
-                ),
+            if (selectedMeetingTime != null || oldMeetingTimeText != null) ...<Widget>[
+              SizedBox(width: style.spaceSmall),
+              TextButton(
+                onPressed: () => setState(() {
+                  selectedMeetingTime = null;
+                  oldMeetingTimeText = null;
+                }),
+                child: const Text('Clear time'),
               ),
+            ],
           ],
         ),
-        TextFormField(
+        SizedBox(height: style.spaceMedium),
+        AppTextField(
+          label: 'Meeting Location',          
           controller: meetingLocationController,
-          decoration: const InputDecoration(labelText: 'Meeting Location'),
         ),
       ],
     );
   }
 
   Widget buildIsPublicRow() {
-    return Row(
-      children: <Widget>[
-        Checkbox(
-          value: isPublic,
-          onChanged: (bool? value) {
-            setState(() {
-              isPublic = value ?? true;
-            });
-          },
-        ),
-        const Text('Public club (anyone can find it)'),
-      ],
+    return AppCheckbox(
+      label: 'Public club (anyone can find it)',
+      value: isPublic,
+      onChanged: (bool value) {
+        setState(() {
+          isPublic = value;
+        });
+      }, 
     );
   }
 
   Widget buildRequiresApprovalRow() {
-    return Row(
-      children: <Widget>[
-        Checkbox(
-          value: requiresApproval,
-          onChanged: (bool? value) {
-            setState(() {
-              requiresApproval = value ?? false;
-            });
-          },
-        ),
-        const Text('Joining requires approval'),
-      ],
+    return AppCheckbox(
+      label: 'Joining requires approval',
+      value: requiresApproval,
+      onChanged: (bool value) {
+        setState(() {
+          requiresApproval = value;
+        });
+      },
     );
   }
 
@@ -566,10 +568,16 @@ class ClubEditFormState extends State<ClubEditForm> {
       return const Center(
           child: Text('Only the club owner or an admin can edit this club.'));
     }
+
+    final AppStyle style = context.style;
+    final SizedBox gap = SizedBox(height: style.spaceMedium);
+    
     return Form(
       key: clubFormKey,
       child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: style.spaceMedium),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             buildImagePicker(
               label: 'Logo',
@@ -577,21 +585,31 @@ class ClubEditFormState extends State<ClubEditForm> {
               selected: selectedLogo,
               isLogo: true,
             ),
+            gap,
             buildImagePicker(
               label: 'Banner',
               currentUrl: organization!.bannerUrl,
               selected: selectedBanner,
               isLogo: false,
             ),
+            gap,
             buildNameField(),
+            gap,
             buildDescriptionField(),
+            gap,
             buildCategoryDropdown(),
+            gap,
             buildTagsDropdown(),
+            gap,
             buildContactEmailField(),
+            gap,
             buildSocialLinksFields(),
+            gap,
             buildMeetingInfoFields(),
+            SizedBox(height: style.spaceSmall),
             buildIsPublicRow(),
             buildRequiresApprovalRow(),
+            SizedBox(height: style.spaceLarge),
             buildSaveButton(),
           ],
         ),
