@@ -11,7 +11,7 @@ import '../../services/firestore_service.dart';
 import '../../services/search_service.dart';
 import '../entire_screen/navigation_bar.dart';
 import '../entire_screen/search_page.dart';
-import 'club_Editing.dart';
+import 'club_editing.dart';
 import 'event_editing.dart';
 import 'login_page.dart';
 

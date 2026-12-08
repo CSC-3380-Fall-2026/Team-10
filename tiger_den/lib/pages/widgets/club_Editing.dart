@@ -83,9 +83,17 @@ class ClubEditFormState extends State<ClubEditForm> {
   XFile? selectedLogo;
   XFile? selectedBanner;
 
-  void showMessage(String text) {
+  void showMessage(String text, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(text),
+        duration:
+            isError ? const Duration(seconds: 6) : const Duration(seconds: 4),
+      ),
+    );
   }
 
   bool canEdit() {
@@ -180,47 +188,74 @@ class ClubEditFormState extends State<ClubEditForm> {
     return result;
   }
 
+  /// Reverts Firebase club edits if syncing the Algolia search index failed,
+  /// keeping Firebase and Algolia in sync and notifying the user.
+  Future<void> _revertClubChanges({
+    required Map<String, Object?> previousChanges,
+    String? errorDetail,
+  }) async {
+    try {
+      await firestoreService.updateOrganization(widget.orgId, previousChanges);
+      final String detail = errorDetail == null ? '' : ' ($errorDetail)';
+      showMessage(
+        'Failed to update search index$detail. '
+        'Club changes were reverted in Firebase to keep search in sync. '
+        'Please try again.',
+        isError: true,
+      );
+    } on Object catch (rollbackError) {
+      showMessage(
+        'Club changes were saved to Firebase, failed to update search, '
+        'and could not be reverted automatically: $rollbackError',
+        isError: true,
+      );
+    }
+  }
+
   Future<void> submitForm() async {
     if (isSaving) return;
     if (!clubFormKey.currentState!.validate()) {
-      showMessage('Form validation failed');
+      showMessage('Form validation failed', isError: true);
       return;
     }
-    if (organization == null || !canEdit()) {
-      showMessage('You do not have permission to edit this club.');
+    final Organization? currentOrg = organization;
+    if (currentOrg == null || !canEdit()) {
+      showMessage('You do not have permission to edit this club.', isError: true);
       return;
     }
 
     setState(() {
       isSaving = true;
     });
+    bool firestoreUpdated = false;
+    Map<String, Object?> previousChanges = <String, Object?>{};
     try {
       String? newLogoUrl;
       String? newBannerUrl;
-      try{
+      try {
         if (selectedLogo != null) {
           newLogoUrl = await imageService.uploadImageToImgbb(selectedLogo);
           if (newLogoUrl == null) {
-            showMessage('Logo upload failed. Club not saved.');
+            showMessage('Logo upload failed. Club not saved.', isError: true);
             return;
           }
         }
         if (selectedBanner != null) {
           newBannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
           if (newBannerUrl == null) {
-            showMessage('Banner upload failed. Club not saved.');
+            showMessage('Banner upload failed. Club not saved.', isError: true);
             return;
           }
         }
-      } on Exception catch(e){
-        String text = e.toString();
-        showMessage('Image Failed to Upload: $text');
+      } on Exception catch (e) {
+        final String text = e.toString();
+        showMessage('Image Failed to Upload: $text', isError: true);
       }
       final String email = contactEmailController.text.trim();
       final String? meetingTime = selectedMeetingTime != null
           ? ClubOptions.formatTime(selectedMeetingTime!)
           : oldMeetingTimeText;
-      final Map<String, dynamic> changes = <String, dynamic>{
+      final Map<String, Object?> changes = <String, Object?>{
         'name': nameController.text.trim(),
         'description': descriptionController.text.trim(),
         'category': selectedCategory ?? '',
@@ -240,10 +275,33 @@ class ClubEditFormState extends State<ClubEditForm> {
         'logoUrl': ?newLogoUrl,
         'bannerUrl': ?newBannerUrl,
       };
+      previousChanges = <String, Object?>{
+        'name': currentOrg.name,
+        'description': currentOrg.description,
+        'category': currentOrg.category,
+        'tags': List<String>.from(currentOrg.tags),
+        'contactEmail': currentOrg.contactEmail,
+        'socialLinks': Map<String, String>.from(currentOrg.socialLinks),
+        'meetingInfo': Map<String, String>.from(currentOrg.meetingInfo),
+        'isPublic': currentOrg.isPublic,
+        'requiresApproval': currentOrg.requiresApproval,
+        if (newLogoUrl != null) 'logoUrl': currentOrg.logoUrl,
+        if (newBannerUrl != null) 'bannerUrl': currentOrg.bannerUrl,
+      };
       // Saves to the club's existing document (same ID, no copies). If the
       // name changed, its events and members' club lists get the new name too.
       await firestoreService.updateOrganization(widget.orgId, changes);
-      await updateSearchIndex(changes);
+      firestoreUpdated = true;
+
+      final bool searchSynced = await updateSearchIndex(
+        changes: changes,
+        wasPublic: currentOrg.isPublic,
+        nowPublic: isPublic,
+      );
+      if (!searchSynced) {
+        await _revertClubChanges(previousChanges: previousChanges);
+        return;
+      }
 
       // Refresh so the page shows what's now saved (e.g. the new logo).
       final Organization? saved = await firestoreService.getOrganization(widget.orgId);
@@ -256,7 +314,14 @@ class ClubEditFormState extends State<ClubEditForm> {
       }
       showMessage('Club Updated Successfully!');
     } on Object catch (e) {
-      showMessage('Club Not Updated: Error saving club: $e');
+      if (firestoreUpdated) {
+        await _revertClubChanges(
+          previousChanges: previousChanges,
+          errorDetail: e.toString(),
+        );
+      } else {
+        showMessage('Club Not Updated: Error saving club: $e', isError: true);
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -266,22 +331,33 @@ class ClubEditFormState extends State<ClubEditForm> {
     }
   }
 
-  /// Updates the club's search entry so search shows the new name,
-  /// description and tags. Uses the club's ID, so it overwrites the old
-  /// entry instead of adding a second one. If search isn't set up (e.g. no
-  /// Algolia keys in .env), the club is still saved and this is skipped.
-  Future<void> updateSearchIndex(Map<String, dynamic> changes) async {
+  /// Updates or removes the club's search entry by its ID so search matches
+  /// the saved club (overwrites, no duplicates). Returns true if Algolia
+  /// succeeded (or no Algolia change was needed), and false if Algolia failed.
+  Future<bool> updateSearchIndex({
+    required Map<String, Object?> changes,
+    required bool wasPublic,
+    required bool nowPublic,
+  }) async {
     try {
-      await SearchService().createIndex(
-        'club',
-        changes['name'] as String,
-        changes['description'] as String,
-        widget.orgId,
-        List<String>.from(changes['tags'] as List<Object?>),
-        'official',
-      );
+      if (nowPublic) {
+        final String indexId = await SearchService().createIndex(
+          'club',
+          changes['name'] as String,
+          changes['description'] as String,
+          widget.orgId,
+          List<String>.from(changes['tags'] as List<Object?>),
+          'official',
+        );
+        return indexId.isNotEmpty;
+      }
+      if (wasPublic) {
+        await SearchService().deleteIndex(widget.orgId);
+      }
+      return true;
     } on Object catch (e) {
       debugPrint('Club saved, but the search index was not updated: $e');
+      return false;
     }
   }
 
@@ -295,7 +371,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((dynamic _) {});
+    imageService.cleanUp().catchError((Object _) {});
     super.dispose();
   }
 

@@ -180,28 +180,63 @@ class EventCreationFormState extends State<EventCreationForm> {
     loadInitialData();
   }
 
+  ///Shows a status notification to the user.
+  void showMessage(String text, {bool isError = false}) {
+    if (!mounted) return;
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(text),
+        duration:
+            isError ? const Duration(seconds: 6) : const Duration(seconds: 4),
+      ),
+    );
+  }
+
+  ///Deletes the newly created event from Firebase if Algolia search indexing
+  ///failed, keeping Firebase and Algolia in sync and notifying the user.
+  Future<void> _revertCreatedEvent(
+    String eventId, {
+    String? errorDetail,
+  }) async {
+    try {
+      await firestoreService.deleteEvent(eventId);
+      final String detail = errorDetail == null ? '' : ' ($errorDetail)';
+      showMessage(
+        'Failed to upload event to search$detail. '
+        'The event was removed from Firebase to keep search in sync. '
+        'Please try again.',
+        isError: true,
+      );
+    } on Object catch (rollbackError) {
+      showMessage(
+        'Event was saved to Firebase, failed to upload to search, '
+        'and could not be removed automatically: $rollbackError',
+        isError: true,
+      );
+    }
+  }
+
   ///Validates the input fields and uploads the new event to Firestore
   Future<void> submitForm() async {
     if (!eventFormKey.currentState!.validate()) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Form validation failed')),
-        );
-      }
+      showMessage('Form validation failed', isError: true);
       return;
     }
     if (currentUser == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('User profile not loaded yet. Please wait.')),
-        );
-      }
+      showMessage(
+        'User profile not loaded yet. Please wait.',
+        isError: true,
+      );
       return;
     }
     if (isSaving) return;
     setState(() {
       isSaving = true;
     });
+    String? fireUploadID;
+    searchIndexId = '';
     try {
       final DateTime startDate = selectedStartDate ?? DateTime.now();
       final DateTime endDate = selectedEndDate ?? startDate;
@@ -226,15 +261,15 @@ class EventCreationFormState extends State<EventCreationForm> {
 
       String? targetOrgId;
       if (category == "official" && selectedClub != null) {
-          Membership match = userMemberships.first; 
-          for (final Membership m in userMemberships) {
-            if (m.orgName == selectedClub) {
-              match = m;
-              break;
-            }
+        Membership match = userMemberships.first; 
+        for (final Membership m in userMemberships) {
+          if (m.orgName == selectedClub) {
+            match = m;
+            break;
           }
-          targetOrgId = match.orgId;
         }
+        targetOrgId = match.orgId;
+      }
       final Event newEvent = Event(
         id: '', 
         organizationId: targetOrgId,
@@ -254,12 +289,13 @@ class EventCreationFormState extends State<EventCreationForm> {
         minCapacity: int.tryParse(minCapController.text.trim()),
         tags: selectedTags,
         imageUrl: selectedImageUrl,
-        visibility: isPublic ? EventVisibility.public : EventVisibility.membersOnly,status: EventStatus.scheduled,
-       );
+        visibility: isPublic ? EventVisibility.public : EventVisibility.membersOnly,
+        status: EventStatus.scheduled,
+      );
       
-      String fireUploadID = await firestoreService.createEvent(newEvent);
+      fireUploadID = await firestoreService.createEvent(newEvent);
       if (isPublic) {
-        String indexId = await searchService.createIndex(
+        final String indexId = await searchService.createIndex(
           "event",
           titleController.text.trim(),
           descriptionController.text.trim(),
@@ -267,23 +303,28 @@ class EventCreationFormState extends State<EventCreationForm> {
           selectedTags,
           category,
         );
+        if (indexId.isEmpty) {
+          await _revertCreatedEvent(fireUploadID);
+          return;
+        }
         searchIndexId = indexId;
       }
       
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Event Created Successfully!')),
-        );
-      } 
+      showMessage('Event Created Successfully!');
     } on Object catch (e) { 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Event Not Created: Error creating event: $e')),
+      if (searchIndexId.isNotEmpty) {
+        await searchService.deleteIndex(searchIndexId);
+      }
+      if (fireUploadID != null) {
+        await _revertCreatedEvent(fireUploadID, errorDetail: e.toString());
+      } else {
+        showMessage(
+          'Event Not Created: Error creating event: $e',
+          isError: true,
         );
       }
-      searchService.deleteIndex(searchIndexId);
     } finally {
-            if (mounted) {
+      if (mounted) {
         setState(() {
           isSaving = false;
           submitClicked = false;
