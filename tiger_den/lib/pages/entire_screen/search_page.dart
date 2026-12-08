@@ -69,7 +69,7 @@ class SearchPageState extends State<SearchPage> {
     for (SearchResult result in results) {
       if (result['objectID'] != null) {
         if(result['type'] == 'event'){
-          String objectId = result['objectID'];
+          String objectId = result['objectID'] as String;
           if (imageUrls.containsKey(objectId)) continue;
           try {
             String url = await imageService.getEventImageURL(objectId); ///'6C7ZGFjaJs5jMVYvzSoj' <testing
@@ -78,9 +78,13 @@ class SearchPageState extends State<SearchPage> {
                 imageUrls[objectId] = url;
               });
             }
-          } on Object catch (e) {}
+          } on Exception catch (e) {
+            debugPrint('Event image exception for $objectId: $e');
+          } on Error catch (e) {
+            debugPrint('Event image error for $objectId: $e');
+          }
         } else { 
-          String objectId = result['objectID'];
+          String objectId = result['objectID'] as String;
           try {
             String url = await imageService.getClubImageURL(objectId, false);
             if (mounted) {
@@ -88,7 +92,11 @@ class SearchPageState extends State<SearchPage> {
                 imageUrls[objectId] = url;
               });
             }
-          } on Object catch (e) {}
+          } on Exception catch (e) {
+            debugPrint('Club image exception for $objectId: $e');
+          } on Error catch (e) {
+            debugPrint('Club image error for $objectId: $e');
+          }
         }
       }
     }
@@ -106,7 +114,7 @@ class SearchPageState extends State<SearchPage> {
       });
     String input = searchController.text.trim();
     int nextPage = currentPage + 1;
-    List<Map<String, dynamic>>? moreResults = await searchService.search(input: input, page: nextPage);
+    List<Map<String, Object?>>? moreResults = await searchService.search(input: input, page: nextPage);
     setState(() {
       loadingMore = false;
       if (type == 'club'){
@@ -133,7 +141,7 @@ class SearchPageState extends State<SearchPage> {
     if (_indexList.isEmpty) {
       return noItemsFound();
     }
-    List<Map<String, dynamic>>? filteredList = _indexList.where((Map<String, dynamic> item) => item['type'] == type).toList(); 
+    List<Map<String, Object?>>? filteredList = _indexList.where((Map<String, Object?> item) => item['type'] == type).toList(); 
     if(filteredList.isEmpty){
       return noItemsFound();
     }
@@ -144,7 +152,7 @@ class SearchPageState extends State<SearchPage> {
     delegate: SliverChildBuilderDelegate(
         (BuildContext context, int index){ 
           SearchResult result = filteredList[index];
-          String description = result['description'];
+          String description = result['description'] as String;
           String shortDes = ' ';
           if(description != null){
             if (description.length > 30) {
@@ -155,7 +163,7 @@ class SearchPageState extends State<SearchPage> {
           }
           String tags = "";
           if(result['tags'] != null){ 
-            List<dynamic> tagList = result['tags'];
+            List<Object?> tagList = result['tags'] as List<Object?>; 
             tags = tagList.cast<String>().join(', '); 
           } else {
             tags = "None";
@@ -204,9 +212,9 @@ class SearchPageState extends State<SearchPage> {
                   }
                     },
                 leading: imageDisplay,
-                title: Text(result['title'] ?? ""),
+                title: Text(result['title'] as String? ?? ""),
                 subtitle: Text(subtitle),
-                trailing: Text(result['category'] ?? ""),
+                trailing: Text(result['category'] as String?  ?? ""),
               )
             )
           );
@@ -217,7 +225,7 @@ class SearchPageState extends State<SearchPage> {
   }
   ///Builds show more button, extends club/event limit and loads more
   Widget showMoreButton(String type) {
-    List<Map<String, dynamic>>? filteredList = _indexList.where((Map<String, dynamic> item) => item['type'] == type).toList();
+    List<Map<String, Object?>>? filteredList = _indexList.where((Map<String, Object?> item) => item['type'] == type).toList();
     int currentLimit = (type == 'club') ? clubLimit : eventLimit;
     if (filteredList.length <= currentLimit) {
       return SliverToBoxAdapter(child: SizedBox.shrink());
@@ -263,7 +271,7 @@ class SearchPageState extends State<SearchPage> {
       tag.remove("casual");
     }
 
-    List<Map<String, dynamic>>? results = await searchService.search(input: input, category: cat, selectedTags: tag);
+    List<Map<String, Object?>>? results = await searchService.search(input: input, category: cat, selectedTags: tag);
     setState(() {
       _indexList = results ?? <SearchResult>[];
       clubLimit = 5; 

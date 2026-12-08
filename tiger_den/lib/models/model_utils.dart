@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// Firestore gives data back as loosely-typed maps, so these
 /// convert values safely into proper Dart types.
 
-/// Firestore stores dates as `Timestamp`. This turns one into a Dart DateTime.
+/// Firestore stores dates as 'Timestamp'. This turns one into a Dart DateTime.
 DateTime? dateFrom(Object? value) {
   if (value is Timestamp) return value.toDate();
   if (value is DateTime) return value;
@@ -12,7 +12,7 @@ DateTime? dateFrom(Object? value) {
 }
 
 /// Turns a stored string like "going" back into an enum value like RsvpStatus.going.
-/// If the value is missing or unrecognized, returns [fallback] instead of crashing.
+///If the value is missing or unrecognized, returns [fallback] instead of crashing.
 T enumFrom<T extends Enum>(List<T> values, Object? name, T fallback) {
   for (final T v in values) {
     if (v.name == name) return v;
@@ -20,19 +20,20 @@ T enumFrom<T extends Enum>(List<T> values, Object? name, T fallback) {
   return fallback;
 }
 
-/// Safely reads a list of strings (e.g. tags, adminIds).
+/// Safely reads a list of strings (tags, adminIds).
 List<String> stringList(Object? value) => value is List
-    ? value.map<String>((Object? e) => e.toString()).toList()
+    ? value.where((Object? e) => e != null).map<String>((Object? e) => e.toString()).toList()
     : <String>[];
 
-/// Safely reads a map of strings (e.g. socialLinks).
+/// Safely reads a map of strings (socialLinks).
 Map<String, String> stringMap(Object? value) => value is Map
     ? value.map<String, String>(
-        (Object? k, Object? v) => MapEntry<String, String>(k.toString(), v.toString()),
+        (Object? k, Object? v) =>
+            MapEntry<String, String>(k.toString(), v == null ? '' : v.toString()),
       )
     : <String, String>{};
 
-/// Safely reads a nested map (e.g. an event's location).
+///Safely reads a nested map (an event's location).
 Map<String, Object?> objectMap(Object? value) =>
     value is Map ? Map<String, Object?>.from(value) : <String, Object?>{};
 

@@ -15,8 +15,7 @@ import 'event_details_page.dart';
 
 /// Home Page for Tiger Den App.
 ///
-/// Displays up to 5 randomized public events and up to 5 randomized public
-/// clubs from Firestore, along with search, create menu, and bottom navigation.
+/// Displays up to 5 randomized public events and up to 5 randomized public clubs from Firestore, along with search, create menu, and bottom navigation.
 class HomePage extends StatefulWidget {
   const HomePage({Key? super.key});
 
@@ -58,8 +57,7 @@ class _HomePageState extends State<HomePage> {
     _clubShuffleSeed = baseSeed ^ 0x5A5A5A5A;
   }
 
-  /// Deterministic per-session hash so random ordering stays stable across
-  /// widget rebuilds (such as toggling play/pause) while changing each visit.
+  /// Deterministic per-session hash so random ordering stays stable across widget rebuilds (such as toggling play/pause) while changing each visit.
   int _stableHash(String value, int seed) {
     int hash = 2166136261 ^ seed;
     for (int i = 0; i < value.length; i++) {
@@ -70,26 +68,16 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// Picks up to [_maxCarouselItems] random public non-cancelled events.
-  /// Prefers upcoming events when available, falling back to any public
-  /// non-cancelled events if none are upcoming.
+  // Prefers upcoming events when available, falling back to any public non-cancelled events if none are upcoming.
   List<Event> _selectHomeEvents(List<Event> publicEvents) {
     final DateTime now = DateTime.now();
-    final List<Event> publicOnly = publicEvents
-        .where((Event e) =>
-            e.visibility == EventVisibility.public &&
-            e.status != EventStatus.cancelled)
-        .toList();
+    final List<Event> publicOnly = publicEvents.where((Event e) => e.visibility == EventVisibility.public && e.status != EventStatus.cancelled).toList();
 
-    final List<Event> upcoming = publicOnly
-        .where((Event e) =>
-            e.status != EventStatus.completed && e.endTime.isAfter(now))
-        .toList();
+    final List<Event> upcoming = publicOnly.where((Event e) => e.status != EventStatus.completed && e.endTime.isAfter(now)).toList();
 
-    final List<Event> pool =
-        upcoming.isNotEmpty ? upcoming : List<Event>.from(publicOnly);
+    final List<Event> pool = upcoming.isNotEmpty ? upcoming : List<Event>.from(publicOnly);
     pool.sort(
-      (Event a, Event b) => _stableHash(a.id, _eventShuffleSeed)
-          .compareTo(_stableHash(b.id, _eventShuffleSeed)),
+      (Event a, Event b) => _stableHash(a.id, _eventShuffleSeed).compareTo(_stableHash(b.id, _eventShuffleSeed)),
     );
 
     if (pool.length > _maxCarouselItems) {
@@ -98,14 +86,11 @@ class _HomePageState extends State<HomePage> {
     return pool;
   }
 
-  /// Picks up to [_maxCarouselItems] random public clubs.
+  /// Picks up to _maxCarouselItems random public clubs
   List<Organization> _selectHomeClubs(List<Organization> publicClubs) {
-    final List<Organization> pool = publicClubs
-        .where((Organization c) => c.isPublic)
-        .toList();
+    final List<Organization> pool = publicClubs.where((Organization c) => c.isPublic).toList();
     pool.sort(
-      (Organization a, Organization b) => _stableHash(a.id, _clubShuffleSeed)
-          .compareTo(_stableHash(b.id, _clubShuffleSeed)),
+      (Organization a, Organization b) => _stableHash(a.id, _clubShuffleSeed).compareTo(_stableHash(b.id, _clubShuffleSeed)),
     );
 
     if (pool.length > _maxCarouselItems) {
@@ -650,9 +635,7 @@ class _HomePageState extends State<HomePage> {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
-            final double carouselHeight =
-                ((constraints.maxHeight - _fixedBodyHeight) / 2.0)
-                    .clamp(160.0, 260.0);
+            final double carouselHeight =((constraints.maxHeight - _fixedBodyHeight) / 2.0).clamp(160.0, 260.0);
 
             return Center(
               child: ConstrainedBox(

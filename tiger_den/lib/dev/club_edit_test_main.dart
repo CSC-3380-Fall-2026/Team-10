@@ -8,17 +8,16 @@ import '../pages/widgets/club_editing.dart';
 import '../pages/widgets/club_creation.dart';
 import '../services/firestore_service.dart';
 
-/// A test-only way to open the club creation and editing pages as any
-/// test user.
+/// A test-only way to open the club creation and editing pages as any test user.
 ///
 /// Run it with (from the tiger_den folder):
 ///   flutter run -t lib/dev/club_edit_test_main.dart -d emulator-5554
 ///
 /// Pick who you are (test users from seed_data.dart), then tap
 /// "Create a club" or tap a club to edit it.
-///   User A - owner of User A's Club        -> can edit it
-///   User B - owner of User B's Club, admin in User A's Club -> can edit both
-///   User C - regular member                -> can't edit either
+///   User A - owner of User A's Club -> can edit it
+///   User B - owner of User B's Club, admin in User A's Club  -> can edit both
+///   User C - regular member ->  can't edit either
 ///
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
@@ -28,9 +27,12 @@ Future<void> main() async {
   );
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
-  } on Object catch (e) {
-    debugPrint('Warning: Could not load .env file: $e');
+  } on Exception catch (e) {
+    debugPrint("Error, improper .env: $e");
+  } on Error catch (e) {
+    debugPrint("Error loading .env file: $e");
   }
+
   runApp(const MaterialApp(
     debugShowCheckedModeBanner: false,
     home: ClubEditTestPage(),
@@ -55,11 +57,10 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
 
   // Created once (not in build) so the club list doesn't re-read the
   // database every time the page redraws.
-  late final Stream<List<Organization>> _clubs =
-      FirestoreService().streamPublicOrganizations();
+  late final Stream<List<Organization>> _clubs = FirestoreService().streamPublicOrganizations();
 
   void _openEditor(Organization club) {
-    Navigator.of(context).push(MaterialPageRoute<dynamic>(
+    Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: Text('Edit: ${club.name}')),
         body: SafeArea(
@@ -73,7 +74,7 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
   }
 
   void _openCreator() {
-    Navigator.of(context).push(MaterialPageRoute<dynamic>(
+    Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (BuildContext _) => Scaffold(
         appBar: AppBar(title: const Text('Create a Club')),
         body: SafeArea(

@@ -1,7 +1,8 @@
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter/foundation.dart';
 
-typedef SearchResult = Map<String, dynamic>;
+typedef SearchResult = Map<String, Object?>;
 class SearchService {
   SearchClient? client;
   ///Enviornmental variable used to enable search index write and search; the Algolia ID for our project
@@ -68,11 +69,14 @@ class SearchService {
         },
       );
       await client!.waitTask(indexName: 'project_SEARCH', taskID: response.taskID);
-      print("Successfully indexed to Algolia via SearchClient!");
-  } on Object catch (e) {
-    print("Algolia indexing failed: $e");
-    return "";
-  }
+      debugPrint("Successfully indexed to Algolia via SearchClient!");
+    } on Exception catch (e) {
+      debugPrint("Network or Algolia issue while indexing: $e");
+      return "";
+    } on Error catch (e) {
+      debugPrint("Algolia indexing failed, Error: $e");
+      return "";
+    }
     return id;
   }
 ///Deletes database object for searching
@@ -86,9 +90,11 @@ class SearchService {
         indexName: 'project_SEARCH',
         objectID: indexId,
       );
-      print("Successfully deleted from Algolia!");
-    } on Object catch (e) {
-      print("Delete failed: $e");
+      debugPrint("Successfully deleted from Algolia!");
+    } on Exception catch (e) {
+      debugPrint("Network or Algolia issue while deleting index: $e");
+    } on Error catch (e) {
+      debugPrint("Deletion failed, Error: $e");
     }
   }
 
@@ -135,12 +141,12 @@ class SearchService {
         filters = conditions.map((String c) => <String>[c]).toList();
       }
       SearchMethodParams searchParams = SearchMethodParams(
-        requests: <dynamic>[
+        requests: <SearchForHits>[
           SearchForHits(
             indexName: 'project_SEARCH',
             query: input,
             facetFilters: filters,
-            page: 0,  
+            page: page,  
             hitsPerPage: 20,
             typoTolerance: true,
             minWordSizefor1Typo: 4, //Seems to be the recommended size to start for 1 typo
@@ -149,20 +155,24 @@ class SearchService {
         ],
       );
       SearchResponses searchResponse = await client!.search(searchMethodParams: searchParams);
-      dynamic result = searchResponse.results.first;
-      if (result.isNotEmpty) {
-        dynamic hits = result['hits'];
-        List<SearchResult> cleanedResults = <SearchResult>[];
-        if (hits != null) {
-          for (dynamic hit in hits) {
-            
-            cleanedResults.add(hit); 
+      SearchResult? result = searchResponse.results.first is SearchResult ? searchResponse.results.first as SearchResult : null;
+      List<SearchResult> cleanedResults = <SearchResult>[];
+      if (result != null) {
+        //it wont let me just cast it as search result for some reason
+        Object? allHits = result['hits'];
+        List<SearchResult> hits = allHits is List ? allHits.whereType<SearchResult>().toList() : <SearchResult>[];
+        if (hits.isNotEmpty) {
+          for (SearchResult hit in hits) {
+            cleanedResults.add(hit);
           }
         }
         return cleanedResults;
       }
-    } on Object catch (e) {
-      print("Search Failed: $e");
+    } on Exception catch (e) {
+      debugPrint("Network issue while searching: $e");
+      return <SearchResult>[];
+    } on Error catch (e) {
+      debugPrint("Search Failed. Error: $e");
       return <SearchResult>[];
     }
     return <SearchResult>[];

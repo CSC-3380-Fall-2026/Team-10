@@ -32,52 +32,52 @@ class AuthRedirectObserver extends NavigatorObserver {
   AuthRedirectObserver({required VoidCallback this.onRouteChanged});
 
   final VoidCallback onRouteChanged;
-  final List<PageRoute<dynamic>> _pageStack = <PageRoute<dynamic>>[];
+  final List<PageRoute<Object?>> _pageStack = <PageRoute<Object?>>[];
 
   String? get currentPageRouteName =>
       _pageStack.isEmpty ? null : _pageStack.last.settings.name;
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  void didPush(Route<Object?> route, Route<Object?>? previousRoute) {
     super.didPush(route, previousRoute);
-    if (route is PageRoute<dynamic>) {
+    if (route is PageRoute<Object?>) {
       _pageStack.add(route);
       onRouteChanged();
     }
   }
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  void didPop(Route<Object?> route, Route<Object?>? previousRoute) {
     super.didPop(route, previousRoute);
-    if (route is PageRoute<dynamic>) {
+    if (route is PageRoute<Object?>) {
       _pageStack.remove(route);
       onRouteChanged();
     }
   }
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  void didRemove(Route<Object?> route, Route<Object?>? previousRoute) {
     super.didRemove(route, previousRoute);
-    if (route is PageRoute<dynamic>) {
+    if (route is PageRoute<Object?>) {
       _pageStack.remove(route);
     }
   }
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+  void didReplace({Route<Object?>? newRoute, Route<Object?>? oldRoute}) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
-    if (oldRoute is PageRoute<dynamic>) {
+    if (oldRoute is PageRoute<Object?>) {
       final int index = _pageStack.indexOf(oldRoute);
-      if (index != -1 && newRoute is PageRoute<dynamic>) {
+      if (index != -1 && newRoute is PageRoute<Object?>) {
         _pageStack[index] = newRoute;
       } else {
         _pageStack.remove(oldRoute);
-        if (newRoute is PageRoute<dynamic>) {
+        if (newRoute is PageRoute<Object?>) {
           _pageStack.add(newRoute);
         }
       }
       onRouteChanged();
-    } else if (newRoute is PageRoute<dynamic>) {
+    } else if (newRoute is PageRoute<Object?>) {
       _pageStack.add(newRoute);
       onRouteChanged();
     }
@@ -168,19 +168,19 @@ class _TigerDenAppState extends State<TigerDenApp> {
           widget.initialPublicPage != null) {
         navigator.pushAndRemoveUntil<void>(
           _buildInitialPublicRoute(),
-          (Route<dynamic> route) => false,
+          (Route<Object?> route) => false,
         );
       } else if (!AuthRoutes.isPublic(currentRoute)) {
         navigator.pushAndRemoveUntil<void>(
           _buildLoginRoute(),
-          (Route<dynamic> route) => false,
+          (Route<Object?> route) => false,
         );
       }
     } else if (currentRoute == AuthRoutes.loading ||
         AuthRoutes.isPublic(currentRoute)) {
       navigator.pushAndRemoveUntil<void>(
         _buildAuthenticatedRoute(),
-        (Route<dynamic> route) => false,
+        (Route<Object?> route) => false,
       );
     }
   }
@@ -218,7 +218,7 @@ class _TigerDenAppState extends State<TigerDenApp> {
     );
   }
 
-  Route<dynamic> _onGenerateRoute(RouteSettings settings) {
+  Route<Object?> _onGenerateRoute(RouteSettings settings) {
     if (!_session.isReady) {
       return _buildLoadingRoute();
     }

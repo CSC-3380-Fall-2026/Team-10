@@ -17,14 +17,13 @@ import '../services/search_service.dart';
 ///     "Finals Study Session", and is going to "Lakeside 5K Group Run"
 ///   - Has NOT RSVP'd to "Friday Night Blitz" (3 going), so it can RSVP live
 ///
-/// Everything is also added to search. Event dates are set relative to
-/// today, so running it again moves the events back into "this week"
-/// instead of making duplicates. Run it again the day before the demo.
+/// Everything is also added to search. Event dates are set relative to today,
+///  so running it again moves the events back into "this week" instead of making duplicates. 
+/// Run it again the day before the demo.
 ///
 /// The other people (Jordan, Maya, Chris) are profiles only, not logins.
 class DemoData {
-  DemoData({FirestoreService? firestoreService})
-      : _db = firestoreService ?? FirestoreService();
+  DemoData({FirestoreService? firestoreService}) : _db = firestoreService ?? FirestoreService();
 
   final FirestoreService _db;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -37,16 +36,13 @@ class DemoData {
   /// Creates (or refreshes) all demo content for the user [me].
   /// [log] is called with a line of progress text after each step.
   Future<void> createOrRefresh(AppUser me, void Function(String) log) async {
-    // People ---------------------------------------------------------------
-    final AppUser jordan = await _profile(
-        'demo_jordan', 'Jordan', 'Lee', 'President of Tiger Chess Club');
-    final AppUser maya = await _profile(
-        'demo_maya', 'Maya', 'Patel', 'Runner, photographer, chess fan');
-    final AppUser chris =
-        await _profile('demo_chris', 'Chris', 'Nguyen', 'Freshman, CS major');
+    // People -----------------------------------
+    final AppUser jordan = await _profile('demo_jordan', 'Jordan', 'Lee', 'President of Tiger Chess Club');
+    final AppUser maya = await _profile('demo_maya', 'Maya', 'Patel', 'Runner, photographer, chess fan');
+    final AppUser chris = await _profile('demo_chris', 'Chris', 'Nguyen', 'Freshman, CS major');
     log('People ready: Jordan Lee, Maya Patel, Chris Nguyen');
 
-    // Clubs ----------------------------------------------------------------
+    // Clubs ---------------------------------------
     final Organization chess = await _club(
       Organization(
         id: '',
@@ -121,11 +117,10 @@ class DemoData {
     await _db.joinOrganization(running, chris);
     log('Club ready: $runningClubName (you are a member)');
 
-    // Events ---------------------------------------------------------------
+    // Events ---------------------------------------------------
     final DateTime today = DateTime.now();
     DateTime at(int daysFromToday, int hour, [int minute = 0]) =>
-        DateTime(today.year, today.month, today.day + daysFromToday, hour,
-            minute);
+      DateTime(today.year, today.month, today.day + daysFromToday, hour, minute);
 
     // The next Friday (today if it's Friday and the event hasn't started)
     int daysToFriday = (DateTime.friday - today.weekday) % 7;
@@ -134,19 +129,16 @@ class DemoData {
     final Event blitz = await _event(Event(
       id: '',
       title: blitzTitle,
-      description: 'Five-minute blitz games all night. Beginners welcome, '
-          'we\'ll pair you with someone your level. Pizza at 8!',
+      description: 'Five-minute blitz games all night. Beginners welcome, we\'ll pair you with someone your level. Pizza at 8!',
       category: 'official',
-      tags: <String>['Traditional/Analog/Physical Games', 'Social',
-          'On Campus'],
+      tags: <String>['Traditional/Analog/Physical Games', 'Social', 'On Campus'],
       organizationId: chess.id,
       organizationName: chess.name,
       createdBy: jordan.id,
       hostIds: <String>[jordan.id],
       startTime: at(daysToFriday, 19),
       endTime: at(daysToFriday, 21),
-      location: EventLocation(
-          name: 'Student Union, Room 214', address: 'LSU Student Union'),
+      location: EventLocation(name: 'Student Union, Room 214', address: 'LSU Student Union'),
       capacity: 32,
     ));
     await _db.rsvp(blitz, jordan, RsvpStatus.going);
@@ -157,8 +149,7 @@ class DemoData {
     final Event photoWalk = await _event(Event(
       id: '',
       title: 'Golden Hour Photo Walk',
-      description: 'Bring any camera (phones count!). We\'ll walk from the '
-          'Quad to the Memorial Tower and shoot the sunset.',
+      description: 'Bring any camera (phones count!). We\'ll walk from the Quad to the Memorial Tower and shoot the sunset.',
       category: 'official',
       tags: <String>['Visual Arts', 'The Outdoors and Nature', 'On Campus'],
       organizationId: photo.id,
@@ -187,8 +178,7 @@ class DemoData {
       hostIds: <String>[maya.id],
       startTime: at(1, 7),
       endTime: at(1, 8),
-      location: EventLocation(
-          name: 'University Lake Boathouse', address: 'University Lake'),
+      location: EventLocation(name: 'University Lake Boathouse', address: 'University Lake'),
     ));
     await _db.rsvp(run, me, RsvpStatus.going);
     await _db.rsvp(run, maya, RsvpStatus.going);
@@ -206,13 +196,12 @@ class DemoData {
       hostIds: <String>[me.id],
       startTime: at(3, 18),
       endTime: at(3, 21),
-      location: EventLocation(
-          name: 'Middleton Library, 2nd Floor', address: 'Middleton Library'),
+      location: EventLocation(name: 'Middleton Library, 2nd Floor', address: 'Middleton Library'),
     ));
     await _db.rsvp(study, me, RsvpStatus.going);
     log('Event ready: Finals Study Session (casual, you created it)');
 
-    // Search ---------------------------------------------------------------
+    // Search -------------------------------------------------------
     final int indexed = await _addToSearch(
       <Organization>[chess, photo, running],
       <Event>[blitz, photoWalk, run, study],
@@ -220,9 +209,9 @@ class DemoData {
     log('Added $indexed of 7 items to search');
   }
 
-  /// Undoes the two things done live in the demo (joining Tiger Chess
-  /// Club and RSVPing to Friday Night Blitz) so the demo can be practiced
-  /// again.
+  /// Undoes the two things done live in the demo 
+  /// (joining Tiger ChessClub and RSVPing to Friday Night Blitz),
+  /// so the demo can be practiced again.
   Future<void> resetLiveSteps(String myUid, void Function(String) log) async {
     final String? chessId = await _findId('organizations', 'name', chessClubName);
     if (chessId != null) {
@@ -240,13 +229,12 @@ class DemoData {
     }
   }
 
-  // ---------------------------------------------------------------------------
+  // ---------------------------------------------------------------
   // Helpers
-  // ---------------------------------------------------------------------------
+  // ---------------------------------------------------------------
 
   /// A profile-only person (no login). Made once, then reused.
-  Future<AppUser> _profile(
-      String id, String first, String last, String bio) async {
+  Future<AppUser> _profile(String id, String first, String last, String bio) async {
     final AppUser? existing = await _db.getUser(id);
     if (existing != null) return existing;
     final AppUser user = AppUser(
@@ -264,8 +252,7 @@ class DemoData {
 
   /// Finds a club by name, or creates it with [owner] as owner.
   Future<Organization> _club(Organization club, AppUser owner) async {
-    final String id = await _findId('organizations', 'name', club.name) ??
-        await _db.createOrganization(club, owner);
+    final String id = await _findId('organizations', 'name', club.name) ??await _db.createOrganization(club, owner);
     return (await _db.getOrganization(id))!;
   }
 
@@ -275,7 +262,7 @@ class DemoData {
     final String id;
     if (existingId != null) {
       id = existingId;
-      await _db.updateEvent(id, <String, dynamic>{
+      await _db.updateEvent(id, <String, Object?>{
         'startTime': Timestamp.fromDate(event.startTime),
         'endTime': Timestamp.fromDate(event.endTime),
         'status': EventStatus.scheduled.name,
@@ -287,11 +274,8 @@ class DemoData {
   }
 
   Future<String?> _findId(String collection, String field, String value) async {
-    final QuerySnapshot<Map<String, dynamic>> snap = await _firestore
-        .collection(collection)
-        .where(field, isEqualTo: value)
-        .limit(1)
-        .get();
+    final QuerySnapshot<Map<String, Object?>> snap = await _firestore.collection(collection)
+      .where(field, isEqualTo: value).limit(1).get();
     return snap.docs.isEmpty ? null : snap.docs.first.id;
   }
 

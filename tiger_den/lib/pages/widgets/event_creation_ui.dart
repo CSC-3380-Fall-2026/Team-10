@@ -164,7 +164,13 @@ class EventCreationFormState extends State<EventCreationForm> {
           orgList = retrieveAdminClubs();
         });
       }
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load profile or memberships due to a connection issue: $e')),
+        );
+      }
+    } on Error catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error loading initial data: $e')),
@@ -881,7 +887,15 @@ class EventCreationFormState extends State<EventCreationForm> {
                       );
                     }        
                     debugPrint("Event Tried Uploading");
-                  } on Object catch (e) {
+                  } on Exception catch (e) {
+                    isSaving = false;
+                    submitClicked = false;
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Failed to Upload Form due to a connection issue: $e')),
+                      );
+                    }
+                  } on Error catch (e) {
                     isSaving = false;
                     submitClicked = false;
                     if (mounted) {

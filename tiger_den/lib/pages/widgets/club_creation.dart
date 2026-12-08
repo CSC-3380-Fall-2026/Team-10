@@ -102,7 +102,13 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         owner = user;
         isLoading = false;
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+      });
+      showMessage('Error loading your profile: $e');
+    } on Error catch (e) {
       if (!mounted) return;
       setState(() {
         isLoading = false;
@@ -142,7 +148,9 @@ class ClubCreateFormState extends State<ClubCreateForm> {
           selectedBanner = compressed;
         }
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      showMessage('Could not pick image: $e');
+    } on Error catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -249,8 +257,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         requiresApproval: requiresApproval,
       );
 
-      // Creates the club AND makes the creator its owner (in the club's
-      // members list and in their "My Clubs" list), all in one step.
+      // Creates the club AND makes the creator its owner (in the club's members list and in their "My Clubs" list), all in one step.
       newId = await firestoreService.createOrganization(newClub, creator);
       if (newClub.isPublic) {
         final bool searchSynced = await addToSearchIndex(newId, newClub);
@@ -283,8 +290,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     }
   }
 
-  /// Adds the new club to search. Returns true if indexing succeeded,
-  /// or false if Algolia failed.
+  /// Adds the new club to search. Returns true if indexing succeeded, or false if Algolia failed.
   Future<bool> addToSearchIndex(String orgId, Organization club) async {
     try {
       final String indexId = await SearchService().createIndex(
@@ -341,9 +347,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
   // Form fields (same as the club editing page)
-  // ---------------------------------------------------------------------------
 
   /// A tap-to-pick image box that shows a preview (like the event pages)
   Widget buildImagePicker({

@@ -112,7 +112,13 @@ class ClubEditFormState extends State<ClubEditForm> {
         if (org != null) fillForm(org);
         isLoading = false;
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+      });
+      showMessage('Failed to fetch club details: $e');
+    } on Error catch (e) {
       if (!mounted) return;
       setState(() {
         isLoading = false;
@@ -174,7 +180,9 @@ class ClubEditFormState extends State<ClubEditForm> {
           selectedBanner = compressed;
         }
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      showMessage('Failed to access or convert image: $e');
+    } on Error catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -188,8 +196,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     return result;
   }
 
-  /// Reverts Firebase club edits if syncing the Algolia search index failed,
-  /// keeping Firebase and Algolia in sync and notifying the user.
+  /// Reverts Firebase club edits if syncing the Algolia search index failed, keeping Firebase and Algolia in sync and notifying the user.
   Future<void> _revertClubChanges({
     required Map<String, Object?> previousChanges,
     String? errorDetail,
@@ -288,8 +295,7 @@ class ClubEditFormState extends State<ClubEditForm> {
         if (newLogoUrl != null) 'logoUrl': currentOrg.logoUrl,
         if (newBannerUrl != null) 'bannerUrl': currentOrg.bannerUrl,
       };
-      // Saves to the club's existing document (same ID, no copies). If the
-      // name changed, its events and members' club lists get the new name too.
+      // Saves to the club's existing document (same ID, no copies). If the name changed, its events and members' club lists get the new name too.
       await firestoreService.updateOrganization(widget.orgId, changes);
       firestoreUpdated = true;
 
@@ -375,9 +381,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
   // Form fields
-  // ---------------------------------------------------------------------------
 
   /// A tap-to-pick image box: shows the new image if one was picked,
   /// otherwise the club's current image (like the event pages).
@@ -446,7 +450,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     );
   }
 
-  /// Category dropdown (required)
+  /// Category dropdown 
   Widget buildCategoryDropdown() {
     final List<String> options =
         ClubOptions.withCurrent(ClubOptions.categories, selectedCategory);
@@ -466,7 +470,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     );
   }
 
-  /// Tags multi-select, using the same TagService list as events
+  /// Tags multiselect
   Widget buildTagsDropdown() {
     final AppStyle style = context.style;
     final List<String> options = ClubOptions.withAll(tagService.fetchTags(), selectedTags);

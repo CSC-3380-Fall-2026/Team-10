@@ -23,7 +23,7 @@ import 'input_decoration.dart';
 /// Multi-line (e.g. a description):
 ///   AppTextField(label: 'Description', maxLines: 4, maxLength: 500)
 ///
-/// Put fields inside a `Form` and call `formKey.currentState!.validate()` to
+/// Put fields inside a 'Form' and call 'formKey.currentState!.validate()' to
 /// check them. Required fields automatically show "<label> is required" when
 /// empty; [validator] can add extra rules on top.
 class AppTextField extends StatefulWidget {

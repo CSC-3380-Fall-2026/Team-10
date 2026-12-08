@@ -17,18 +17,16 @@ import 'login_page.dart';
 
 /// Profile Page for Tiger Den, based off wireframes.
 ///
-/// Shows the logged-in user's profile (from CurrentUserService), their clubs,
-/// and the events they created, all loaded live from Firestore.
+/// Shows the logged-in user's profile (from CurrentUserService), their clubs, and the events they created, all loaded live from Firestore.
 ///   - Tap a club you own/admin to edit it; tap any other club to leave it
 ///     (or cancel a pending join request).
-///   - Tap an event to edit it.
-///   - The trash icon deletes a club you own, or an event you created
-///     (after an "Are you sure?" prompt). It's removed from search too.
-///   - Sign Out logs out of Firebase.
+///   -Tap an event to edit it.
+///   - The trash icon deletes a club you own, or an event you created (after an "Are you sure?" prompt). 
+///      It's removed from search too.
+///   - Sign out logs out of Firebase.
 ///
-/// Pass [currentUserId] to show a specific user's profile instead of the
-/// logged-in user (used by lib/dev/profile_test_main.dart). The initialX
-/// parameters show fixed data with no database (for previews and tests).
+/// Pass [currentUserId] to show a specific user's profile instead of the logged-in user. 
+/// The initialx parameters show fixed data with no database (for tests).
 /// TODO: find out a way to fix transition between pages
 class ProfilePage extends StatefulWidget {
   final AppUser? initialUser;
@@ -38,7 +36,7 @@ class ProfilePage extends StatefulWidget {
   final FirestoreService? firestoreService;
   final VoidCallback? onSignOut;
 
-  /// Whose profile to show. Null = the logged-in user.
+  ///Whose profile to show. Null = logged-in user.
   final String? currentUserId;
 
   const ProfilePage({
@@ -64,7 +62,9 @@ class _ProfilePageState extends State<ProfilePage> {
     if (widget.authService != null) return widget.authService;
     try {
       return _authServiceInstance ??= AuthService();
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      return null;
+    } on Error catch (e) {
       return null;
     }
   }
@@ -73,22 +73,22 @@ class _ProfilePageState extends State<ProfilePage> {
     if (widget.firestoreService != null) return widget.firestoreService;
     try {
       return _firestoreServiceInstance ??= FirestoreService();
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      return null;
+    } on Error catch (e) {
       return null;
     }
   }
   bool _signedOut = false;
 
-  /// The logged-in user's profile service (null if Firebase isn't set up,
-  /// e.g. in widget tests).
+  /// The logged-in user's profile service (null if Firebase isn't set up).
   CurrentUserService? _currentUserService;
 
-  /// Live profile for [ProfilePage.currentUserId] (test/preview mode only)
+  /// Live profile for [ProfilePage.currentUserId] (test mode only)
   Stream<AppUser?>? _userStream;
 
-  /// The user whose clubs/events streams are open. The streams are only
-  /// replaced when this changes, NOT on every redraw, so the page doesn't
-  /// keep re-reading the database.
+  /// The user whose clubs/events streams are open. The streams are only replaced when this changes, NOT on every redraw, 
+  /// so the page doesn't keep re-reading the database.
   String? _streamsUid;
   Stream<List<Membership>>? _membershipsStream;
   Stream<List<Event>>? _eventsStream;
@@ -102,7 +102,9 @@ class _ProfilePageState extends State<ProfilePage> {
     } else if (widget.initialUser == null) {
       try {
         _currentUserService = CurrentUserService.instance;
-      } on Object catch (e) {
+      } on Exception catch (_) {
+        _currentUserService = null;
+      } on Error catch (_) {
         _currentUserService = null;
       }
     }
@@ -124,7 +126,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  // Sign-out prompt
+  // Sign-out promptt
   Future<void> _handleSignOut() async {
     final bool? shouldSignOut = await _confirm(
       'Are you sure you want to sign out?',
@@ -136,8 +138,10 @@ class _ProfilePageState extends State<ProfilePage> {
         if (auth != null) {
           await auth.logOut();
         }
-      } on Object catch (e) {
-        debugPrint('Sign out notice: $e');
+      } on Exception catch (e) {
+        debugPrint('Sign out failed due to a connection or authentication issue: $e');
+      } on Error catch (e) {
+        debugPrint('Sign out failed due to error: $e');
       }
 
       if (mounted) {
@@ -150,7 +154,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  /// A Yes/No dialog in the same style as the sign-out prompt
+  /// A Yes/no dialog in the same style as the sign-out prompt
   Future<bool?> _confirm(String question) {
     return showDialog<bool>(
       context: context,
@@ -308,28 +312,30 @@ class _ProfilePageState extends State<ProfilePage> {
       _showMessage(isPending
           ? 'Join request cancelled.'
           : 'You left ${membership.orgName}.');
-    } on Object catch (e) {
-      _showMessage('Could not leave the club: $e');
+    } on Exception catch (e) {
+      _showMessage('Failed to update membership due to a connection issue: $e');
+    } on Error catch (e) {
+      _showMessage('Could not leave the club due to error: $e');
     }
   }
 
   /// Deletes a club the user owns, along with its events, after asking.
   Future<void> _deleteClub(AppUser user, Membership membership) async {
     final bool? confirmed = await _confirm(
-      'Delete ${membership.orgName}? This also deletes all of its events '
-      'and can\'t be undone.',
+      'Delete ${membership.orgName}? This also deletes all of its events and can\'t be undone.',
     );
     if (confirmed != true) return;
 
     final FirestoreService? fs = _getFirestoreService();
     if (fs == null) return;
     try {
-      final List<String> eventIds =
-          await fs.deleteOrganization(membership.orgId, user.id);
+      final List<String> eventIds = await fs.deleteOrganization(membership.orgId, user.id);
       await _removeFromSearch(<String>[membership.orgId, ...eventIds]);
       _showMessage('${membership.orgName} was deleted.');
-    } on Object catch (e) {
-      _showMessage('Could not delete the club: $e');
+    } on Exception catch (e) {
+      _showMessage('Failed to delete club due to a connection issue: $e');
+    } on Error catch (e) {
+      _showMessage('Could not delete the club. Error: $e');
     }
   }
 
@@ -351,21 +357,24 @@ class _ProfilePageState extends State<ProfilePage> {
       await fs.deleteEvent(event.id);
       await _removeFromSearch(<String>[event.id]);
       _showMessage('${event.title} was deleted.');
-    } on Object catch (e) {
-      _showMessage('Could not delete the event: $e');
+    } on Exception catch (e) {
+      _showMessage('Failed to delete event due to a connection issue: $e');
+    } on Error catch (e) {
+      _showMessage('Could not delete the event. Error: $e');
     }
   }
 
-  /// Removes deleted clubs/events from search. If search isn't set up (no
-  /// Algolia keys in .env), this is skipped.
+  /// Removes deleted clubs/events from search. If search isn't set up (no Algolia keys in .env), this is skipped.
   Future<void> _removeFromSearch(List<String> ids) async {
     try {
       final SearchService search = SearchService();
       for (final String id in ids) {
         await search.deleteIndex(id);
       }
-    } on Object catch (e) {
-      debugPrint('Deleted, but not removed from search: $e');
+    } on Exception catch (e) {
+      debugPrint('Issue connecting to search. Deleted, but not removed from search: $e');
+    } on Error catch (e) {
+      debugPrint('Deleted, but not removed from search. Error: $e');
     }
   }
 
@@ -508,12 +517,15 @@ class _ProfilePageState extends State<ProfilePage> {
         if (auth != null) {
           await auth.logOut();
         }
-      } on Object catch (e) {
-        debugPrint('Sign out notice: $e');
+      } on Exception catch (e) {
+        debugPrint('Sign out failed due to a connection or authentication issue: $e');
+        _showMessage('Sign out unsuccessful. Try Logging in again if possible anyway.');
+        success = false;
+      } on Error catch (e) {
+        debugPrint('Sign out Error: $e');
         _showMessage('Sign out unsuccessful. Try Logging in again if possible anyway.');
         success = false;
       }
-
       if (mounted) {
         setState(() {
           _signedOut = true;
@@ -537,8 +549,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildProfile(AppUser user) {
-    final String username =
-        user.username.isNotEmpty ? '@${user.username}' : user.email;
+    final String username = user.username.isNotEmpty ? '@${user.username}' : user.email;
 
     final String fullName = '${user.firstName} ${user.lastName}'.trim();
     final String displayName = user.displayName.isNotEmpty
@@ -558,7 +569,7 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // User Header (Slide 5: Avatar on left, Username and Name on right)
+          // User Header 
           Row(
             children: <Widget>[
               _buildAvatar(photoUrl, displayName),
@@ -594,7 +605,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
           SizedBox(height: context.style.spaceLarge),
 
-          // Bio Section (Slide 5: Bordered container for Bio)
+          // Bio Section 
           Container(
             width: double.infinity,
             padding: EdgeInsets.all(context.style.spaceMedium),
@@ -636,7 +647,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
           SizedBox(height: context.style.spaceLarge),
 
-          // Clubs Section (Slides 5 & 6)
+          // Clubs Section 
           const Text(
             'Clubs',
             style: TextStyle(
@@ -650,7 +661,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
           SizedBox(height: context.style.spaceLarge),
 
-          // Events Section (Slide 6)
+          // Events Section 
           const Text(
             'Events',
             style: TextStyle(
@@ -739,9 +750,9 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Clubs and events lists
-  // ---------------------------------------------------------------------------
+  // -------------------------------------------------------------------------
+  // Clubs and events listz
+  // ------------------------------------------------------------------------
 
   Widget _buildClubsList(AppUser user) {
     if (widget.initialClubs != null) {
@@ -767,10 +778,8 @@ class _ProfilePageState extends State<ProfilePage> {
           return _buildListMessage('Could not load clubs.');
         }
         if (!snapshot.hasData) return _buildListLoading();
-        final List<Membership> memberships =
-            List<Membership>.from(snapshot.data!)
-              ..sort((Membership a, Membership b) =>
-                  a.orgName.toLowerCase().compareTo(b.orgName.toLowerCase()));
+        final List<Membership> memberships = List<Membership>.from(snapshot.data!)
+          ..sort((Membership a, Membership b) => a.orgName.toLowerCase().compareTo(b.orgName.toLowerCase()));
         return _buildCards(
           <_CardData>[
             for (final Membership m in memberships)
@@ -778,10 +787,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 title: m.orgName,
                 tag: _clubTag(m),
                 onTap: () => _onClubTapped(user, m),
-                onDelete: m.role == OrgRole.owner &&
-                        m.status == MemberStatus.active
-                    ? () => _deleteClub(user, m)
-                    : null,
+                onDelete: m.role == OrgRole.owner && m.status == MemberStatus.active
+                    ? () => _deleteClub(user, m) :  null,
               ),
           ],
           icon: Icons.groups_rounded,
@@ -791,7 +798,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  /// "Owner" / "Admin" / "Pending", or null for regular members
+  /// Owner/Admin/Pending, or null for regular members
   String? _clubTag(Membership membership) {
     if (membership.status == MemberStatus.pending) return 'Pending';
     if (membership.role == OrgRole.owner) return 'Owner';
@@ -848,8 +855,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final int hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
     final String minute = date.minute.toString().padLeft(2, '0');
     final String period = date.hour < 12 ? 'AM' : 'PM';
-    return '${months[date.month - 1]} ${date.day}, ${date.year} · '
-        '$hour:$minute $period';
+    return '${months[date.month - 1]} ${date.day}, ${date.year} · $hour:$minute $period';
   }
 
   Widget _buildListLoading() {

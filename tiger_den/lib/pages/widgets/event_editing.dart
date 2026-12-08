@@ -21,7 +21,6 @@ import '../../base_designs/sitewide/design_main.dart';
 /// A form for editing an existing event. It mirrors the event creation form
 /// (event_creation_ui.dart), but starts filled in with the event's current
 /// info and saves back to the SAME event (same ID, never a copy).
-///
 /// Only the event's creator, its hosts, or an owner/admin of its club can edit.
 class EventEditForm extends StatefulWidget {
   final String eventId;
@@ -128,9 +127,7 @@ class EventEditFormState extends State<EventEditForm> {
   Future<void> loadInitialData() async {
     try {
       final Event? loaded = await firestoreService.getEvent(widget.eventId);
-      final List<Membership> memberships = await firestoreService
-          .streamMyMemberships(widget.currentUserId)
-          .first;
+      final List<Membership> memberships = await firestoreService.streamMyMemberships(widget.currentUserId).first;
       if (!mounted) return;
       setState(() {
         event = loaded;
@@ -138,7 +135,11 @@ class EventEditFormState extends State<EventEditForm> {
         if (loaded != null) fillForm(loaded);
         isLoading = false;
       });
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      if (!mounted) return;
+      setState(() => isLoading = false);
+      showMessage('Failed to load Event Details due to a connection issue: $e');
+    } on Error catch (e) {
       if (!mounted) return;
       setState(() => isLoading = false);
       showMessage('Error loading event: $e');
@@ -186,7 +187,9 @@ class EventEditFormState extends State<EventEditForm> {
         return;
       }
       setState(() => selectedImage = compressed);
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      showMessage('Failed to access or compress image to size for database: $e');
+    } on Error catch (e) {
       showMessage('Could not pick image: $e');
     }
   }
@@ -291,8 +294,7 @@ class EventEditFormState extends State<EventEditForm> {
             : currentEvent.organizationName; // keep the existing name copy
       }
 
-      // Only the fields the form edits. createdBy, attendeeCount, status and
-      // createdAt are left alone, so the event keeps its owner and RSVPs.
+      // Only the fields the form edits. createdBy, attendeeCount, status and createdAt are left alone, so the event keeps its owner and RSVPs.
       final Map<String, Object?> changes = <String, Object?>{
         'title': titleController.text.trim(),
         'description': descriptionController.text.trim(),
@@ -307,12 +309,11 @@ class EventEditFormState extends State<EventEditForm> {
           address: currentEvent.location.address,
           geo: currentEvent.location.geo,
           isVirtual: virtualChecked,
-          meetingUrl:
-              virtualChecked ? meetingLinkController.text.trim() : null,
+          meetingUrl: virtualChecked ? meetingLinkController.text.trim() : null,
         ).toMap(),
         'capacity': int.tryParse(capacityController.text.trim()),
         'tags': selectedTags,
-        'imageUrl': ?newImageUrl,
+        'imageUrl': newImageUrl,
       };
 
       previousChanges = <String, Object?>{
@@ -334,8 +335,7 @@ class EventEditFormState extends State<EventEditForm> {
           ? (isPublic ? EventVisibility.public : EventVisibility.membersOnly)
           : currentEvent.visibility;
 
-      // Saves to the event's existing document (same ID, no copies). If the
-      // title/times/location changed, attendees' calendars get updated too.
+      /// Saves to the event's existing document (same ID, no copies). If the title/times/location changed, attendees calendars get updated too.
       await firestoreService.updateEvent(widget.eventId, changes);
       firestoreUpdated = true;
       if (isCreator() && updatedVisibility != currentEvent.visibility) {
@@ -387,8 +387,7 @@ class EventEditFormState extends State<EventEditForm> {
 
   /// Updates the event's search entry by its ID (overwrites, no duplicates).
   /// If an event is private, the event is hidden from search results.
-  /// Returns true if Algolia succeeded (or no Algolia change was needed),
-  /// and false if Algolia failed.
+  /// Returns true if Algolia succeeded (or no Algolia change was needed), and false if Algolia failed.
   Future<bool> updateSearchIndex(
     EventVisibility previousVisibility,
     EventVisibility updatedVisibility,
@@ -428,10 +427,8 @@ class EventEditFormState extends State<EventEditForm> {
     imageService.cleanUp().catchError((Object _) {});
     super.dispose();
   }
-
-  // ---------------------------------------------------------------------------
+  
   // Form fields (same as the event creation form)
-  // ---------------------------------------------------------------------------
 
   String? requiredText(String? value) =>
       (value == null || value.trim().isEmpty)
