@@ -153,8 +153,9 @@ class _ClubPageState extends State<ClubPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        foregroundColor: Colors.purple,
-        backgroundColor: Colors.grey,
+        centerTitle: true,
+        foregroundColor: AppColors.yellow,
+        backgroundColor: AppColors.purple,
         title: const Text('Club'),
       ),
       body: StreamBuilder<Organization?>(

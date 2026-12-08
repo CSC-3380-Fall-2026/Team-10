@@ -614,8 +614,9 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        foregroundColor: Colors.purple,
-        backgroundColor: Colors.grey,
+        centerTitle: true,
+        foregroundColor: AppColors.yellow,
+        backgroundColor: AppColors.purple,
         title: const Text('Tiger Den Home'),
         actions: <Widget>[
           IconButton(

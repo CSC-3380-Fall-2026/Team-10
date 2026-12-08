@@ -12,6 +12,12 @@ import '../../services/image_service.dart';
 import '../../services/search_service.dart';
 import '../../services/tag_service.dart';
 
+import '../../base_designs/input_field_design/app_checkbox.dart';
+import '../../base_designs/input_field_design/app_dropdown.dart';
+import '../../base_designs/input_field_design/app_text_field.dart';
+import '../../base_designs/input_field_design/input_decoration.dart';
+import '../../base_designs/sitewide/design_main.dart';
+
 /// A form for creating a new club. It has the same fields as the club editing
 /// page (club_Editing.dart), starts empty, and makes the current user the
 /// club's owner.
@@ -74,9 +80,17 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   XFile? selectedLogo;
   XFile? selectedBanner;
 
-  void showMessage(String text) {
+  void showMessage(String text, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(text),
+        duration:
+            isError ? const Duration(seconds: 6) : const Duration(seconds: 4),
+      ),
+    );
   }
 
   /// Loads the current user's profile (needed to make them the owner)
@@ -99,7 +113,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       setState(() {
         isLoading = false;
       });
-      showMessage('Error loading your profile: $e');
+      showMessage('Error loading your profile: $e', isError: true);
     }
   }
 
@@ -150,22 +164,51 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     return result;
   }
 
+  /// Deletes the newly created club from Firebase if Algolia search indexing
+  /// failed, keeping Firebase and Algolia in sync and notifying the user.
+  Future<void> _revertCreatedClub(
+    String orgId,
+    String ownerId, {
+    String? errorDetail,
+  }) async {
+    try {
+      await firestoreService.deleteOrganization(orgId, ownerId);
+      final String detail = errorDetail == null ? '' : ' ($errorDetail)';
+      showMessage(
+        'Failed to upload club to search$detail. '
+        'The club was removed from Firebase to keep search in sync. '
+        'Please try again.',
+        isError: true,
+      );
+    } on Object catch (rollbackError) {
+      showMessage(
+        'Club was saved to Firebase, failed to upload to search, '
+        'and could not be removed automatically: $rollbackError',
+        isError: true,
+      );
+    }
+  }
+
   /// Validates the form and creates the club in Firestore
   Future<void> submitForm() async {
     if (isSaving || createdOrgId != null) return; // never create twice
     if (!clubFormKey.currentState!.validate()) {
-      showMessage('Form validation failed');
+      showMessage('Form validation failed', isError: true);
       return;
     }
     final AppUser? creator = owner;
     if (creator == null) {
-      showMessage('Your profile isn\'t loaded, so the club can\'t be created.');
+      showMessage(
+        'Your profile isn\'t loaded, so the club can\'t be created.',
+        isError: true,
+      );
       return;
     }
 
     setState(() {
       isSaving = true;
     });
+    String? newId;
     try {
       String? logoUrl;
       String? bannerUrl;
@@ -173,20 +216,20 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         if (selectedLogo != null) {
           logoUrl = await imageService.uploadImageToImgbb(selectedLogo);
           if (logoUrl == null) {
-            showMessage('Logo upload failed. Club not created.');
+            showMessage('Logo upload failed. Club not created.', isError: true);
             return;
           }
         }
         if (selectedBanner != null) {
           bannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
           if (bannerUrl == null) {
-            showMessage('Banner upload failed. Club not created.');
+            showMessage('Banner upload failed. Club not created.', isError: true);
             return;
           }
         }
-      } on Exception catch(e){
-        String text = e.toString();
-        showMessage('Image Failed to Upload: $text');
+      } on Exception catch (e) {
+        final String text = e.toString();
+        showMessage('Image Failed to Upload: $text', isError: true);
       }
       final String email = contactEmailController.text.trim();
       final Organization newClub = Organization(
@@ -215,8 +258,14 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       );
 
       // Creates the club AND makes the creator its owner (in the club's members list and in their "My Clubs" list), all in one step.
-      final String newId = await firestoreService.createOrganization(newClub, creator);
-      await addToSearchIndex(newId, newClub);
+      newId = await firestoreService.createOrganization(newClub, creator);
+      if (newClub.isPublic) {
+        final bool searchSynced = await addToSearchIndex(newId, newClub);
+        if (!searchSynced) {
+          await _revertCreatedClub(newId, creator.id);
+          return;
+        }
+      }
 
       if (mounted) {
         setState(() {
@@ -226,10 +275,12 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       }
       showMessage('Club Created Successfully!');
       widget.onCreated?.call(newId);
-    } on Exception catch (e) {
-      showMessage('Club Not Created: Error saving club: $e');
-    } on Error catch (e) {
-      showMessage('Club Not Created: Error saving club: $e');
+    } on Object catch (e) {
+      if (newId != null) {
+        await _revertCreatedClub(newId, creator.id, errorDetail: e.toString());
+      } else {
+        showMessage('Club Not Created: Error saving club: $e', isError: true);
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -239,10 +290,10 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     }
   }
 
-  /// Adds the new club to search. If search isn't set up (no Algolia keys in .env), the club is still created and this is skipped.
-  Future<void> addToSearchIndex(String orgId, Organization club) async {
+  /// Adds the new club to search. Returns true if indexing succeeded, or false if Algolia failed.
+  Future<bool> addToSearchIndex(String orgId, Organization club) async {
     try {
-      await SearchService().createIndex(
+      final String indexId = await SearchService().createIndex(
         'club',
         club.name,
         club.description,
@@ -250,10 +301,10 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         club.tags,
         'official',
       );
-    } on Exception catch (e) {
-      debugPrint('Issue connecting to search. Club created, but it was not added to search: $e');
-    } on Error catch (e) {
+      return indexId.isNotEmpty;
+    } on Object catch (e) {
       debugPrint('Club created, but it was not added to search: $e');
+      return false;
     }
   }
 
@@ -292,13 +343,11 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((Object e) {});
+    imageService.cleanUp().catchError((Object _) {});
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
   // Form fields (same as the club editing page)
-  // ---------------------------------------------------------------------------
 
   /// A tap-to-pick image box that shows a preview (like the event pages)
   Widget buildImagePicker({
@@ -306,20 +355,29 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     required XFile? selected,
     required bool isLogo,
   }) {
+    final AppStyle style = context.style;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Center(child: Text(label)),
+        Center(child: Text(label, style: style.textTheme.labelLarge)),
+        SizedBox(height: style.spaceExtraSmall),
         GestureDetector(
           onTap: () async => pickImage(isLogo: isLogo), 
           child: Container(
-            decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
-            height: 100,
+            height: style.s(120),
             width: double.infinity,
             alignment: Alignment.center,
-            child: selected == null
-                ? Text('No $label. Tap to add one. (Optional)')
-                : Image.file(File(selected.path), fit: BoxFit.contain),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              border: Border.all(color: AppInputColors.border),
+              borderRadius: BorderRadius.circular(style.radius),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(style.radius),
+              child: selected == null
+                  ? Text('No $label. Tap to add one. (Optional)')
+                  : Image.file(File(selected.path), fit: BoxFit.contain),
+            ),            
           ),
         ),
       ],
@@ -327,12 +385,9 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   }
 
   Widget buildNameField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Club Name',
       controller: nameController,
-      decoration: const InputDecoration(
-        labelText: 'Club Name',
-        border: UnderlineInputBorder(),
-      ),
       validator: (String? value) {
         if (value == null || value.trim().isEmpty) {
           return 'This section must be filled out.';
@@ -343,51 +398,53 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   }
 
   Widget buildDescriptionField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Club Description',
       controller: descriptionController,
-      decoration: const InputDecoration(
-        labelText: 'Club Description',
-        border: UnderlineInputBorder(),
-      ),
+      maxLines: 4,
     );
   }
 
   /// Category dropdown (required)
   Widget buildCategoryDropdown() {
-    return FormField<String>(
-      validator: (String? _) =>
-          selectedCategory == null ? 'Select a category for this club' : null,
-      builder: (FormFieldState<String> state) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          DropdownMenu<String>(
-            expandedInsets: EdgeInsets.zero,
-            initialSelection: selectedCategory,
-            label: const Text('Category'),
-            onSelected: (String? value) {
-              if (value != null) {
-                state.didChange(value);
-                setState(() => selectedCategory = value);
-              }
-            },
-            dropdownMenuEntries: <DropdownMenuEntry<String>>[
-              for (final String c in ClubOptions.categories)
-                DropdownMenuEntry<String>(value: c, label: c),
-            ],
-          ),
-          if (state.hasError)
-            Text(state.errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        ],
-      ),
+    return AppDropdown<String>(
+      key: ValueKey<String?>(selectedCategory),
+      label: 'Category',
+      value: selectedCategory,
+      isRequired: true,
+      options: <AppDropdownOption<String>>[
+        for (final String c in ClubOptions.categories)
+          AppDropdownOption<String>(c, c),
+      ],
+      onChanged: (String? value) {
+        if (value != null) {
+          setState(() => selectedCategory = value);
+        }
+      },
     );
   }
 
   /// Tags multi-select, using the same TagService list as events
   Widget buildTagsDropdown() {
+    final AppStyle style = context.style;
     return MultiDropdown<String>(
       controller: tagsController,
-      fieldDecoration: FieldDecoration(hintText: 'Select Tags'),
+      fieldDecoration: FieldDecoration(
+        labelText: 'Tags',
+        hintText: 'Select Tags',
+        labelStyle: const TextStyle(color: AppInputColors.label),
+        hintStyle: const TextStyle(color: AppInputColors.hint),
+        backgroundColor: AppColors.white,
+        borderRadius: style.radius,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(style.radius),
+          borderSide: const BorderSide(color: AppInputColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(style.radius),
+          borderSide: const BorderSide(color: AppColors.purple, width: 2),
+        ),
+      ),
       items: tagService
           .fetchTags()
           .map((String tag) => DropdownItem<String>(
@@ -403,13 +460,10 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   }
 
   Widget buildContactEmailField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Contact Email',
       controller: contactEmailController,
       keyboardType: TextInputType.emailAddress,
-      decoration: const InputDecoration(
-        labelText: 'Contact Email',
-        border: UnderlineInputBorder(),
-      ),
       validator: (String? value) {
         final String text = value?.trim() ?? '';
         if (text.isEmpty) return null; //optional
@@ -422,15 +476,17 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   }
 
   Widget buildSocialLinksFields() {
+    final AppStyle style = context.style;
     return Column(
       children: <Widget>[
-        TextFormField(
+        AppTextField(
+          label: 'Instagram Link',
           controller: instagramController,
-          decoration: const InputDecoration(labelText: 'Instagram Link'),
         ),
-        TextFormField(
+        SizedBox(height: style.spaceMedium),
+        AppTextField(
+          label: 'Discord Link',
           controller: discordController,
-          decoration: const InputDecoration(labelText: 'Discord Link'),
         ),
       ],
     );
@@ -439,29 +495,28 @@ class ClubCreateFormState extends State<ClubCreateForm> {
 
   /// Meeting day dropdown
   Widget buildMeetingday(){
-    return DropdownMenu<String>(
-      expandedInsets: EdgeInsets.zero,
-      initialSelection: selectedMeetingDay,
-      label: const Text('Meeting Day'),
-      onSelected: (String? value) =>
-        setState(() => selectedMeetingDay = value),
-      dropdownMenuEntries: <DropdownMenuEntry<String>>[
+    return AppDropdown<String>(
+      key: ValueKey<String?>(selectedMeetingDay),
+      label: 'Meeting Day',
+      value: selectedMeetingDay,
+      options: <AppDropdownOption<String>>[
         for (final String d in ClubOptions.meetingDays)
-          DropdownMenuEntry<String>(value: d, label: d),
+          AppDropdownOption<String>(d, d),
       ],
+      onChanged: (String? value) => setState(() => selectedMeetingDay = value),
     );
   }
   /// Meeting day dropdown, meeting time picker, and meeting location
   Widget buildMeetingInfoFields() {
+    final AppStyle style = context.style;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // buildMeetingday(),
+        buildMeetingday(),
+        SizedBox(height: style.spaceMedium),
         Row(
           children: <Widget>[
-            Expanded(flex: 14, child: buildMeetingday()), //if u think this looks bad u can move buildMeetingday() up, delete this expanded, and then delete the 2 flex: # below
             Expanded(
-              flex: 12,
               child: ElevatedButton(
                 onPressed: () async {
                   final TimeOfDay? picked = await showTimePicker(
@@ -479,53 +534,45 @@ class ClubCreateFormState extends State<ClubCreateForm> {
                     ),
               ),
             ),
-            if(selectedMeetingTime != null)
-              Expanded(
-                flex: 5,
-                child: TextButton(
-                  onPressed: () => setState(() => selectedMeetingTime = null),
-                  child: const Text('Clear time'),
-                ),
-              )
+            if (selectedMeetingTime != null) ...<Widget>[
+              SizedBox(width: style.spaceSmall),
+              TextButton(
+                onPressed: () => setState(() => selectedMeetingTime = null),
+                child: const Text('Clear time'),
+              ),
+            ],
           ],
         ),
-        TextFormField(
+        SizedBox(height: style.spaceMedium),
+        AppTextField(
+          label: 'Meeting Location',
           controller: meetingLocationController,
-          decoration: const InputDecoration(labelText: 'Meeting Location'),
         ),
       ],
     );
   }
 
   Widget buildIsPublicRow() {
-    return Row(
-      children: <Widget>[
-        Checkbox(
-          value: isPublic,
-          onChanged: (bool? value) {
-            setState(() {
-              isPublic = value ?? true;
-            });
-          },
-        ),
-        const Text('Public club (anyone can find it)'),
-      ],
+    return AppCheckbox(
+      label: 'Public club (anyone can find it)',
+      value: isPublic,
+      onChanged: (bool value) {
+        setState(() {
+          isPublic = value;
+        });
+      },
     );
   }
 
   Widget buildRequiresApprovalRow() {
-    return Row(
-      children: <Widget>[
-        Checkbox(
-          value: requiresApproval,
-          onChanged: (bool? value) {
-            setState(() {
-              requiresApproval = value ?? false;
-            });
-          },
-        ),
-        const Text('Joining requires approval'),
-      ],
+    return AppCheckbox(
+      label: 'Joining requires approval',
+      value: requiresApproval,
+      onChanged: (bool value) {
+        setState(() {
+          requiresApproval = value;
+        });
+      },  
     );
   }
 
@@ -538,14 +585,15 @@ class ClubCreateFormState extends State<ClubCreateForm> {
 
   /// Shown after the club is created, instead of the form
   Widget buildCreatedView() {
+    final AppStyle style = context.style;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text('"$createdOrgName" was created!'),
-          const SizedBox(height: 4),
+          Text('"$createdOrgName" was created!', style: style.textTheme.titleMedium),
+          SizedBox(height: style.spaceExtraSmall),
           const Text('You are its owner.'),
-          const SizedBox(height: 16),
+          SizedBox(height: style.spaceMedium),
           OutlinedButton(
             onPressed: resetForm,
             child: const Text('Create another club'),
@@ -568,30 +616,44 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     if (createdOrgId != null) {
       return buildCreatedView();
     }
+    final AppStyle style = context.style;
+    final SizedBox gap = SizedBox(height: style.spaceMedium);
     return Form(
       key: clubFormKey,
       child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(vertical: style.spaceMedium),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             buildImagePicker(
               label: 'Logo',
               selected: selectedLogo,
               isLogo: true,
             ),
+            gap,
             buildImagePicker(
               label: 'Banner',
               selected: selectedBanner,
               isLogo: false,
             ),
+            gap,
             buildNameField(),
+            gap,
             buildDescriptionField(),
+            gap,
             buildCategoryDropdown(),
+            gap,
             buildTagsDropdown(),
+            gap,
             buildContactEmailField(),
+            gap,
             buildSocialLinksFields(),
+            gap,
             buildMeetingInfoFields(),
+            SizedBox(height: style.spaceSmall),
             buildIsPublicRow(),
             buildRequiresApprovalRow(),
+            SizedBox(height: style.spaceLarge),
             buildCreateButton(),
           ],
         ),

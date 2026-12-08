@@ -11,6 +11,12 @@ import '../../services/image_service.dart';
 import '../../services/search_service.dart';
 import '../../services/tag_service.dart';
 
+import '../../base_designs/input_field_design/app_checkbox.dart';
+import '../../base_designs/input_field_design/app_dropdown.dart';
+import '../../base_designs/input_field_design/app_text_field.dart';
+import '../../base_designs/input_field_design/input_decoration.dart';
+import '../../base_designs/sitewide/design_main.dart';
+
 /// A form for editing an existing club. It starts filled in with the club's
 /// current info and saves back to the SAME club (same ID, never a copy).
 /// Only the club's owner or an admin can edit.
@@ -77,9 +83,17 @@ class ClubEditFormState extends State<ClubEditForm> {
   XFile? selectedLogo;
   XFile? selectedBanner;
 
-  void showMessage(String text) {
+  void showMessage(String text, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(text),
+        duration:
+            isError ? const Duration(seconds: 6) : const Duration(seconds: 4),
+      ),
+    );
   }
 
   bool canEdit() {
@@ -182,41 +196,67 @@ class ClubEditFormState extends State<ClubEditForm> {
     return result;
   }
 
+  /// Reverts Firebase club edits if syncing the Algolia search index failed, keeping Firebase and Algolia in sync and notifying the user.
+  Future<void> _revertClubChanges({
+    required Map<String, Object?> previousChanges,
+    String? errorDetail,
+  }) async {
+    try {
+      await firestoreService.updateOrganization(widget.orgId, previousChanges);
+      final String detail = errorDetail == null ? '' : ' ($errorDetail)';
+      showMessage(
+        'Failed to update search index$detail. '
+        'Club changes were reverted in Firebase to keep search in sync. '
+        'Please try again.',
+        isError: true,
+      );
+    } on Object catch (rollbackError) {
+      showMessage(
+        'Club changes were saved to Firebase, failed to update search, '
+        'and could not be reverted automatically: $rollbackError',
+        isError: true,
+      );
+    }
+  }
+
   Future<void> submitForm() async {
     if (isSaving) return;
     if (!clubFormKey.currentState!.validate()) {
-      showMessage('Form validation failed');
+      showMessage('Form validation failed', isError: true);
       return;
     }
-    if (organization == null || !canEdit()) {
-      showMessage('You do not have permission to edit this club.');
+    final Organization? currentOrg = organization;
+    if (currentOrg == null || !canEdit()) {
+      showMessage('You do not have permission to edit this club.', isError: true);
       return;
     }
 
     setState(() {
       isSaving = true;
     });
+    bool firestoreUpdated = false;
+    Map<String, Object?> previousChanges = <String, Object?>{};
     try {
       String? newLogoUrl;
       String? newBannerUrl;
-      try{
+      try {
         if (selectedLogo != null) {
           newLogoUrl = await imageService.uploadImageToImgbb(selectedLogo);
           if (newLogoUrl == null) {
-            showMessage('Logo upload failed. Club not saved.');
+            showMessage('Logo upload failed. Club not saved.', isError: true);
             return;
           }
         }
         if (selectedBanner != null) {
           newBannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
           if (newBannerUrl == null) {
-            showMessage('Banner upload failed. Club not saved.');
+            showMessage('Banner upload failed. Club not saved.', isError: true);
             return;
           }
         }
-      } on Exception catch(e){
-        String text = e.toString();
-        showMessage('Image Failed to Upload: $text');
+      } on Exception catch (e) {
+        final String text = e.toString();
+        showMessage('Image Failed to Upload: $text', isError: true);
       }
       final String email = contactEmailController.text.trim();
       final String? meetingTime = selectedMeetingTime != null
@@ -242,10 +282,32 @@ class ClubEditFormState extends State<ClubEditForm> {
         'logoUrl': ?newLogoUrl,
         'bannerUrl': ?newBannerUrl,
       };
-      // Saves to the club's existing document (same ID, no copies). If the
-      // name changed, its events and members' club lists get the new name too.
+      previousChanges = <String, Object?>{
+        'name': currentOrg.name,
+        'description': currentOrg.description,
+        'category': currentOrg.category,
+        'tags': List<String>.from(currentOrg.tags),
+        'contactEmail': currentOrg.contactEmail,
+        'socialLinks': Map<String, String>.from(currentOrg.socialLinks),
+        'meetingInfo': Map<String, String>.from(currentOrg.meetingInfo),
+        'isPublic': currentOrg.isPublic,
+        'requiresApproval': currentOrg.requiresApproval,
+        if (newLogoUrl != null) 'logoUrl': currentOrg.logoUrl,
+        if (newBannerUrl != null) 'bannerUrl': currentOrg.bannerUrl,
+      };
+      // Saves to the club's existing document (same ID, no copies). If the name changed, its events and members' club lists get the new name too.
       await firestoreService.updateOrganization(widget.orgId, changes);
-      await updateSearchIndex(changes);
+      firestoreUpdated = true;
+
+      final bool searchSynced = await updateSearchIndex(
+        changes: changes,
+        wasPublic: currentOrg.isPublic,
+        nowPublic: isPublic,
+      );
+      if (!searchSynced) {
+        await _revertClubChanges(previousChanges: previousChanges);
+        return;
+      }
 
       // Refresh so the page shows what's now saved (e.g. the new logo).
       final Organization? saved = await firestoreService.getOrganization(widget.orgId);
@@ -257,11 +319,16 @@ class ClubEditFormState extends State<ClubEditForm> {
         });
       }
       showMessage('Club Updated Successfully!');
-    } on Exception catch (e) {
-      showMessage('Club Not Updated: Network issue while saving club: $e');
-    } on Error catch (e) {
-      showMessage('Club Not Updated: Error saving club: $e');
-    }finally {
+    } on Object catch (e) {
+      if (firestoreUpdated) {
+        await _revertClubChanges(
+          previousChanges: previousChanges,
+          errorDetail: e.toString(),
+        );
+      } else {
+        showMessage('Club Not Updated: Error saving club: $e', isError: true);
+      }
+    } finally {
       if (mounted) {
         setState(() {
           isSaving = false;
@@ -270,24 +337,33 @@ class ClubEditFormState extends State<ClubEditForm> {
     }
   }
 
-  /// Updates the club's search entry so search shows the new name,
-  /// description and tags. Uses the club's ID, so it overwrites the old
-  /// entry instead of adding a second one. If search isn't set up (e.g. no
-  /// Algolia keys in .env), the club is still saved and this is skipped.
-  Future<void> updateSearchIndex(Map<String, Object?> changes) async {
+  /// Updates or removes the club's search entry by its ID so search matches
+  /// the saved club (overwrites, no duplicates). Returns true if Algolia
+  /// succeeded (or no Algolia change was needed), and false if Algolia failed.
+  Future<bool> updateSearchIndex({
+    required Map<String, Object?> changes,
+    required bool wasPublic,
+    required bool nowPublic,
+  }) async {
     try {
-      await SearchService().createIndex(
-        'club',
-        changes['name'] as String,
-        changes['description'] as String,
-        widget.orgId,
-        List<String>.from(changes['tags'] as List<Object?>),
-        'official',
-      );
-    } on Exception catch (e) {
-      debugPrint('Issue connecting to search. Club saved, but the search index was not updated: $e');
-    } on Error catch (e) {
+      if (nowPublic) {
+        final String indexId = await SearchService().createIndex(
+          'club',
+          changes['name'] as String,
+          changes['description'] as String,
+          widget.orgId,
+          List<String>.from(changes['tags'] as List<Object?>),
+          'official',
+        );
+        return indexId.isNotEmpty;
+      }
+      if (wasPublic) {
+        await SearchService().deleteIndex(widget.orgId);
+      }
+      return true;
+    } on Object catch (e) {
       debugPrint('Club saved, but the search index was not updated: $e');
+      return false;
     }
   }
 
@@ -301,13 +377,11 @@ class ClubEditFormState extends State<ClubEditForm> {
     meetingLocationController.dispose();
     tagsController.dispose();
     //cleanUp throws if nothing was compressed, so ignore that error
-    imageService.cleanUp().catchError((Error _) {});
+    imageService.cleanUp().catchError((Object _) {});
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
   // Form fields
-  // ---------------------------------------------------------------------------
 
   /// A tap-to-pick image box: shows the new image if one was picked,
   /// otherwise the club's current image (like the event pages).
@@ -317,6 +391,7 @@ class ClubEditFormState extends State<ClubEditForm> {
     required XFile? selected,
     required bool isLogo,
   }) {
+    final AppStyle style = context.style;
     Widget preview;
     if (selected != null) {
       preview = Image.file(File(selected.path), fit: BoxFit.contain);
@@ -332,15 +407,22 @@ class ClubEditFormState extends State<ClubEditForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Center(child: Text(label)),
-        GestureDetector(
+        Center(child: Text(label, style: style.textTheme.labelLarge)),
+        SizedBox(height: style.spaceExtraSmall),        GestureDetector(
           onTap: () async => pickImage(isLogo: isLogo),
           child: Container(
-            height: 100,
+            height: style.s(120),
             width: double.infinity,
             alignment: Alignment.center,
-            decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
-            child: preview,
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              border: Border.all(color: AppInputColors.border),
+              borderRadius: BorderRadius.circular(style.radius),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(style.radius),
+              child: preview,
+            ),
           ),
         ),
       ],
@@ -348,12 +430,9 @@ class ClubEditFormState extends State<ClubEditForm> {
   }
 
   Widget buildNameField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Club Name',
       controller: nameController,
-      decoration: const InputDecoration(
-        labelText: 'Club Name',
-        border: UnderlineInputBorder(),
-      ),
       validator: (String? value) {
         if (value == null || value.trim().isEmpty) {
           return 'This section must be filled out.';
@@ -364,53 +443,55 @@ class ClubEditFormState extends State<ClubEditForm> {
   }
 
   Widget buildDescriptionField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Club Description',
       controller: descriptionController,
-      decoration: const InputDecoration(
-        labelText: 'Club Description',
-        border: UnderlineInputBorder(),
-      ),
+      maxLines: 4,
     );
   }
 
   /// Category dropdown 
   Widget buildCategoryDropdown() {
-    final List<String> options = ClubOptions.withCurrent(ClubOptions.categories, selectedCategory);
-    return FormField<String>(
-      validator: (String? _) =>
-          selectedCategory == null ? 'Select a category for this club' : null,
-      builder: (FormFieldState<String> state) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          DropdownMenu<String>(
-            expandedInsets: EdgeInsets.zero,
-            initialSelection: selectedCategory,
-            label: const Text('Category'),
-            onSelected: (String? value) {
-              if (value != null) {
-                state.didChange(value);
-                setState(() => selectedCategory = value);
-              }
-            },
-            dropdownMenuEntries: <DropdownMenuEntry<String>>[
-              for (final String c in options)
-                DropdownMenuEntry<String>(value: c, label: c),
-            ],
-          ),
-          if (state.hasError)
-            Text(state.errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        ],
-      ),
+    final List<String> options =
+        ClubOptions.withCurrent(ClubOptions.categories, selectedCategory);
+    return AppDropdown<String>(
+      key: ValueKey<String?>(selectedCategory),
+      label: 'Category',
+      value: selectedCategory,
+      isRequired: true,
+      options: <AppDropdownOption<String>>[
+        for (final String c in options) AppDropdownOption<String>(c, c),
+      ],
+      onChanged: (String? value) {
+        if (value != null) {
+          setState(() => selectedCategory = value);
+        }
+      },
     );
   }
 
   /// Tags multiselect
   Widget buildTagsDropdown() {
+    final AppStyle style = context.style;
     final List<String> options = ClubOptions.withAll(tagService.fetchTags(), selectedTags);
     return MultiDropdown<String>(
       controller: tagsController,
-      fieldDecoration: FieldDecoration(hintText: 'Select Tags'),
+      fieldDecoration: FieldDecoration(
+        labelText: 'Tags',
+        hintText: 'Select Tags',
+        labelStyle: const TextStyle(color: AppInputColors.label),
+        hintStyle: const TextStyle(color: AppInputColors.hint),
+        backgroundColor: AppColors.white,
+        borderRadius: style.radius,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(style.radius),
+          borderSide: const BorderSide(color: AppInputColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(style.radius),
+          borderSide: const BorderSide(color: AppColors.purple, width: 2),
+        ),
+      ),
       items: options
           .map((String tag) => DropdownItem<String>(
                 label: tag,
@@ -425,13 +506,10 @@ class ClubEditFormState extends State<ClubEditForm> {
   }
 
   Widget buildContactEmailField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Contact Email',
       controller: contactEmailController,
       keyboardType: TextInputType.emailAddress,
-      decoration: const InputDecoration(
-        labelText: 'Contact Email',
-        border: UnderlineInputBorder(),
-      ),
       validator: (String? value) {
         final String text = value?.trim() ?? '';
         if (text.isEmpty) return null; //optional
@@ -444,15 +522,17 @@ class ClubEditFormState extends State<ClubEditForm> {
   }
 
   Widget buildSocialLinksFields() {
+    final AppStyle style = context.style;
     return Column(
       children: <Widget>[
-        TextFormField(
+        AppTextField(
+          label: 'Instagram Link',
           controller: instagramController,
-          decoration: const InputDecoration(labelText: 'Instagram Link'),
         ),
-        TextFormField(
+        SizedBox(height: style.spaceMedium),
+        AppTextField(
+          label: 'Discord Link',
           controller: discordController,
-          decoration: const InputDecoration(labelText: 'Discord Link'),
         ),
       ],
     );
@@ -460,33 +540,33 @@ class ClubEditFormState extends State<ClubEditForm> {
 
   ///Builds meeting dropdown for the days
   Widget buildMeetingDay(List<String> days){
-    return DropdownMenu<String>(
-      expandedInsets: EdgeInsets.zero,
-      initialSelection: selectedMeetingDay,
-      label: const Text('Meeting Day'),
-      onSelected: (String? value) =>
-        setState(() => selectedMeetingDay = value),
-      dropdownMenuEntries: <DropdownMenuEntry<String>>[
-        for (final String d in days) DropdownMenuEntry<String>(value: d, label: d),
-      ],
+    return AppDropdown<String>(
+      key: ValueKey<String?>(selectedMeetingDay),
+      label: 'Meeting Day',
+      value: selectedMeetingDay,
+      options: <AppDropdownOption<String>>[
+        for (final String d in days) AppDropdownOption<String>(d, d),
+       ],
+      onChanged: (String? value) => setState(() => selectedMeetingDay = value),
     );
   }
 
   /// Meeting day dropdown, meeting time picker, and meeting location
   Widget buildMeetingInfoFields() {
-    final List<String> days = ClubOptions.withCurrent(ClubOptions.meetingDays, selectedMeetingDay);
+    final AppStyle style = context.style;
+    final List<String> days =
+        ClubOptions.withCurrent(ClubOptions.meetingDays, selectedMeetingDay);
     final String timeText = selectedMeetingTime != null
         ? ClubOptions.formatTime(selectedMeetingTime!)
         : (oldMeetingTimeText ?? 'Meeting Time');
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // buildMeetingDay(days),
+        buildMeetingDay(days),
+        SizedBox(height: style.spaceMedium),
         Row(
           children: <Widget>[
-            Expanded(flex: 14, child: buildMeetingDay(days)), //if u think this looks bad u can move buildMeetingday() up, delete this expanded, and then delete the 2 flex: # below
             Expanded(
-              flex: 12,
               child: ElevatedButton(
                 onPressed: () async {
                   final TimeOfDay? picked = await showTimePicker(
@@ -504,56 +584,48 @@ class ClubEditFormState extends State<ClubEditForm> {
                 child: Text(timeText),
               ),
             ),
-            if (selectedMeetingTime != null || oldMeetingTimeText != null)
-              Expanded(
-                flex: 5, 
-                child: TextButton(
-                  onPressed: () => setState(() {
-                    selectedMeetingTime = null;
-                    oldMeetingTimeText = null;
-                  }),
-                  child: const Text('Clear time'),
-                ),
+            if (selectedMeetingTime != null || oldMeetingTimeText != null) ...<Widget>[
+              SizedBox(width: style.spaceSmall),
+              TextButton(
+                onPressed: () => setState(() {
+                  selectedMeetingTime = null;
+                  oldMeetingTimeText = null;
+                }),
+                child: const Text('Clear time'),
               ),
+            ],
           ],
         ),
-        TextFormField(
+        SizedBox(height: style.spaceMedium),
+        AppTextField(
+          label: 'Meeting Location',          
           controller: meetingLocationController,
-          decoration: const InputDecoration(labelText: 'Meeting Location'),
         ),
       ],
     );
   }
 
   Widget buildIsPublicRow() {
-    return Row(
-      children: <Widget>[
-        Checkbox(
-          value: isPublic,
-          onChanged: (bool? value) {
-            setState(() {
-              isPublic = value ?? true;
-            });
-          },
-        ),
-        const Text('Public club (anyone can find it)'),
-      ],
+    return AppCheckbox(
+      label: 'Public club (anyone can find it)',
+      value: isPublic,
+      onChanged: (bool value) {
+        setState(() {
+          isPublic = value;
+        });
+      }, 
     );
   }
 
   Widget buildRequiresApprovalRow() {
-    return Row(
-      children: <Widget>[
-        Checkbox(
-          value: requiresApproval,
-          onChanged: (bool? value) {
-            setState(() {
-              requiresApproval = value ?? false;
-            });
-          },
-        ),
-        const Text('Joining requires approval'),
-      ],
+    return AppCheckbox(
+      label: 'Joining requires approval',
+      value: requiresApproval,
+      onChanged: (bool value) {
+        setState(() {
+          requiresApproval = value;
+        });
+      },
     );
   }
 
@@ -576,10 +648,16 @@ class ClubEditFormState extends State<ClubEditForm> {
       return const Center(
           child: Text('Only the club owner or an admin can edit this club.'));
     }
+
+    final AppStyle style = context.style;
+    final SizedBox gap = SizedBox(height: style.spaceMedium);
+    
     return Form(
       key: clubFormKey,
       child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: style.spaceMedium),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             buildImagePicker(
               label: 'Logo',
@@ -587,21 +665,31 @@ class ClubEditFormState extends State<ClubEditForm> {
               selected: selectedLogo,
               isLogo: true,
             ),
+            gap,
             buildImagePicker(
               label: 'Banner',
               currentUrl: organization!.bannerUrl,
               selected: selectedBanner,
               isLogo: false,
             ),
+            gap,
             buildNameField(),
+            gap,
             buildDescriptionField(),
+            gap,
             buildCategoryDropdown(),
+            gap,
             buildTagsDropdown(),
+            gap,
             buildContactEmailField(),
+            gap,
             buildSocialLinksFields(),
+            gap,
             buildMeetingInfoFields(),
+            SizedBox(height: style.spaceSmall),
             buildIsPublicRow(),
             buildRequiresApprovalRow(),
+            SizedBox(height: style.spaceLarge),
             buildSaveButton(),
           ],
         ),
