@@ -9,6 +9,11 @@ import '../../services/firestore_service.dart';
 import '../../services/image_service.dart';
 import '../../services/search_service.dart';
 import '../../services/tag_service.dart';
+import '../../base_designs/input_field_design/app_checkbox.dart';
+import '../../base_designs/input_field_design/app_dropdown.dart';
+import '../../base_designs/input_field_design/app_text_field.dart';
+import '../../base_designs/input_field_design/input_decoration.dart';
+import '../../base_designs/sitewide/design_main.dart';
 
 ///A form for creating an event
 class EventCreationForm extends StatefulWidget {
@@ -145,19 +150,6 @@ class EventCreationFormState extends State<EventCreationForm> {
       }
     }
     return adminClubs;
-  }
-
-  ///Changes the checkbox color based on the current widget state
-  Color checkBoxGetColor(Set<WidgetState> states) {
-    Set<WidgetState> interactiveStates = <WidgetState>{
-      WidgetState.pressed,
-      WidgetState.hovered,
-      WidgetState.focused,
-    };
-    if (states.any(interactiveStates.contains)) {
-      return Colors.blue;
-    }
-    return Colors.red;
   }
 
   ///Loads the initial user profile and organization memberships from the database
@@ -358,14 +350,11 @@ class EventCreationFormState extends State<EventCreationForm> {
 
   ///Builds the text field for the event title
   Widget buildTitleField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Event Title',
       controller: titleController,
-      decoration: InputDecoration(
-        labelText: 'Event Title',
-        border: UnderlineInputBorder(),
-      ),
       validator: (String? value) {
-        if (value == null || value.isEmpty) {
+        if (value == null || value.trim().isEmpty) {
           return 'You must fill this section out';
         }
         return null;
@@ -375,28 +364,28 @@ class EventCreationFormState extends State<EventCreationForm> {
 
   ///Builds the image selection field
   Widget buildImageGetter() {
+    final AppStyle style = context.style;
     return GestureDetector(
       onTap: () async { await pickImageFromGalleryAndDisplay(); },
       child: Container(
-        height: 100,
+        height: style.s(120),
         width: double.infinity,
         alignment: Alignment.center,
-        decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor)),
-        child: displayPicture(),
+        decoration: BoxDecoration(color: AppColors.white, border: Border.all(color: AppInputColors.border), borderRadius: BorderRadius.circular(style.radius),),
+        child: ClipRRect(borderRadius: BorderRadius.circular(style.radius), child: displayPicture(),
+        ),
       ),
     );
   }
 
   ///Builds the text field for the event description
   Widget buildDescriptionField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Event Description',
       controller: descriptionController,
-      decoration: InputDecoration(
-        labelText: 'Event Description',
-        border: UnderlineInputBorder(),  
-      ),
+      maxLines: 4,
       validator: (String? value) {
-        if (value == null || value.isEmpty) {
+        if (value == null || value.trim().isEmpty) {
           return 'You must fill this section out';
         }
         return null;
@@ -406,15 +395,12 @@ class EventCreationFormState extends State<EventCreationForm> {
 
   ///Builds the text field for the event location
   Widget buildLocationField() {
-    return TextFormField(
+    return AppTextField(
+      label: 'Event Location',
       controller: locationController,
       keyboardType: TextInputType.streetAddress,
-      decoration: InputDecoration(
-        labelText: 'Event Location',
-        border: OutlineInputBorder(),
-      ),
       validator: (String? value) {
-        if ((value == null || value.isEmpty) && !virtualChecked) {
+        if ((value == null || value.trim().isEmpty) && !virtualChecked) {
           return 'You must fill this section out';
         }
         return null;
@@ -499,26 +485,26 @@ class EventCreationFormState extends State<EventCreationForm> {
 
   ///Builds the row containing both min and max capacity 
   Widget buildCapacityRow() {
-    return Row(
+    final AppStyle style = context.style;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Expanded(
-          /// true is min
-          child: buildCapacityField(true),
-        ),
-        Expanded(
-          child: buildCapacityField(false),
-        ),
+        buildCapacityField(true),
+        SizedBox(height: style.spaceMedium),
+        buildCapacityField(false),
       ],
     );
   }
 
   ///Builds the row containing both start and end date pickers
   Widget buildDateRow() {
+    final AppStyle style = context.style;
     return Row(
       children: <Widget>[
         Expanded(
           child: buildStartDatePicker(),
         ),
+        SizedBox(width: style.spaceSmall),
         Expanded(
           child: buildEndDatePicker(),
         ),
@@ -528,29 +514,15 @@ class EventCreationFormState extends State<EventCreationForm> {
 
   ///Builds the checkbox specifying whether the event is an all-day event
   Widget buildAllDayCheckbox() {
-    return Expanded (
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Checkbox(
-              checkColor: Colors.white,
-              fillColor: WidgetStateProperty.resolveWith(checkBoxGetColor),
-              value: allDayChecked,
-              onChanged: (bool? value) {
-                setState(() {
-                  allDayChecked = value!;
-                });
-              },
-            ),
-          ),
-          Expanded(
-            child: Text(
-              "All Day?",
-              // style: context.,
-            )
-          ),
-        ]
-      )
+    return Expanded(
+      child: AppCheckbox(
+        label: 'All Day?',
+        value: allDayChecked,
+        onChanged: (bool value){
+          setState((){
+            allDayChecked = value;
+          });
+        }),
     );
   }
 
@@ -628,13 +600,15 @@ class EventCreationFormState extends State<EventCreationForm> {
   ///Builds the row containing the start and end time pickers when not an all-day event
   Widget buildTimeRow() {
     if (allDayChecked) {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
+    final AppStyle style = context.style;
     return Row(
       children: <Widget>[
         Expanded(
           child: buildStartTimePicker(),
         ),
+        SizedBox(width: style.spaceSmall),
         Expanded(
           child: buildEndTimePicker(),
         ),
@@ -650,13 +624,10 @@ class EventCreationFormState extends State<EventCreationForm> {
       control = minCapController;
       label = 'Minimum Attendance';
     }
-    return TextFormField(
+    return AppTextField(
+      label: label,
       controller: control,
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        labelText: label,
-        border: OutlineInputBorder(),
-      ),
       validator: (String? value) {
         if (value == null || value.isEmpty) {
           return null;
@@ -671,73 +642,69 @@ class EventCreationFormState extends State<EventCreationForm> {
 
   Widget buildVirtualCheckbox(){
     return Expanded(
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Checkbox(
-              checkColor: Colors.white,
-              fillColor: WidgetStateProperty.resolveWith(checkBoxGetColor),
-              value: virtualChecked,
-              onChanged: (bool? value) {
-                setState(() {
-                  virtualChecked = value!;
-                });
-              },
-            ),
-          ),
-          Expanded(
-            child: Text(
-              "Virtual?",
-              // style: context.,
-            )
-          ),
-        ]
-      )
+      child: AppCheckbox(
+        label: 'Virtual?',
+        value: virtualChecked,
+        onChanged: (bool value){
+          setState((){
+            virtualChecked = value;
+          });
+        },
+      ),
     );
   }
 
   ///Builds the virtual event checkbox, the conditional meeting link input field, and the all day checkbox
   Widget buildCheckboxRow() {
-    return Row(
-        children: <Widget>[
-          buildVirtualCheckbox(),
-          Expanded(
-            child: Visibility(
-              visible: virtualChecked,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
-              child: TextFormField(
-                controller: meetingLinkController,
-                decoration: InputDecoration(
-                  labelText: 'Link - Meeting',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (String? value) {
-                  if (virtualChecked && (value == null || value.isEmpty)) {
-                    return 'You must fill this section out';
-                  }
-                  return null;
-                },
-              )
-            ),
+    final AppStyle style = context.style;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget> [
+        Row(
+          children: <Widget>[
+            buildVirtualCheckbox(),
+            SizedBox(width: style.spaceSmall),
+            buildAllDayCheckbox(),
+          ],
+        ),
+        if (virtualChecked) ...<Widget>[
+          SizedBox(height: style.spaceSmall),
+          AppTextField(
+            label: 'Virtual Meeting Link',
+            controller: meetingLinkController,
+            keyboardType: TextInputType.url,
+            validator: (String? value) {
+              if (virtualChecked && (value == null || value.trim().isEmpty)) {
+                return 'You must fill this section out';
+              }
+              return null;
+            },
           ),
-          buildAllDayCheckbox(),
-        ],
-      );
-
+      ],
+      ],
+    );
   }
 
   ///Builds the dropdown to toggle between official organization events and other events
   Widget buildEventTypeDropdown() {
     if (!isAdmin()) {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
-    return DropdownMenu<String>(
-      expandedInsets: EdgeInsets.zero,
-      initialSelection: selectedCategory,
-      label: const Text('Select Event Type'),
-      onSelected: (String? value) {
+    return AppDropdown<String>(
+      key: ValueKey<String?>(selectedCategory),
+      label: 'Select Event Type',
+      value: selectedCategory,
+      options: const <AppDropdownOption<String>>[
+        AppDropdownOption<String>(
+          'official',
+          'Event for Official Organization or Club',
+        ),
+        AppDropdownOption<String>(
+          'casual',
+          'All Other Events',
+        ),
+      ],
+      onChanged: (String? value) {
         if (value != null){
           setState(() {
             selectedCategory = value;
@@ -749,50 +716,54 @@ class EventCreationFormState extends State<EventCreationForm> {
           });
         }
       },
-      dropdownMenuEntries: <DropdownMenuEntry<String>>[
-        DropdownMenuEntry<String>(
-          value: 'official',
-          label: 'Event for Official Organization or Club',
-        ),
-        DropdownMenuEntry<String>(
-          value: 'casual',
-          label: 'All Other Events',
-        ),
-      ]
     );
   }
 
   ///Builds the dropdown allowing selection among the organizations the user manages
   Widget buildClubDropdown() {
     if (category == "casual") {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
-    return DropdownMenu<String>(
-      expandedInsets: EdgeInsets.zero,
-      initialSelection: selectedClub,
-      label: const Text('Select the Club the Event is for'),
-      onSelected: (String? value) {
+    final String? validClub =
+        orgList.contains(selectedClub) ? selectedClub : null;
+    return AppDropdown<String>(
+      key: ValueKey<String?>(validClub),
+      label: 'Select the Club the Event is for',
+      value: validClub,
+      options: <AppDropdownOption<String>>[
+        for (final String value in orgList)
+          AppDropdownOption<String>(value, value),
+      ],
+      onChanged: (String? value) {
         if (value != null){
           setState(() {
             selectedClub = value;
           });
         }
-      }, 
-      dropdownMenuEntries: orgList.map((String value) {
-        return DropdownMenuEntry<String>(
-          value: value.toString(),
-          label: value.toString(),
-        );
-      }).toList(),
+      },
     );
   }
 
   ///Builds the multi-select dropdown for tags
   Widget buildTagsDropdown() {
+    final AppStyle style = context.style;
     return MultiDropdown<String>(
       controller: multiSelectController,
       fieldDecoration: FieldDecoration(
+        labelText: 'Tags',
         hintText: 'Select Tags',
+        labelStyle: const TextStyle(color: AppInputColors.label),
+        hintStyle: const TextStyle(color: AppInputColors.hint),
+        backgroundColor: AppColors.white,
+        borderRadius: style.radius,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(style.radius),
+          borderSide: const BorderSide(color: AppInputColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(style.radius),
+          borderSide: const BorderSide(color: AppColors.purple, width: 2),
+        ),        
       ),
       items: tagService.fetchTags().map((String item) => DropdownItem<String>(
         label: item, 
@@ -807,43 +778,59 @@ class EventCreationFormState extends State<EventCreationForm> {
 
   ///Checkbox for if a event is public or private.
   Widget buildIsPublicRow() {
-    return Row(
-      children: <Widget>[
-        Checkbox(
-          checkColor: Colors.white,
-          fillColor: WidgetStateProperty.resolveWith(checkBoxGetColor),
-          value: isPublic,
-          onChanged: (bool? value) {
-            setState(() {
-              isPublic = value ?? true;
-            });
-          },
-        ),
-        const Text('Public event (anyone can find it)'),
-      ],
+    return AppCheckbox(
+      label: 'Public event (anyone can find it)',
+      value: isPublic,
+      onChanged: (bool value) {
+        setState(() {
+          isPublic = value;
+        });
+      },
     );
   }
 
   ///Builds the form 
   @override
   Widget build(BuildContext context) {
+    final AppStyle style = context.style;
+    final SizedBox gap = SizedBox(height: style.spaceMedium);
     return Form(
       key: eventFormKey,
       child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(vertical: style.spaceMedium),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             buildImageGetter(),
+            gap,
             buildTitleField(),
+            gap,
             buildDescriptionField(),
+            gap,
             buildLocationField(),
+            SizedBox(height: style.spaceSmall),
             buildCheckboxRow(), 
+            gap,
             buildDateRow(),
+            if (!allDayChecked) ...<Widget>[
+            SizedBox(height: style.spaceSmall),
             buildTimeRow(),
+            ],
+            gap,
             buildCapacityRow(),
-            buildEventTypeDropdown(),
-            buildClubDropdown(),
+            if (isAdmin()) ...<Widget>[
+              gap,
+              buildEventTypeDropdown(),
+            ],
+            if (category != 'casual') ...<Widget>[
+              gap,
+              buildClubDropdown(),
+            ],
+            gap,
             buildTagsDropdown(),
+            SizedBox(height: style.spaceSmall),
             buildIsPublicRow(),
+            SizedBox(height: style.spaceLarge),
             ElevatedButton(
               onPressed: () async {
                 if(!submitClicked){
@@ -878,7 +865,7 @@ class EventCreationFormState extends State<EventCreationForm> {
                       }
                       debugPrint("Image tried uploading.");
                       if (selectedImageUrl == null && !errPrinted) {
-                        if(mounted){
+                        if (mounted){
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('ImageURL is null.')),
                           );
@@ -887,6 +874,12 @@ class EventCreationFormState extends State<EventCreationForm> {
                     }
                     debugPrint("Awaiting Upload");
                     await submitForm();
+                    
+                    if (mounted){
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Event Uploaded Successfully.')),
+                      );
+                    }        
                     debugPrint("Event Tried Uploading");
                   } on Object catch (e) {
                     isSaving = false;

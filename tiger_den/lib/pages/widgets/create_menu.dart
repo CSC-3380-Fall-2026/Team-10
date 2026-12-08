@@ -83,8 +83,9 @@ class CreateEventPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        foregroundColor: Colors.purple,
-        backgroundColor: Colors.grey,
+        centerTitle: true,
+        foregroundColor: AppColors.yellow,
+        backgroundColor: AppColors.purple,
         title: const Text('Create Event'),
       ),
       body: SafeArea(
@@ -116,8 +117,9 @@ class CreateClubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        foregroundColor: Colors.purple,
-        backgroundColor: Colors.grey,
+        centerTitle: true,
+        foregroundColor: AppColors.yellow,
+        backgroundColor: AppColors.purple,
         title: const Text('Create Club'),
       ),
       body: SafeArea(

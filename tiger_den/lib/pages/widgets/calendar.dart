@@ -425,8 +425,9 @@ class CalendarState extends State<Calendar> {
 
     return Scaffold(
       appBar: AppBar(
-        foregroundColor: Colors.purple,
-        backgroundColor: Colors.grey,
+        centerTitle: true,
+        foregroundColor: AppColors.yellow,
+        backgroundColor: AppColors.purple,
         title: const Text('Tiger Den Calendar'),
         actions: <Widget>[
           IconButton(

@@ -220,8 +220,9 @@ class _ProfilePageState extends State<ProfilePage> {
       MaterialPageRoute<void>(
         builder: (BuildContext context) => Scaffold(
           appBar: AppBar(
-            foregroundColor: Colors.purple,
-            backgroundColor: Colors.grey,
+            centerTitle: true,
+            foregroundColor: AppColors.yellow,
+            backgroundColor: AppColors.purple,
             title: Text(title),
           ),
           body: SafeArea(
@@ -420,8 +421,9 @@ class _ProfilePageState extends State<ProfilePage> {
 
     return Scaffold(
       appBar: AppBar(
-        foregroundColor: Colors.purple,
-        backgroundColor: Colors.grey,
+        centerTitle: true,
+        foregroundColor: AppColors.yellow,
+        backgroundColor: AppColors.purple,
         title: const Text('Tiger Den Profile'),
         actions: <Widget>[
           IconButton(
