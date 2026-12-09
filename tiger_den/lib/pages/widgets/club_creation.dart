@@ -180,7 +180,13 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         'Please try again.',
         isError: true,
       );
-    } on Object catch (rollbackError) {
+    } on Exception catch (rollbackError) {
+      showMessage(
+        'Club was saved to Firebase, failed to upload to search, '
+        'and could not be removed automatically: $rollbackError',
+        isError: true,
+      );
+    } on Error catch (rollbackError) {
       showMessage(
         'Club was saved to Firebase, failed to upload to search, '
         'and could not be removed automatically: $rollbackError',
@@ -275,7 +281,13 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       }
       showMessage('Club Created Successfully!');
       widget.onCreated?.call(newId);
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      if (newId != null) {
+        await _revertCreatedClub(newId, creator.id, errorDetail: e.toString());
+      } else {
+        showMessage('Club Not Created: Error with with network: $e', isError: true);
+      }
+    } on Error catch (e) {
       if (newId != null) {
         await _revertCreatedClub(newId, creator.id, errorDetail: e.toString());
       } else {
@@ -302,10 +314,13 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         'official',
       );
       return indexId.isNotEmpty;
-    } on Object catch (e) {
-      debugPrint('Club created, but it was not added to search: $e');
+    } on Exception catch (e) {
+      debugPrint('Network Error: Club created, but it was not added to search: $e');
       return false;
-    }
+    } on Error catch (e) {
+      debugPrint('Error: Club created, but it was not added to search: $e');
+      return false;
+    } 
   }
 
   /// Empties the form so another club can be created

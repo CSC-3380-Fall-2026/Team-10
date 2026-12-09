@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../sitewide/design_main.dart';
 import 'input_decoration.dart';
 
-/// The app's standard text box. Use this instead of TextFormField so every
-/// form looks the same.
+/// The app's standard text box. Use this instead of TextFormField so every form looks the same.
 ///
 /// Basic:
 ///   AppTextField(label: 'Event Title', controller: titleController, isRequired: true)
@@ -17,15 +16,14 @@ import 'input_decoration.dart';
 ///     prefixIcon: Icons.email_outlined,
 ///   )
 ///
-/// Password (adds a show/hide eye button):
+/// Password (adds a show//hide eye button):
 ///   AppTextField(label: 'Password', isPassword: true, isRequired: true)
 ///
 /// Multi-line (e.g. a description):
-///   AppTextField(label: 'Description', maxLines: 4, maxLength: 500)
+///   AppTextField(label:  'Description', maxLines: 4, maxLength: 500)
 ///
-/// Put fields inside a 'Form' and call 'formKey.currentState!.validate()' to
-/// check them. Required fields automatically show "<label> is required" when
-/// empty; [validator] can add extra rules on top.
+/// Put fields inside a 'Form' and call 'formKey.currentState!.validate()' to check them. 
+/// Required fields automatically show "<label> is required" when empty; [validator] can add extra rules on top.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     Key? super.key,
@@ -70,7 +68,7 @@ class AppTextField extends StatefulWidget {
   /// If true, adds a * to the label and won't let the form submit while empty.
   final bool isRequired;
 
-  /// Extra checks. Return an error message, or null if the value is OK.
+  /// Extra checks. Return an error message, or null if the value is OKK.
   final FormFieldValidator<String>? validator;
 
   final TextInputType? keyboardType;
@@ -139,8 +137,7 @@ class _AppTextFieldState extends State<AppTextField> {
       validator: _validate,
       keyboardType: widget.isPassword
           ? TextInputType.visiblePassword
-          : (widget.keyboardType ??
-              (widget.maxLines > 1 ? TextInputType.multiline : null)),
+          : (widget.keyboardType ?? (widget.maxLines > 1 ? TextInputType.multiline : null)),
       textInputAction: widget.textInputAction,
       obscureText: widget.isPassword && _obscured,
       enableSuggestions: !widget.isPassword,

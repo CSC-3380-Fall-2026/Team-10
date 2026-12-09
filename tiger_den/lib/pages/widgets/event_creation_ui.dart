@@ -317,7 +317,19 @@ class EventCreationFormState extends State<EventCreationForm> {
       }
       
       showMessage('Event Created Successfully!');
-    } on Object catch (e) { 
+    } on Exception catch (e) { 
+      if (searchIndexId.isNotEmpty) {
+        await searchService.deleteIndex(searchIndexId);
+      }
+      if (fireUploadID != null) {
+        await _revertCreatedEvent(fireUploadID, errorDetail: e.toString());
+      } else {
+        showMessage(
+          'Event Not Created: Network error creating event: $e',
+          isError: true,
+        );
+      }
+    } on Error catch (e) { 
       if (searchIndexId.isNotEmpty) {
         await searchService.deleteIndex(searchIndexId);
       }
