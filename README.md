@@ -32,6 +32,8 @@ Flutter Documentation: [https://docs.flutter.dev/]
 
 Algolia Documentation: [https://www.algolia.com/doc]
 
+Pull Request Format Video Kade Followed: [https://youtu.be/82z2SsDJYYs?si=ku9kJwqO7wF2I9Dt]
+
 ## How to Run Dev and Test Environment
 Dependencies
 
@@ -39,37 +41,37 @@ Dependencies
 
 Packages: 
 
--firebase_core 4.15.0 (connects the app to firebase)
+- firebase_core 4.15.0 (connects the app to firebase)
 
--firebase_auth 6.7.0 (Login, sign-up, password reset)
+- firebase_auth 6.7.0 (Login, sign-up, password reset)
 
--cloud_firestore 6.10.0 (Database (users, clubs, events, RSVPs))
+- cloud_firestore 6.10.0 (Database (users, clubs, events, RSVPs))
 
--algolia_client_search 1.54.0 (Search)
+- algolia_client_search 1.54.0 (Search)
 
--flutter_dotenv 6.0.1 (Reads the API keys from .env)
+- flutter_dotenv 6.0.1 (Reads the API keys from .env)
 
--image_picker 1.2.3 (Picking photos for events and clubs)
+- image_picker 1.2.3 (Picking photos for events and clubs)
 
--flutter_image_compress 2.5.1 (Shrinking images before upload)
+- flutter_image_compress 2.5.1 (Shrinking images before upload)
 
--http 1.6.0 (Uploading images to ImgBB)
+- http 1.6.0 (Uploading images to ImgBB)
 
--path_provider 2.1.6 (Temporary storage for image files)
+- path_provider 2.1.6 (Temporary storage for image files)
 
--path_provider (Temporary storage for image files)
+- path_provider (Temporary storage for image files)
 
--path 1.9.1 (File path helpers for images)
+- path 1.9.1 (File path helpers for images)
 
--multi_dropdown 3.2.2 (Tag selection dropdowns)
+- multi_dropdown 3.2.2 (Tag selection dropdowns)
 
--carousel_slider 5.1.2 (Home page slideshows)
+- carousel_slider 5.1.2 (Home page slideshows)
 
 Dev-only packages:
 
--flutter_lints 6.0.0 (Code style and typing rules for ‘flutter analyze’)
+- flutter_lints 6.0.0 (Code style and typing rules for ‘flutter analyze’)
 
--flutter_test (testing)
+- flutter_test (testing)
 
 •	Dart 3.13.5
 
@@ -108,49 +110,52 @@ If you encounter java version conflicts, try using this version: https://adoptiu
 ## Commands
 
 Once your emulator for iOS or Android is set up, clone the repository:
-run   ->         git clone https://github.com/CSC-3380-Fall-2026/Team-10.git
- and make sure you're in the directory for the TigerDen project with the command:
-cd Team-10/tiger_den
+run   ->        
+``git clone https://github.com/CSC-3380-Fall-2026/Team-10.git``
+
+and make sure you're in the directory for the TigerDen project with the command:
+``cd Team-10/tiger_den``
 
 From there, create the .env file (required or the app will not build)
-‘copy .env.example .env’
+``copy .env.example .env``
 
 Open ‘.env’ and replace the placeholder values with the Algolia and ImgBB keys provided (Emailed to you by Logan @12/8/26) Without the real keys, the app still runs, but search and image uploads will not work
 
  Once finished, check to make sure you have all Flutter dependencies by running the following command:
-flutter pub get
+``flutter pub get``
 
 Once you're sure you have all dependencies, you can then launch the app in the emulator by opening the emulator you plan to use 
-
-Android: Android Studio -> More Actions -> Device Manager -> Press Play button
-IOS: Open Device Hub and start your iPhone simulator
-
 and running the command:
-flutter run
+ 
+ ``flutter run``
 
 Once the app has launched, log into the app using:
  Test User 1 
           Username:testuser1@tigerden.dev
           Password: TigerDenTest1! 
 
-To load in testing data, run the command below and press the two buttons to seed the data. This will take a while!
+To load in testing data, run the command below: 
 
-flutter run -t lib/dev/test_search_data_main.dart
+``flutter run -t lib/dev/test_search_data_main.dart``
 
-After this has finished, reload the app with flutter run to begin exploring the test events and clubs.
+Press the two buttons in order (press button 1, wait for it to finish, then press button 2) to seed the data. This will take a while! 
+
+After this has finished, reload the app with `flutter run` to begin exploring the test events and clubs.
 
 
 ## SCRIPT/DEMO
-If Testing on IOS emulator: Open Device Hub and start your emulator, then run flutter run to build the app.
-If Testing on Android Emulator: run 
+Android: Android Studio -> More Actions -> Device Manager -> Press Play button
+
+IOS: Open Device Hub and start your iPhone simulator
 
 1. Accounts and login
 The app opens on the Login screen. Without logging in, tap Sign Up to see the sign-up form (name, email, password, with validation), then go back.
 Tap Forgot Password? to see the reset page, which sends a real reset email. Go back.
 Log in with the demo account:
--Username: testuser1@tigerden.dev
--Password: TigerDenTest1!
-You will land on the Home screen.
+- Username: testuser1@tigerden.dev
+- Password: TigerDenTest1!
+
+    You will land on the Home screen.
 
 2. Home
 Featured Events and Featured Clubs slideshows pull real, public data from the database. Tap a slide to open it.
@@ -173,12 +178,12 @@ Tap RSVP: Going. The count goes up in real time, and says, "It's on your calenda
 Search "Cancelled" and open TEST: Cancelled Food Drive. The RSVP button is disabled, with the reason shown. A full or past event behaves the same way.
 
 6. Calendar
-Tap Calendar. RSVP'd events appear on the correct days and times, including the RSVPed Friday Night Blitz.
+Tap Calendar. RSVP'd events appear on the correct days and times, including the RSVPed Robot Build Night.
 Tap a day to see its events, then tap one to open its details page.
 
 7. Creating
-On Home, tap + → Create Event. Fill in a title, image, date and time, location, capacity, tags, and casual vs. official, plus public or private. Submit, then search for it, and it shows up right away.
-Tap + > Create Club. Fill in the logo, banner, category, tags, meeting info, and open vs. approval required. Submit. You're now its owner.
+On Home, tap + → Create Event. Fill in a title, image, date and time, location, capacity, tags, and casual vs. official, plus public or private. Submit wait until it says "Event Created Successfully!", then search for it, and it shows up right away. RSVP for the event.
+Tap + > Create Club. Fill in the logo, banner, category, tags, meeting info, and open vs. approval required. Submit and wait for it to complete. You're now its owner.
 
 8. Profile: edit and delete
 Tap Profile to see your info, your clubs (with your role: Owner, Member, or Pending), and the events you created.
