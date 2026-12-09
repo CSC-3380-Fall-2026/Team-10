@@ -22,9 +22,7 @@ import '../services/firestore_service.dart';
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
   } on Exception catch (e) {
@@ -33,10 +31,12 @@ Future<void> main() async {
     debugPrint("Error loading .env file: $e");
   }
 
-  runApp(const MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: ClubEditTestPage(),
-  ));
+  runApp(
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: ClubEditTestPage(),
+    ),
+  );
 }
 
 class ClubEditTestPage extends StatefulWidget {
@@ -57,34 +57,39 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
 
   // Created once (not in build) so the club list doesn't re-read the
   // database every time the page redraws.
-  late final Stream<List<Organization>> _clubs = FirestoreService().streamPublicOrganizations();
+  late final Stream<List<Organization>> _clubs = FirestoreService()
+      .streamPublicOrganizations();
 
   void _openEditor(Organization club) {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (BuildContext _) => Scaffold(
-        appBar: AppBar(title: Text('Edit: ${club.name}')),
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: ClubEditForm(orgId: club.id, currentUserId: _userId),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => Scaffold(
+          appBar: AppBar(title: Text('Edit: ${club.name}')),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ClubEditForm(orgId: club.id, currentUserId: _userId),
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   void _openCreator() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (BuildContext _) => Scaffold(
-        appBar: AppBar(title: const Text('Create a Club')),
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: ClubCreateForm(currentUserId: _userId),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => Scaffold(
+          appBar: AppBar(title: const Text('Create a Club')),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ClubCreateForm(currentUserId: _userId),
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   @override
@@ -99,7 +104,10 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
             decoration: const InputDecoration(labelText: 'Test as'),
             items: <DropdownMenuItem<String>>[
               for (final MapEntry<String, String> entry in _testUsers.entries)
-                DropdownMenuItem<String>(value: entry.key, child: Text(entry.value)),
+                DropdownMenuItem<String>(
+                  value: entry.key,
+                  child: Text(entry.value),
+                ),
             ],
             onChanged: (String? value) => setState(() => _userId = value!),
           ),
@@ -110,35 +118,44 @@ class _ClubEditTestPageState extends State<ClubEditTestPage> {
             label: const Text('Create a club'),
           ),
           const SizedBox(height: 24),
-          Text('Tap a club to edit it',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Tap a club to edit it',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           StreamBuilder<List<Organization>>(
             stream: _clubs,
-            builder: (BuildContext context, AsyncSnapshot<List<Organization>> snapshot) {
-              if (snapshot.hasError) {
-                return Text('Could not load clubs: ${snapshot.error}');
-              }
-              if (!snapshot.hasData) {
-                return const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              final List<Organization> clubs = snapshot.data!;
-              if (clubs.isEmpty) return const Text('No clubs found.');
-              return Column(
-                children: <Widget>[
-                  for (final Organization club in clubs)
-                    ListTile(
-                      title: Text(club.name),
-                      subtitle: Text(club.description,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                      trailing: const Icon(Icons.edit_outlined),
-                      onTap: () => _openEditor(club),
-                    ),
-                ],
-              );
-            },
+            builder:
+                (
+                  BuildContext context,
+                  AsyncSnapshot<List<Organization>> snapshot,
+                ) {
+                  if (snapshot.hasError) {
+                    return Text('Could not load clubs: ${snapshot.error}');
+                  }
+                  if (!snapshot.hasData) {
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  final List<Organization> clubs = snapshot.data!;
+                  if (clubs.isEmpty) return const Text('No clubs found.');
+                  return Column(
+                    children: <Widget>[
+                      for (final Organization club in clubs)
+                        ListTile(
+                          title: Text(club.name),
+                          subtitle: Text(
+                            club.description,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: const Icon(Icons.edit_outlined),
+                          onTap: () => _openEditor(club),
+                        ),
+                    ],
+                  );
+                },
           ),
         ],
       ),

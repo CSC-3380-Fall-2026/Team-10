@@ -16,10 +16,8 @@ void main() {
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? child) => Theme(
-        data: context.style.theme,
-        child: child!,
-      ),
+      builder: (BuildContext context, Widget? child) =>
+          Theme(data: context.style.theme, child: child!),
       home: const FormStylesPreviewPage(),
     ),
   );
@@ -41,11 +39,15 @@ class _FormStylesPreviewPageState extends State<FormStylesPreviewPage> {
 
   void _submit() {
     final bool valid = _formKey.currentState!.validate();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(valid
-          ? 'Everything is valid!'
-          : 'Some fields need fixing (see the red messages).'),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          valid
+              ? 'Everything is valid!'
+              : 'Some fields need fixing (see the red messages).',
+        ),
+      ),
+    );
   }
 
   @override
@@ -54,10 +56,9 @@ class _FormStylesPreviewPageState extends State<FormStylesPreviewPage> {
     final SizedBox gap = SizedBox(height: style.spaceMedium);
 
     Widget heading(String text) => Padding(
-          padding: EdgeInsets.only(
-              top: style.spaceLarge, bottom: style.spaceSmall),
-          child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-        );
+      padding: EdgeInsets.only(top: style.spaceLarge, bottom: style.spaceSmall),
+      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Form Styles (dev only)')),
@@ -128,14 +129,17 @@ class _FormStylesPreviewPageState extends State<FormStylesPreviewPage> {
                   AppDropdownOption<String>('public', 'Public'),
                   AppDropdownOption<String>('membersOnly', 'Members only'),
                 ],
-                onChanged: (String? value) => setState(() => _visibility = value),
+                onChanged: (String? value) =>
+                    setState(() => _visibility = value),
               ),
               gap,
               AppDropdown<String>(
                 label: 'Disabled dropdown',
                 value: 'a',
                 enabled: false,
-                options: const <AppDropdownOption<String>>[AppDropdownOption<String>('a', 'Can\'t change this')],
+                options: const <AppDropdownOption<String>>[
+                  AppDropdownOption<String>('a', 'Can\'t change this'),
+                ],
                 onChanged: (String? _) {},
               ),
 

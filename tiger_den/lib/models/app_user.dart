@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'model_utils.dart';
 
 /// One user of the app.
@@ -62,16 +63,16 @@ class AppUser {
   /// Converts this user into a map Firestore can save.
   /// (The id is not included because it's the document's name, not a field.)
   Map<String, Object?> toMap() => <String, Object?>{
-        'email': email,
-        'username': username,
-        'displayName': displayName,
-        'firstName': firstName,
-        'lastName': lastName,
-        'profilePhotoUrl': profilePhotoUrl,
-        'bio': bio,
-        'phone': phone,
-        'major': major,
-        'gradYear': gradYear,
-        'interests': interests,
-      };
+    'email': email,
+    'username': username,
+    'displayName': displayName,
+    'firstName': firstName,
+    'lastName': lastName,
+    'profilePhotoUrl': profilePhotoUrl,
+    'bio': bio,
+    'phone': phone,
+    'major': major,
+    'gradYear': gradYear,
+    'interests': interests,
+  };
 }

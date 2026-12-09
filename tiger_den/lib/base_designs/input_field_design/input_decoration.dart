@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../sitewide/design_main.dart';
 
-/// Colors shared by every form input, so all text boxes, dropdowns and checkboxes look the same. 
+/// Colors shared by every form input, so all text boxes, dropdowns and checkboxes look the same.
 /// Brand colors (purple/yellow) come from [AppColors] in design_main.dart.
 class AppInputColors {
   AppInputColors._();
@@ -26,7 +26,7 @@ class AppInputColors {
 /// The standard look for every text box and dropdown in the app:
 /// white rounded box, gray outline, purple outline + label when selected, red outline + message when there's an error.
 ///
-/// Used by AppTextField and AppDropdown. 
+/// Used by AppTextField and AppDropdown.
 /// You normally don't need to call this yourself, but you can for a custom field that should match:
 ///decoration: appInputDecoration(context, label: 'Room number'),
 InputDecoration appInputDecoration(
@@ -61,7 +61,9 @@ InputDecoration appInputDecoration(
       vertical: style.spaceMedium * 0.75,
     ),
     labelStyle: const TextStyle(color: AppInputColors.label),
-    floatingLabelStyle: WidgetStateTextStyle.resolveWith((Set<WidgetState> states) {
+    floatingLabelStyle: WidgetStateTextStyle.resolveWith((
+      Set<WidgetState> states,
+    ) {
       if (states.contains(WidgetState.error)) {
         return TextStyle(color: errorColor);
       }
@@ -87,4 +89,4 @@ InputDecoration appInputDecoration(
 
 /// The standard text style for what the user types or selects.
 TextStyle? appInputTextStyle(BuildContext context) =>
-      Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppInputColors.text);
+    Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppInputColors.text);

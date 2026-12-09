@@ -91,8 +91,8 @@ class AppCheckbox extends StatelessWidget {
                         color: field.hasError
                             ? errorColor
                             : (enabled
-                                ? AppInputColors.label
-                                : AppInputColors.disabled),
+                                  ? AppInputColors.label
+                                  : AppInputColors.disabled),
                         width: 2,
                       ),
                       shape: RoundedRectangleBorder(

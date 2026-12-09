@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'model_utils.dart';
 
 /// 'rsvp' = added automatically when the user RSVPs to an event.
@@ -46,21 +47,24 @@ class CalendarEntry {
       allDay: d['allDay'] as bool? ?? false,
       location: d['location'] as String?,
       type: enumFrom(
-          CalendarEntryType.values, d['type'], CalendarEntryType.personal),
+        CalendarEntryType.values,
+        d['type'],
+        CalendarEntryType.personal,
+      ),
       reminderMinutesBefore: (d['reminderMinutesBefore'] as num?)?.toInt(),
       color: d['color'] as String?,
     );
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'eventId': eventId,
-        'title': title,
-        'startTime': Timestamp.fromDate(startTime),
-        'endTime': Timestamp.fromDate(endTime),
-        'allDay': allDay,
-        'location': location,
-        'type': type.name,
-        'reminderMinutesBefore': reminderMinutesBefore,
-        'color': color,
-      };
+    'eventId': eventId,
+    'title': title,
+    'startTime': Timestamp.fromDate(startTime),
+    'endTime': Timestamp.fromDate(endTime),
+    'allDay': allDay,
+    'location': location,
+    'type': type.name,
+    'reminderMinutesBefore': reminderMinutesBefore,
+    'color': color,
+  };
 }

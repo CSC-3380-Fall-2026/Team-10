@@ -855,7 +855,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final int hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
     final String minute = date.minute.toString().padLeft(2, '0');
     final String period = date.hour < 12 ? 'AM' : 'PM';
-    return '${months[date.month - 1]} ${date.day}, ${date.year} · $hour:$minute $period';
+    return '${months[date.month - 1]} ${date.day}, ${date.year} | $hour:$minute $period';
   }
 
   Widget _buildListLoading() {

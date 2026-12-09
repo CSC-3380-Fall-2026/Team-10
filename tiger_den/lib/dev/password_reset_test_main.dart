@@ -16,13 +16,13 @@ import '../services/auth_service.dart';
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: PasswordResetTestPage(),
+    ),
   );
-  runApp(const MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: PasswordResetTestPage(),
-  ));
 }
 
 class PasswordResetTestPage extends StatefulWidget {
@@ -58,7 +58,8 @@ class _PasswordResetTestPageState extends State<PasswordResetTestPage> {
     try {
       await _auth.sendPasswordReset(email);
       _resetOk = true;
-      _resetResult = 'If an account exists for $email, a reset link was sent. '
+      _resetResult =
+          'If an account exists for $email, a reset link was sent. '
           'Check the inbox (and the spam folder).';
     } on PasswordResetException catch (e) {
       _resetOk = false;
@@ -89,7 +90,9 @@ class _PasswordResetTestPageState extends State<PasswordResetTestPage> {
       padding: const EdgeInsets.only(top: 12),
       child: Text(
         text,
-        style: TextStyle(color: ok ? Colors.green.shade800 : Colors.red.shade700),
+        style: TextStyle(
+          color: ok ? Colors.green.shade800 : Colors.red.shade700,
+        ),
       ),
     );
   }
@@ -116,8 +119,10 @@ class _PasswordResetTestPageState extends State<PasswordResetTestPage> {
           ),
           _result(_resetResult, _resetOk),
           const Divider(height: 40),
-          Text('2. Open the link in the email and choose a new password',
-              style: heading),
+          Text(
+            '2. Open the link in the email and choose a new password',
+            style: heading,
+          ),
           const Divider(height: 40),
           Text('3. Check the new password works', style: heading),
           const SizedBox(height: 8),

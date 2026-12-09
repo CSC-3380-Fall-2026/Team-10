@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'model_utils.dart';
 
 //To avoid issues and bugs, capacity will remain and act as max capacity. minCapacity is minium capcity
@@ -26,7 +27,7 @@ class EventLocation {
   });
 
   factory EventLocation.fromMap(Object? raw) {
-    final Map<String, Object?> m = objectMap(raw); 
+    final Map<String, Object?> m = objectMap(raw);
     return EventLocation(
       name: m['name'] as String? ?? '',
       address: m['address'] as String?,
@@ -37,13 +38,12 @@ class EventLocation {
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'name': name,
-        'address': address,
-        'geo': geo,
-        'isVirtual': isVirtual,
-        'meetingUrl': meetingUrl,
-      };
-
+    'name': name,
+    'address': address,
+    'geo': geo,
+    'isVirtual': isVirtual,
+    'meetingUrl': meetingUrl,
+  };
 }
 
 /// An event. Publicly visible, but owned by the user in [createdBy]
@@ -73,6 +73,7 @@ class Event {
 
   /// Null means unlimited.
   final int? capacity;
+
   ///Null means no min
   final int? minCapacity;
   final int attendeeCount;
@@ -116,7 +117,7 @@ class Event {
     final Map<String, Object?> d = doc.data() ?? <String, Object?>{};
     return Event(
       id: doc.id,
-      title: d['title'] as String? ?? '' ,
+      title: d['title'] as String? ?? '',
       description: d['description'] as String? ?? '',
       category: d['category'] as String? ?? '',
       tags: stringList(d['tags']),
@@ -130,11 +131,15 @@ class Event {
       allDay: d['allDay'] as bool? ?? false,
       timezone: d['timezone'] as String? ?? 'America/Chicago',
       location: EventLocation.fromMap(d['location']),
-      capacity: (d['capacity'] as num?)?.toInt(),  //in case a double is returned so it doesnt break
+      capacity: (d['capacity'] as num?)
+          ?.toInt(), //in case a double is returned so it doesnt break
       minCapacity: (d['minCapacity'] as num?)?.toInt(),
       attendeeCount: (d['attendeeCount'] as num?)?.toInt() ?? 0,
       visibility: enumFrom(
-          EventVisibility.values, d['visibility'], EventVisibility.public),
+        EventVisibility.values,
+        d['visibility'],
+        EventVisibility.public,
+      ),
       status: enumFrom(EventStatus.values, d['status'], EventStatus.scheduled),
       recurrence: d['recurrence'] as String?,
       createdAt: dateFrom(d['createdAt']),
@@ -143,27 +148,27 @@ class Event {
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'title': title,
-        'description': description,
-        'category': category,
-        'tags': tags,
-        'imageUrl': imageUrl,
-        'organizationId': organizationId,
-        'organizationName': organizationName,
-        'createdBy': createdBy,
-        'hostIds': hostIds,
-        'startTime': Timestamp.fromDate(startTime),
-        'endTime': Timestamp.fromDate(endTime),
-        'allDay': allDay,
-        'timezone': timezone,
-        'location': location.toMap(),
-        'capacity': capacity,
-        'minCapacity': minCapacity,
-        'attendeeCount': attendeeCount,
-        'visibility': visibility.name,
-        'status': status.name,
-        'recurrence': recurrence,
-      };
+    'title': title,
+    'description': description,
+    'category': category,
+    'tags': tags,
+    'imageUrl': imageUrl,
+    'organizationId': organizationId,
+    'organizationName': organizationName,
+    'createdBy': createdBy,
+    'hostIds': hostIds,
+    'startTime': Timestamp.fromDate(startTime),
+    'endTime': Timestamp.fromDate(endTime),
+    'allDay': allDay,
+    'timezone': timezone,
+    'location': location.toMap(),
+    'capacity': capacity,
+    'minCapacity': minCapacity,
+    'attendeeCount': attendeeCount,
+    'visibility': visibility.name,
+    'status': status.name,
+    'recurrence': recurrence,
+  };
 }
 
 /// One RSVP on an event.
@@ -192,7 +197,7 @@ class Attendee {
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'displayName': displayName,
-        'status': status.name,
-      };
+    'displayName': displayName,
+    'status': status.name,
+  };
 }

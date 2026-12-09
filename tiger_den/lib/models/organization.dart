@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'model_utils.dart';
 
 /// Roles a person can have inside an organization.
@@ -77,21 +78,21 @@ class Organization {
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'name': name,
-        'description': description,
-        'category': category,
-        'tags': tags,
-        'logoUrl': logoUrl,
-        'bannerUrl': bannerUrl,
-        'contactEmail': contactEmail,
-        'socialLinks': socialLinks,
-        'meetingInfo': meetingInfo,
-        'ownerId': ownerId,
-        'adminIds': adminIds,
-        'memberCount': memberCount,
-        'isPublic': isPublic,
-        'requiresApproval': requiresApproval,
-      };
+    'name': name,
+    'description': description,
+    'category': category,
+    'tags': tags,
+    'logoUrl': logoUrl,
+    'bannerUrl': bannerUrl,
+    'contactEmail': contactEmail,
+    'socialLinks': socialLinks,
+    'meetingInfo': meetingInfo,
+    'ownerId': ownerId,
+    'adminIds': adminIds,
+    'memberCount': memberCount,
+    'isPublic': isPublic,
+    'requiresApproval': requiresApproval,
+  };
 }
 
 /// One person inside a club.
@@ -123,10 +124,10 @@ class OrgMember {
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'displayName': displayName,
-        'role': role.name,
-        'status': status.name,
-      };
+    'displayName': displayName,
+    'role': role.name,
+    'status': status.name,
+  };
 }
 
 /// The user's side of a membership (the "My Clubs" list).
@@ -160,8 +161,8 @@ class Membership {
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'orgName': orgName,
-        'role': role.name,
-        'status': status.name,
-      };
+    'orgName': orgName,
+    'role': role.name,
+    'status': status.name,
+  };
 }

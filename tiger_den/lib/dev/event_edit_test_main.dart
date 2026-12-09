@@ -21,9 +21,7 @@ import '../pages/widgets/event_editing.dart';
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
   } on Exception catch (e) {
@@ -31,10 +29,12 @@ Future<void> main() async {
   } on Error catch (e) {
     debugPrint("Error loading .env file: $e");
   }
-  runApp(const MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: EventEditTestPage(),
-  ));
+  runApp(
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: EventEditTestPage(),
+    ),
+  );
 }
 
 class EventEditTestPage extends StatefulWidget {
@@ -63,20 +63,25 @@ class _EventEditTestPageState extends State<EventEditTestPage> {
       .orderBy('startTime', descending: true)
       .limit(30)
       .snapshots()
-      .map((QuerySnapshot<Map<String, Object?>> snap) => snap.docs.map(Event.fromDoc).toList());
+      .map(
+        (QuerySnapshot<Map<String, Object?>> snap) =>
+            snap.docs.map(Event.fromDoc).toList(),
+      );
 
   void _openEditor(Event event) {
-    Navigator.of(context).push(MaterialPageRoute<Object?>(
-      builder: (BuildContext _) => Scaffold(
-        appBar: AppBar(title: Text('Edit: ${event.title}')),
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: EventEditForm(eventId: event.id, currentUserId: _userId),
+    Navigator.of(context).push(
+      MaterialPageRoute<Object?>(
+        builder: (BuildContext _) => Scaffold(
+          appBar: AppBar(title: Text('Edit: ${event.title}')),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: EventEditForm(eventId: event.id, currentUserId: _userId),
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   @override
@@ -91,43 +96,49 @@ class _EventEditTestPageState extends State<EventEditTestPage> {
             decoration: const InputDecoration(labelText: 'Test as'),
             items: <DropdownMenuItem<String>>[
               for (final MapEntry<String, String> entry in _testUsers.entries)
-                DropdownMenuItem<String>(value: entry.key, child: Text(entry.value)),
+                DropdownMenuItem<String>(
+                  value: entry.key,
+                  child: Text(entry.value),
+                ),
             ],
             onChanged: (String? value) => setState(() => _userId = value!),
           ),
           const SizedBox(height: 24),
-          Text('Tap an event to edit it',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Tap an event to edit it',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           StreamBuilder<List<Event>>(
             stream: _events,
-            builder: (BuildContext context, AsyncSnapshot<List<Event>> snapshot) {
-              if (snapshot.hasError) {
-                return Text('Could not load events: ${snapshot.error}');
-              }
-              if (!snapshot.hasData) {
-                return const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              final List<Event> events = snapshot.data!;
-              if (events.isEmpty) return const Text('No events found.');
-              return Column(
-                children: <Widget>[
-                  for (final Event event in events)
-                    ListTile(
-                      title: Text(event.title),
-                      subtitle: Text(
-                        '${event.startTime}  ·  ${event.location.name}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: const Icon(Icons.edit_outlined),
-                      onTap: () => _openEditor(event),
-                    ),
-                ],
-              );
-            },
+            builder:
+                (BuildContext context, AsyncSnapshot<List<Event>> snapshot) {
+                  if (snapshot.hasError) {
+                    return Text('Could not load events: ${snapshot.error}');
+                  }
+                  if (!snapshot.hasData) {
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  final List<Event> events = snapshot.data!;
+                  if (events.isEmpty) return const Text('No events found.');
+                  return Column(
+                    children: <Widget>[
+                      for (final Event event in events)
+                        ListTile(
+                          title: Text(event.title),
+                          subtitle: Text(
+                            '${event.startTime}  |  ${event.location.name}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: const Icon(Icons.edit_outlined),
+                          onTap: () => _openEditor(event),
+                        ),
+                    ],
+                  );
+                },
           ),
         ],
       ),

@@ -19,22 +19,18 @@ import '../services/firestore_service.dart';
 ///   User D - pending in User B's Club            (sees "Cancel request")
 ///   User E - in no clubs                         (sees "Join")
 ///
-/// Joining and leaving here really change the database (member count and the test user's "My Clubs"). 
+/// Joining and leaving here really change the database (member count and the test user's "My Clubs").
 /// Leave or cancel afterward to undo it.
 ///
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? child) => Theme(
-        data: context.style.theme,
-        child: child!,
-      ),
+      builder: (BuildContext context, Widget? child) =>
+          Theme(data: context.style.theme, child: child!),
       home: const ClubPageTestPage(),
     ),
   );
@@ -62,7 +58,8 @@ class _ClubPageTestPageState extends State<ClubPageTestPage> {
 
   // Created once (not in build) so the list doesn't re-read the database
   // every time the page redraws.
-  late final Stream<List<Organization>> _clubs = FirestoreService().streamPublicOrganizations();
+  late final Stream<List<Organization>> _clubs = FirestoreService()
+      .streamPublicOrganizations();
 
   @override
   Widget build(BuildContext context) {
@@ -89,38 +86,41 @@ class _ClubPageTestPageState extends State<ClubPageTestPage> {
           Text('Tap a club', style: Theme.of(context).textTheme.titleMedium),
           StreamBuilder<List<Organization>>(
             stream: _clubs,
-            builder: (BuildContext context,
-                AsyncSnapshot<List<Organization>> snapshot) {
-              if (snapshot.hasError) {
-                return Text('Could not load clubs: ${snapshot.error}');
-              }
-              if (!snapshot.hasData) {
-                return const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              final List<Organization> clubs = snapshot.data!;
-              if (clubs.isEmpty) return const Text('No clubs found.');
-              return Column(
-                children: <Widget>[
-                  for (final Organization club in clubs)
-                    ListTile(
-                      title: Text(club.name),
-                      subtitle: Text(
-                        '${club.memberCount} members · '
-                        '${club.requiresApproval ? 'approval needed' : 'open'}',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => ClubPage.open(
-                        context,
-                        club.id,
-                        currentUserId: _choice.isEmpty ? null : _choice,
-                      ),
-                    ),
-                ],
-              );
-            },
+            builder:
+                (
+                  BuildContext context,
+                  AsyncSnapshot<List<Organization>> snapshot,
+                ) {
+                  if (snapshot.hasError) {
+                    return Text('Could not load clubs: ${snapshot.error}');
+                  }
+                  if (!snapshot.hasData) {
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  final List<Organization> clubs = snapshot.data!;
+                  if (clubs.isEmpty) return const Text('No clubs found.');
+                  return Column(
+                    children: <Widget>[
+                      for (final Organization club in clubs)
+                        ListTile(
+                          title: Text(club.name),
+                          subtitle: Text(
+                            '${club.memberCount} members | '
+                            '${club.requiresApproval ? 'approval needed' : 'open'}',
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => ClubPage.open(
+                            context,
+                            club.id,
+                            currentUserId: _choice.isEmpty ? null : _choice,
+                          ),
+                        ),
+                    ],
+                  );
+                },
           ),
         ],
       ),
