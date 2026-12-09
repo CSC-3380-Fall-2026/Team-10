@@ -100,8 +100,10 @@ class SessionService extends ChangeNotifier {
 
   static String _newSessionId() {
     final Random random = Random.secure();
-    return List<String>.generate(16, (int _) => random.nextInt(16).toRadixString(16))
-        .join();
+    return List<String>.generate(
+      16,
+      (int _) => random.nextInt(16).toRadixString(16),
+    ).join();
   }
 
   @override

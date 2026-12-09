@@ -19,13 +19,13 @@ import 'test_accounts.dart';
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SessionTestPage(),
+    ),
   );
-  runApp(const MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: SessionTestPage(),
-  ));
 }
 
 class SessionTestPage extends StatefulWidget {
@@ -66,18 +66,20 @@ class _SessionTestPageState extends State<SessionTestPage> {
       (TestAccount a) => a.email == s.email,
       orElse: () => TestAccount('Test User', s.email ?? '', '', 'test_user'),
     );
-    await FirestoreService().createUserProfile(AppUser(
-      id: s.uid,
-      email: s.email ?? '',
-      username: account.username,
-      displayName: account.label,
-      firstName: 'Test',
-      lastName: 'User',
-      bio: 'TEST LOGIN ACCOUNT: ${account.label}',
-      major: 'Test Major',
-      gradYear: 2028,
-      interests: <String>['testing'],
-    ));
+    await FirestoreService().createUserProfile(
+      AppUser(
+        id: s.uid,
+        email: s.email ?? '',
+        username: account.username,
+        displayName: account.label,
+        firstName: 'Test',
+        lastName: 'User',
+        bio: 'TEST LOGIN ACCOUNT: ${account.label}',
+        major: 'Test Major',
+        gradYear: 2028,
+        interests: <String>['testing'],
+      ),
+    );
   }
 
   @override
@@ -135,14 +137,17 @@ class _SessionTestPageState extends State<SessionTestPage> {
                   child: FilledButton(
                     onPressed: _busy
                         ? null
-                        : () => _run(() =>
-                            _session.logIn(account.email, account.password)),
+                        : () => _run(
+                            () =>
+                                _session.logIn(account.email, account.password),
+                          ),
                     child: Text('Log in as ${account.label}'),
                   ),
                 ),
               OutlinedButton(
-                onPressed:
-                    _busy || s == null ? null : () => _run(_session.logOut),
+                onPressed: _busy || s == null
+                    ? null
+                    : () => _run(_session.logOut),
                 child: const Text('Log out'),
               ),
             ],

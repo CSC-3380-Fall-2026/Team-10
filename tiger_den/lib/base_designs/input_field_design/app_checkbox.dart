@@ -13,7 +13,7 @@ import 'input_decoration.dart';
 ///     onChanged: (value) => setState(() => allDay = value),
 ///   )
 ///
-/// Must be checked to submit the form (e.g. terms and conditions):
+/// Must be checked to submit the form:
 ///   AppCheckbox(
 ///     label: 'I agree to the Terms and Conditions',
 ///     value: agreed,
@@ -91,8 +91,8 @@ class AppCheckbox extends StatelessWidget {
                         color: field.hasError
                             ? errorColor
                             : (enabled
-                                ? AppInputColors.label
-                                : AppInputColors.disabled),
+                                  ? AppInputColors.label
+                                  : AppInputColors.disabled),
                         width: 2,
                       ),
                       shape: RoundedRectangleBorder(

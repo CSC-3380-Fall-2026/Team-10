@@ -29,7 +29,7 @@ import 'session_service.dart';
 /// it's replaced only when a different user logs in, so this doesn't cause
 /// repeated reads no matter how many screens use it.
 ///
-/// Note: only use this AFTER `Firebase.initializeApp(...)` has run in main().
+/// Note: only use this AFTER 'Firebase.initializeApp(...)' has run in main().
 class CurrentUserService extends ChangeNotifier {
   CurrentUserService._() {
     _session.addListener(_onSessionChanged);
@@ -79,18 +79,20 @@ class CurrentUserService extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _subscription = _db.streamUser(uid).listen(
-      (AppUser? profile) {
-        _user = profile;
-        _isLoading = false;
-        notifyListeners();
-      },
-      onError: (Object error) {
-        debugPrint('CurrentUserService: could not load profile: $error');
-        _isLoading = false;
-        notifyListeners();
-      },
-    );
+    _subscription = _db
+        .streamUser(uid)
+        .listen(
+          (AppUser? profile) {
+            _user = profile;
+            _isLoading = false;
+            notifyListeners();
+          },
+          onError: (Object error) {
+            debugPrint('CurrentUserService: could not load profile: $error');
+            _isLoading = false;
+            notifyListeners();
+          },
+        );
   }
 
   @override

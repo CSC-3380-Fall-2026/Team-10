@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'model_utils.dart';
 
 /// Roles a person can have inside an organization.
@@ -53,45 +54,45 @@ class Organization {
     DateTime? this.updatedAt,
   });
 
-  factory Organization.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
+  factory Organization.fromDoc(DocumentSnapshot<Map<String, Object?>> doc) {
+    final Map<String, Object?> d = doc.data() ?? <String, Object?>{};
     return Organization(
       id: doc.id,
-      name: d['name'] ?? '',
-      description: d['description'] ?? '',
-      category: d['category'] ?? '',
+      name: d['name'] as String? ?? '',
+      description: d['description'] as String? ?? '',
+      category: d['category'] as String? ?? '',
       tags: stringList(d['tags']),
-      logoUrl: d['logoUrl'],
-      bannerUrl: d['bannerUrl'],
-      contactEmail: d['contactEmail'],
+      logoUrl: d['logoUrl'] as String?,
+      bannerUrl: d['bannerUrl'] as String?,
+      contactEmail: d['contactEmail'] as String?,
       socialLinks: stringMap(d['socialLinks']),
       meetingInfo: stringMap(d['meetingInfo']),
-      ownerId: d['ownerId'] ?? '',
+      ownerId: d['ownerId'] as String? ?? '',
       adminIds: stringList(d['adminIds']),
-      memberCount: d['memberCount'] ?? 0,
-      isPublic: d['isPublic'] ?? true,
-      requiresApproval: d['requiresApproval'] ?? false,
+      memberCount: (d['memberCount'] as num?)?.toInt() ?? 0,
+      isPublic: d['isPublic'] as bool? ?? true,
+      requiresApproval: d['requiresApproval'] as bool? ?? false,
       createdAt: dateFrom(d['createdAt']),
       updatedAt: dateFrom(d['updatedAt']),
     );
   }
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
-        'name': name,
-        'description': description,
-        'category': category,
-        'tags': tags,
-        'logoUrl': logoUrl,
-        'bannerUrl': bannerUrl,
-        'contactEmail': contactEmail,
-        'socialLinks': socialLinks,
-        'meetingInfo': meetingInfo,
-        'ownerId': ownerId,
-        'adminIds': adminIds,
-        'memberCount': memberCount,
-        'isPublic': isPublic,
-        'requiresApproval': requiresApproval,
-      };
+  Map<String, Object?> toMap() => <String, Object?>{
+    'name': name,
+    'description': description,
+    'category': category,
+    'tags': tags,
+    'logoUrl': logoUrl,
+    'bannerUrl': bannerUrl,
+    'contactEmail': contactEmail,
+    'socialLinks': socialLinks,
+    'meetingInfo': meetingInfo,
+    'ownerId': ownerId,
+    'adminIds': adminIds,
+    'memberCount': memberCount,
+    'isPublic': isPublic,
+    'requiresApproval': requiresApproval,
+  };
 }
 
 /// One person inside a club.
@@ -111,22 +112,22 @@ class OrgMember {
     DateTime? this.joinedAt,
   });
 
-  factory OrgMember.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
+  factory OrgMember.fromDoc(DocumentSnapshot<Map<String, Object?>> doc) {
+    final Map<String, Object?> d = doc.data() ?? <String, Object?>{};
     return OrgMember(
       userId: doc.id,
-      displayName: d['displayName'] ?? '',
+      displayName: d['displayName'] as String? ?? '',
       role: enumFrom(OrgRole.values, d['role'], OrgRole.member),
       status: enumFrom(MemberStatus.values, d['status'], MemberStatus.active),
       joinedAt: dateFrom(d['joinedAt']),
     );
   }
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
-        'displayName': displayName,
-        'role': role.name,
-        'status': status.name,
-      };
+  Map<String, Object?> toMap() => <String, Object?>{
+    'displayName': displayName,
+    'role': role.name,
+    'status': status.name,
+  };
 }
 
 /// The user's side of a membership (the "My Clubs" list).
@@ -148,20 +149,20 @@ class Membership {
     DateTime? this.joinedAt,
   });
 
-  factory Membership.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
+  factory Membership.fromDoc(DocumentSnapshot<Map<String, Object?>> doc) {
+    final Map<String, Object?> d = doc.data() ?? <String, Object?>{};
     return Membership(
       orgId: doc.id,
-      orgName: d['orgName'] ?? '',
+      orgName: d['orgName'] as String? ?? '',
       role: enumFrom(OrgRole.values, d['role'], OrgRole.member),
       status: enumFrom(MemberStatus.values, d['status'], MemberStatus.active),
       joinedAt: dateFrom(d['joinedAt']),
     );
   }
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
-        'orgName': orgName,
-        'role': role.name,
-        'status': status.name,
-      };
+  Map<String, Object?> toMap() => <String, Object?>{
+    'orgName': orgName,
+    'role': role.name,
+    'status': status.name,
+  };
 }

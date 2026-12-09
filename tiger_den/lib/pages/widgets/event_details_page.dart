@@ -30,14 +30,15 @@ class EventDetailsPage extends StatefulWidget {
   final FirestoreService? firestoreService;
 
   /// Opens the details page for [eventId] on top of the current screen.
-  static Future<void> open(BuildContext context, String eventId,
-      {String? currentUserId}) {
+  static Future<void> open(
+    BuildContext context,
+    String eventId, {
+    String? currentUserId,
+  }) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (BuildContext context) => EventDetailsPage(
-          eventId: eventId,
-          currentUserId: currentUserId,
-        ),
+        builder: (BuildContext context) =>
+            EventDetailsPage(eventId: eventId, currentUserId: currentUserId),
       ),
     );
   }
@@ -95,7 +96,9 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
       }
       await _db.rsvp(event, user, RsvpStatus.going);
       _showMessage('You\'re going! It\'s been added to your calendar.');
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      _showMessage('Failed to save RSVP due to a connection issue: $e');
+    } on Error catch (e) {
       _showMessage('Could not RSVP: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -109,23 +112,41 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
     try {
       await _db.cancelRsvp(event.id, uid);
       _showMessage('RSVP cancelled. It\'s been removed from your calendar.');
-    } on Object catch (e) {
-      _showMessage('Could not cancel your RSVP: $e');
+    } on Exception catch (e) {
+      _showMessage('Failed to save RSVP due to a connection issue: $e');
+    } on Error catch (e) {
+      _showMessage('Could not RSVP: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  // ---------------------------------------------------------------------------
+  //-------------------------------------------------------------------
   // Formatting
-  // ---------------------------------------------------------------------------
+  //---------------------------------------------------------------------------
 
   static const List<String> _weekdays = <String>[
-    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
   ];
   static const List<String> _months = <String>[
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   String _formatDay(DateTime date) =>
@@ -141,17 +162,17 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  /// e.g. "Friday, Nov 27, 2026 · 6:00 PM - 8:00 PM"
+  /// e.g. "Friday, Nov 27, 2026 | 6:00 PM - 8:00 PM"
   String _formatWhen(Event event) {
     final DateTime start = event.startTime;
     final DateTime end = event.endTime;
     if (event.allDay) {
       return _sameDay(start, end)
-          ? '${_formatDay(start)} · All day'
-          : '${_formatDay(start)} - ${_formatDay(end)} · All day';
+          ? '${_formatDay(start)} | All day'
+          : '${_formatDay(start)} - ${_formatDay(end)} | All day';
     }
     if (_sameDay(start, end)) {
-      return '${_formatDay(start)} · ${_formatTime(start)} - ${_formatTime(end)}';
+      return '${_formatDay(start)} | ${_formatTime(start)} - ${_formatTime(end)}';
     }
     return '${_formatDay(start)} ${_formatTime(start)} - ${_formatDay(end)} ${_formatTime(end)}';
   }
@@ -164,8 +185,9 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        foregroundColor: Colors.purple,
-        backgroundColor: Colors.grey,
+        centerTitle: true,
+        foregroundColor: AppColors.yellow,
+        backgroundColor: AppColors.purple,
         title: const Text('Event Details'),
       ),
       body: StreamBuilder<Event?>(
@@ -218,7 +240,11 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
                 child: Image.network(
                   imageUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (BuildContext context, Object error, StackTrace? stack) => const SizedBox.shrink(),
+                  errorBuilder: (
+                    BuildContext context,
+                    Object error,
+                    StackTrace? stack,
+                  ) => const SizedBox.shrink(),
                 ),
               ),
             ),
@@ -235,7 +261,8 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
             runSpacing: style.spaceExtraSmall,
             children: <Widget>[
               _buildChip(isOfficial ? 'Official club event' : 'Student event'),
-              if (event.organizationName != null && event.organizationName!.isNotEmpty)
+              if (event.organizationName != null &&
+                  event.organizationName!.isNotEmpty)
                 _buildChip('Hosted by ${event.organizationName}'),
             ],
           ),
@@ -250,7 +277,7 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
           _buildInfoRow(
             Icons.groups,
             event.capacity != null
-                ? '${event.attendeeCount} going · ${event.capacity} spots'
+                ? '${event.attendeeCount} going | ${event.capacity} spots'
                 : '${event.attendeeCount} going',
           ),
           SizedBox(height: style.spaceMedium),
@@ -295,7 +322,9 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
   Widget _buildChip(String label) {
     return Container(
       padding: EdgeInsets.symmetric(
-          horizontal: context.style.spaceSmall, vertical: context.style.spaceExtraSmall),
+        horizontal: context.style.spaceSmall,
+        vertical: context.style.spaceExtraSmall,
+      ),
       decoration: BoxDecoration(
         color: AppColors.purple.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12.0),

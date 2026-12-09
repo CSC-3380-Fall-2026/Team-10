@@ -556,3 +556,20 @@ Every screen except the event/club create and edit forms now follows `design_mai
 - Text boxes use `AppTextField`, checkboxes use `AppCheckbox`, and the search bar uses `appInputDecoration` (all in `base_designs/input_field_design`).
 
 `AppTextField` also has two optional settings: `onFieldSubmitted` (runs when Enter is pressed) and `textCapitalization` (e.g. `TextCapitalization.words` for names).
+
+
+
+## Test Search Data
+
+Last few days before submission were being worked on to ensure we had enough data before final submission.
+
+`lib/dev/test_search_data.dart` fills Firebase and search with labeled test data.
+
+Run it with: `flutter run -t lib/dev/test_search_data_main.dart -d emulator-5554` (needs the seed test users and the `.env` search keys)
+
+- **1. Add existing TEST data to search** adds every club and event whose description starts with "TEST" (the seed data) to search. Members-only events are skipped, like in the app.
+- **2. Add new test clubs and events** creates 6 clubs and 12 events linked to Users A to E, then adds them to search. Titles start with "TEST:" and descriptions with "TEST CLUB:" / "TEST EVENT:". They cover 6 club categories, official and casual events, about 25 tags, a virtual event, an all-day event and a cancelled event.
+
+Safe to run again: it reuses anything with the same name or title and moves the event dates back into the coming weeks.
+
+Firebase doesn't add anything to search on its own. Only the app's create forms and these dev pages do.

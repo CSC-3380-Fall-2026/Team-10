@@ -22,21 +22,19 @@ import '../pages/widgets/profile_page.dart';
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
-  } on Object catch (e) {
-    debugPrint('Warning: Could not load .env file: $e');
+  } on Exception catch (e) {
+    debugPrint("Error, improper .env: $e");
+  } on Error catch (e) {
+    debugPrint("Error loading .env file: $e");
   }
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? child) => Theme(
-        data: context.style.theme,
-        child: child!,
-      ),
+      builder: (BuildContext context, Widget? child) =>
+          Theme(data: context.style.theme, child: child!),
       home: const ProfileTestPage(),
     ),
   );
@@ -65,9 +63,8 @@ class _ProfileTestPageState extends State<ProfileTestPage> {
   void _openProfile() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (BuildContext context) => ProfilePage(
-          currentUserId: _choice.isEmpty ? null : _choice,
-        ),
+        builder: (BuildContext context) =>
+            ProfilePage(currentUserId: _choice.isEmpty ? null : _choice),
       ),
     );
   }

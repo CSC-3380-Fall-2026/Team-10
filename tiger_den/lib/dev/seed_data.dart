@@ -17,8 +17,8 @@ import '../services/firestore_service.dart';
 /// HOW TO RUN IT (one time):
 ///   1. Delete the old users / organizations / events collections in the
 ///      Firebase console first, so old and new test data don't mix.
-///   2. In main.dart, add `import 'dev/seed_data.dart';` at the top, and
-///      `await seedSampleData();` right after `await Firebase.initializeApp(...)`.
+///   2. In main.dart, add 'import 'dev/seed_data.dart';' at the top, and
+///      'await seedSampleData();' right after 'await Firebase.initializeApp(...)'.
 ///   3. Run the app once, check the Firebase console, then REMOVE those
 ///      lines so it doesn't create duplicates every launch.
 ///
@@ -31,25 +31,32 @@ Future<void> seedSampleData() async {
   // Users
   // ---------------------------------------------------------------------------
   AppUser testUser(String letter, String role) => AppUser(
-        id: 'test_user_${letter.toLowerCase()}',
-        email: 'user${letter.toLowerCase()}@test.com',
-        username: 'user_${letter.toLowerCase()}',
-        displayName: 'User $letter',
-        firstName: 'User',
-        lastName: letter,
-        bio: 'TEST USER: $role',
-        major: 'Test Major',
-        gradYear: 2028,
-        interests: <String>['testing'],
-      );
+    id: 'test_user_${letter.toLowerCase()}',
+    email: 'user${letter.toLowerCase()}@test.com',
+    username: 'user_${letter.toLowerCase()}',
+    displayName: 'User $letter',
+    firstName: 'User',
+    lastName: letter,
+    bio: 'TEST USER: $role',
+    major: 'Test Major',
+    gradYear: 2028,
+    interests: <String>['testing'],
+  );
 
   final AppUser userA = testUser('A', 'Owner of User A\'s Club');
   final AppUser userB = testUser(
-      'B', 'Owner of User B\'s Club, admin in User A\'s Club');
+    'B',
+    'Owner of User B\'s Club, admin in User A\'s Club',
+  );
   final AppUser userC = testUser(
-      'C', 'Member of User A\'s Club and User B\'s Club');
+    'C',
+    'Member of User A\'s Club and User B\'s Club',
+  );
   final AppUser userD = testUser('D', 'Pending member of User B\'s Club');
-  final AppUser userE = testUser('E', 'In no clubs; hosts own event, RSVPs to others');
+  final AppUser userE = testUser(
+    'E',
+    'In no clubs; hosts own event, RSVPs to others',
+  );
 
   for (final AppUser u in <AppUser>[userA, userB, userC, userD, userE]) {
     await db.createUserProfile(u);
@@ -63,12 +70,15 @@ Future<void> seedSampleData() async {
       id: '', // ignored; Firestore picks the ID
       name: 'User A\'s Club',
       ownerId: userA.id,
-      description: 'TEST CLUB: Open to join. Owner: User A. '
+      description:
+          'TEST CLUB: Open to join. Owner: User A. '
           'Admin: User B. Member: User C.',
       category: 'Test Category',
       tags: <String>['test', 'open'],
       contactEmail: 'usera@test.com',
-      socialLinks: <String, String>{'instagram': 'https://instagram.com/test_club_a'},
+      socialLinks: <String, String>{
+        'instagram': 'https://instagram.com/test_club_a',
+      },
       meetingInfo: <String, String>{
         'day': 'Monday',
         'time': '6:00 PM',
@@ -84,7 +94,8 @@ Future<void> seedSampleData() async {
       id: '',
       name: 'User B\'s Club',
       ownerId: userB.id,
-      description: 'TEST CLUB: Requires approval to join. Owner: User B. '
+      description:
+          'TEST CLUB: Requires approval to join. Owner: User B. '
           'Member: User C (approved). Pending: User D.',
       category: 'Test Category',
       tags: <String>['test', 'approval-required'],
@@ -119,87 +130,100 @@ Future<void> seedSampleData() async {
   DateTime daysFromNow(int days, int hour) =>
       DateTime(now.year, now.month, now.day + days, hour);
 
-  final String eventAId = await db.createEvent(Event(
-    id: '',
-    title: 'User A\'s Event',
-    description: 'TEST EVENT: Public event for User A\'s Club. '
-        'Going: A, B, C. Interested: E.',
-    category: 'Test Category',
-    tags: <String>['test', 'public'],
-    organizationId: clubAId,
-    organizationName: clubA.name,
-    createdBy: userA.id,
-    hostIds: <String>[userA.id, userB.id],
-    startTime: daysFromNow(7, 18),
-    endTime: daysFromNow(7, 20),
-    location: EventLocation(name: 'Test Room A', address: '123 Test St'),
-    capacity: 30,
-  ));
+  final String eventAId = await db.createEvent(
+    Event(
+      id: '',
+      title: 'User A\'s Event',
+      description:
+          'TEST EVENT: Public event for User A\'s Club. '
+          'Going: A, B, C. Interested: E.',
+      category: 'Test Category',
+      tags: <String>['test', 'public'],
+      organizationId: clubAId,
+      organizationName: clubA.name,
+      createdBy: userA.id,
+      hostIds: <String>[userA.id, userB.id],
+      startTime: daysFromNow(7, 18),
+      endTime: daysFromNow(7, 20),
+      location: EventLocation(name: 'Test Room A', address: '123 Test St'),
+      capacity: 30,
+    ),
+  );
 
-  final String eventBId = await db.createEvent(Event(
-    id: '',
-    title: 'User B\'s Members-Only Event',
-    description: 'TEST EVENT: Members-only event for User B\'s Club. '
-        'Going: B, C.',
-    category: 'Test Category',
-    tags: <String>['test', 'members-only'],
-    organizationId: clubBId,
-    organizationName: clubB.name,
-    createdBy: userB.id,
-    hostIds: <String>[userB.id],
-    startTime: daysFromNow(5, 17),
-    endTime: daysFromNow(5, 19),
-    location: EventLocation(name: 'Test Room B'),
-    visibility: EventVisibility.membersOnly,
-  ));
+  final String eventBId = await db.createEvent(
+    Event(
+      id: '',
+      title: 'User B\'s Members-Only Event',
+      description:
+          'TEST EVENT: Members-only event for User B\'s Club. '
+          'Going: B, C.',
+      category: 'Test Category',
+      tags: <String>['test', 'members-only'],
+      organizationId: clubBId,
+      organizationName: clubB.name,
+      createdBy: userB.id,
+      hostIds: <String>[userB.id],
+      startTime: daysFromNow(5, 17),
+      endTime: daysFromNow(5, 19),
+      location: EventLocation(name: 'Test Room B'),
+      visibility: EventVisibility.membersOnly,
+    ),
+  );
 
-  final String cancelledId = await db.createEvent(Event(
-    id: '',
-    title: 'User A\'s Cancelled Event',
-    description: 'TEST EVENT: This event was cancelled.',
-    category: 'Test Category',
-    tags: <String>['test', 'cancelled'],
-    organizationId: clubAId,
-    organizationName: clubA.name,
-    createdBy: userA.id,
-    hostIds: <String>[userA.id],
-    startTime: daysFromNow(12, 18),
-    endTime: daysFromNow(12, 19),
-    location: EventLocation(name: 'Test Room A'),
-  ));
+  final String cancelledId = await db.createEvent(
+    Event(
+      id: '',
+      title: 'User A\'s Cancelled Event',
+      description: 'TEST EVENT: This event was cancelled.',
+      category: 'Test Category',
+      tags: <String>['test', 'cancelled'],
+      organizationId: clubAId,
+      organizationName: clubA.name,
+      createdBy: userA.id,
+      hostIds: <String>[userA.id],
+      startTime: daysFromNow(12, 18),
+      endTime: daysFromNow(12, 19),
+      location: EventLocation(name: 'Test Room A'),
+    ),
+  );
   await db.cancelEvent(cancelledId);
 
-  final String eventEId = await db.createEvent(Event(
-    id: '',
-    title: 'User E\'s Event (No Club, Virtual)',
-    description: 'TEST EVENT: Hosted by a user without a club. '
-        'Going: E. Not going: A.',
-    category: 'Test Category',
-    tags: <String>['test', 'virtual', 'no-club'],
-    createdBy: userE.id,
-    hostIds: <String>[userE.id],
-    startTime: daysFromNow(9, 19),
-    endTime: daysFromNow(9, 21),
-    location: EventLocation(
-      name: 'Online',
-      isVirtual: true,
-      meetingUrl: 'https://example.com/test-meeting',
+  final String eventEId = await db.createEvent(
+    Event(
+      id: '',
+      title: 'User E\'s Event (No Club, Virtual)',
+      description:
+          'TEST EVENT: Hosted by a user without a club. '
+          'Going: E. Not going: A.',
+      category: 'Test Category',
+      tags: <String>['test', 'virtual', 'no-club'],
+      createdBy: userE.id,
+      hostIds: <String>[userE.id],
+      startTime: daysFromNow(9, 19),
+      endTime: daysFromNow(9, 21),
+      location: EventLocation(
+        name: 'Online',
+        isVirtual: true,
+        meetingUrl: 'https://example.com/test-meeting',
+      ),
     ),
-  ));
+  );
 
-  final String pastId = await db.createEvent(Event(
-    id: '',
-    title: 'User C\'s Past Event',
-    description: 'TEST EVENT: Already happened (completed). Going: C.',
-    category: 'Test Category',
-    tags: <String>['test', 'past'],
-    createdBy: userC.id,
-    hostIds: <String>[userC.id],
-    startTime: daysFromNow(-7, 15),
-    endTime: daysFromNow(-7, 16),
-    location: EventLocation(name: 'Test Room C'),
-    status: EventStatus.completed,
-  ));
+  final String pastId = await db.createEvent(
+    Event(
+      id: '',
+      title: 'User C\'s Past Event',
+      description: 'TEST EVENT: Already happened (completed). Going: C.',
+      category: 'Test Category',
+      tags: <String>['test', 'past'],
+      createdBy: userC.id,
+      hostIds: <String>[userC.id],
+      startTime: daysFromNow(-7, 15),
+      endTime: daysFromNow(-7, 16),
+      location: EventLocation(name: 'Test Room C'),
+      status: EventStatus.completed,
+    ),
+  );
 
   // ---------------------------------------------------------------------------
   // RSVPs (these also add calendar entries automatically)

@@ -18,16 +18,12 @@ import '../pages/widgets/event_details_page.dart';
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? child) => Theme(
-        data: context.style.theme,
-        child: child!,
-      ),
+      builder: (BuildContext context, Widget? child) =>
+          Theme(data: context.style.theme, child: child!),
       home: const EventDetailsTestPage(),
     ),
   );
@@ -60,10 +56,14 @@ class _EventDetailsTestPageState extends State<EventDetailsTestPage> {
       .orderBy('startTime', descending: true)
       .limit(30)
       .snapshots()
-      .map((QuerySnapshot<Map<String, dynamic>> snap) => snap.docs
-          .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
-              Event.fromDoc(doc))
-          .toList());
+      .map(
+        (QuerySnapshot<Map<String, Object?>> snap) => snap.docs
+            .map(
+              (QueryDocumentSnapshot<Map<String, Object?>> doc) =>
+                  Event.fromDoc(doc),
+            )
+            .toList(),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -87,43 +87,45 @@ class _EventDetailsTestPageState extends State<EventDetailsTestPage> {
             },
           ),
           const SizedBox(height: 16),
-          Text('Tap an event (newest first)',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Tap an event (newest first)',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           StreamBuilder<List<Event>>(
             stream: _events,
             builder:
                 (BuildContext context, AsyncSnapshot<List<Event>> snapshot) {
-              if (snapshot.hasError) {
-                return Text('Could not load events: ${snapshot.error}');
-              }
-              if (!snapshot.hasData) {
-                return const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              final List<Event> events = snapshot.data!;
-              if (events.isEmpty) return const Text('No events found.');
-              return Column(
-                children: <Widget>[
-                  for (final Event event in events)
-                    ListTile(
-                      title: Text(event.title),
-                      subtitle: Text(
-                        '${event.startTime} · ${event.attendeeCount} going',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => EventDetailsPage.open(
-                        context,
-                        event.id,
-                        currentUserId: _choice.isEmpty ? null : _choice,
-                      ),
-                    ),
-                ],
-              );
-            },
+                  if (snapshot.hasError) {
+                    return Text('Could not load events: ${snapshot.error}');
+                  }
+                  if (!snapshot.hasData) {
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  final List<Event> events = snapshot.data!;
+                  if (events.isEmpty) return const Text('No events found.');
+                  return Column(
+                    children: <Widget>[
+                      for (final Event event in events)
+                        ListTile(
+                          title: Text(event.title),
+                          subtitle: Text(
+                            '${event.startTime} | ${event.attendeeCount} going',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => EventDetailsPage.open(
+                            context,
+                            event.id,
+                            currentUserId: _choice.isEmpty ? null : _choice,
+                          ),
+                        ),
+                    ],
+                  );
+                },
           ),
         ],
       ),

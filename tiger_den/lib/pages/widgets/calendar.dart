@@ -8,14 +8,13 @@ import '../entire_screen/navigation_bar.dart';
 import '../entire_screen/search_page.dart';
 import 'event_details_page.dart';
 
-/// The logged-in user's personal calendar: a month grid showing their
-/// calendar entries (events they RSVP'd "going"/"interested" to, plus
-/// personal entries) on the right days, with their times.
+/// The logged-in user's personal calendar: a month grid showing their calendar entries 
+/// (events they RSVP'd to, plus personal entries) on the right days, with their times.
 ///
-/// By default it shows whoever is logged in (SessionService). Pass
-/// [currentUserId] to show a specific user's calendar instead (e.g. in tests).
+/// By default it shows whoever is logged in (SessionService). 
+/// Pass [currentUserId] to show a specific user's calendar instead.
 class Calendar extends StatefulWidget {
-  const Calendar({Key? super.key, this.currentUserId, this.firestoreService});
+  const Calendar({Key? super.key, String? this.currentUserId, FirestoreService? this.firestoreService});
 
   /// Whose calendar to show. Null = the logged-in user.
   final String? currentUserId;
@@ -39,8 +38,7 @@ class CalendarState extends State<Calendar> {
   /// The user whose calendar is loaded
   String? loadedUid;
 
-  /// One live connection to the user's calendar. It's only replaced when a
-  /// different user logs in, NOT when the page redraws or the month changes,
+  /// One live connection to the user's calendar. It's only replaced when a different user logs in, NOT when the page redraws or the month changes,
   /// so switching months doesn't cost extra database reads.
   Stream<List<CalendarEntry>>? entriesStream;
 
@@ -108,19 +106,17 @@ class CalendarState extends State<Calendar> {
   /// Just the date part (no time), used to match entries to grid days
   DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 
-  /// Groups entries by the days they fall on in [month]. An entry that spans
-  /// several days (e.g. a weekend trip) shows up on each of those days.
+  /// Groups entries by the days they fall on in [month]. An entry that spans several days (e.g. a weekend trip) shows up on each of those days.
   Map<DateTime, List<CalendarEntry>> entriesByDay(
       List<CalendarEntry> entries, DateTime month) {
     final DateTime monthStart = DateTime(month.year, month.month, 1);
     final DateTime monthEnd = DateTime(month.year, month.month + 1, 0);
-    final Map<DateTime, List<CalendarEntry>> byDay =
-        <DateTime, List<CalendarEntry>>{};
+    final Map<DateTime, List<CalendarEntry>> byDay = <DateTime, List<CalendarEntry>>{};
 
     for (final CalendarEntry entry in entries) {
       DateTime day = dateOnly(entry.startTime);
       DateTime lastDay = dateOnly(entry.endTime);
-      if (lastDay.isBefore(day)) lastDay = day; // bad data: treat as one day
+      if (lastDay.isBefore(day)) lastDay = day; 
       if (lastDay.isBefore(monthStart) || day.isAfter(monthEnd)) continue;
       if (day.isBefore(monthStart)) day = monthStart;
       if (lastDay.isAfter(monthEnd)) lastDay = monthEnd;
@@ -144,13 +140,12 @@ class CalendarState extends State<Calendar> {
   /// A short time like "6p" or "6:30p", to fit in a small day square
   String shortTime(DateTime time) {
     final int hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
-    final String minutes =
-        time.minute == 0 ? '' : ':${time.minute.toString().padLeft(2, '0')}';
+    final String minutes = time.minute == 0 ? '' : ':${time.minute.toString().padLeft(2, '0')}';
     final String period = time.hour < 12 ? 'a' : 'p';
     return '$hour$minutes$period';
   }
 
-  /// The entry's own color (e.g. '#4A90E2'), or the app's purple
+  /// The entry's own color, or the app's purple
   Color entryColor(CalendarEntry entry) {
     final String? hex = entry.color;
     if (hex != null && RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(hex)) {
@@ -159,7 +154,7 @@ class CalendarState extends State<Calendar> {
     return AppColors.purple;
   }
 
-  /// One small colored label inside a day square: "6p Mixer"
+  /// One small colored label inside a day square
   Widget buildEntryChip(CalendarEntry entry, DateTime day) {
     // Show the time only on the day the entry starts.
     final bool startsToday = dateOnly(entry.startTime) == day;
@@ -168,11 +163,8 @@ class CalendarState extends State<Calendar> {
         : '${shortTime(entry.startTime)} ${entry.title}';
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.only(top: context.style.spaceExtraSmall / 2),
-      padding: EdgeInsets.symmetric(
-        horizontal: context.style.spaceExtraSmall / 2,
-        vertical: context.style.spaceExtraSmall / 4,
-      ),
+      margin: const EdgeInsets.only(top: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
       decoration: BoxDecoration(
         color: entryColor(entry),
         borderRadius: BorderRadius.circular(3),
@@ -219,8 +211,7 @@ class CalendarState extends State<Calendar> {
         }
         final int dateNum = (index - offset) + 1;
         final DateTime day = DateTime(month.year, month.month, dateNum);
-        final List<CalendarEntry> dayEntries =
-            byDay[day] ?? <CalendarEntry>[];
+        final List<CalendarEntry> dayEntries = byDay[day] ?? <CalendarEntry>[];
         final bool isToday = day == dateOnly(today);
         final int hiddenCount = dayEntries.length - maxChips;
         final bool picked = (dateOnly(dayClicked!) == dateOnly(day) && !firstLoad);
@@ -243,7 +234,7 @@ class CalendarState extends State<Calendar> {
  
             },
             child: Padding(
-              padding: EdgeInsets.only(left: style.spaceExtraSmall / 2),
+              padding: EdgeInsets.only(left: 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -335,7 +326,7 @@ class CalendarState extends State<Calendar> {
     );
   }
 
-  /// A small note shown under the grid (e.g. not logged in, load errors)
+  /// A small note shown under the grid (not logged in, load errors)
   Widget buildNote(AppStyle style, String text) {
     return Padding(
       padding: EdgeInsets.only(top: style.spaceMedium),
@@ -425,8 +416,9 @@ class CalendarState extends State<Calendar> {
 
     return Scaffold(
       appBar: AppBar(
-        foregroundColor: Colors.purple,
-        backgroundColor: Colors.grey,
+        centerTitle: true,
+        foregroundColor: AppColors.yellow,
+        backgroundColor: AppColors.purple,
         title: const Text('Tiger Den Calendar'),
         actions: <Widget>[
           IconButton(
@@ -457,10 +449,8 @@ class CalendarState extends State<Calendar> {
                   stream: entriesStream,  
                   builder: (BuildContext context,
                       AsyncSnapshot<List<CalendarEntry>> snapshot) {
-                    final List<CalendarEntry> entries =
-                        snapshot.data ?? <CalendarEntry>[];
-                    final Map<DateTime, List<CalendarEntry>> byDay =
-                        entriesByDay(entries, dayClicked!);
+                    final List<CalendarEntry> entries = snapshot.data ?? <CalendarEntry>[];
+                    final Map<DateTime, List<CalendarEntry>> byDay = entriesByDay(entries, dayClicked!);
                     selectedEvents = byDay[dateOnly(dayClicked!)] ?? <CalendarEntry>[];  
   
                     return  Column(

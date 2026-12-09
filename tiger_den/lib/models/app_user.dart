@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'model_utils.dart';
 
 /// One user of the app.
@@ -22,37 +23,37 @@ class AppUser {
   final DateTime? updatedAt;
 
   AppUser({
-    required this.id,
-    required this.email,
-    required this.username,
-    required this.displayName,
-    this.firstName = '',
-    this.lastName = '',
-    this.profilePhotoUrl,
-    this.bio = '',
-    this.phone,
-    this.major,
-    this.gradYear,
-    this.interests = const <String>[],
-    this.createdAt,
-    this.updatedAt,
+    required String this.id,
+    required String this.email,
+    required String this.username,
+    required String this.displayName,
+    String this.firstName = '',
+    String this.lastName = '',
+    String? this.profilePhotoUrl,
+    String this.bio = '',
+    String? this.phone,
+    String? this.major,
+    int? this.gradYear,
+    List<String> this.interests = const <String>[],
+    DateTime? this.createdAt,
+    DateTime? this.updatedAt,
   });
 
   /// Builds an AppUser from a document read out of Firestore.
-  factory AppUser.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final Map<String, dynamic> d = doc.data() ?? <String, dynamic>{};
+  factory AppUser.fromDoc(DocumentSnapshot<Map<String, Object?>> doc) {
+    final Map<String, Object?> d = doc.data() ?? <String, Object?>{};
     return AppUser(
       id: doc.id,
-      email: d['email'] ?? '',
-      username: d['username'] ?? '',
-      displayName: d['displayName'] ?? '',
-      firstName: d['firstName'] ?? '',
-      lastName: d['lastName'] ?? '',
-      profilePhotoUrl: d['profilePhotoUrl'],
-      bio: d['bio'] ?? '',
-      phone: d['phone'],
-      major: d['major'],
-      gradYear: d['gradYear'],
+      email: d['email'] as String? ?? '',
+      username: d['username'] as String? ?? '',
+      displayName: d['displayName'] as String? ?? '',
+      firstName: d['firstName'] as String? ?? '',
+      lastName: d['lastName'] as String? ?? '',
+      profilePhotoUrl: d['profilePhotoUrl'] as String?,
+      bio: d['bio'] as String? ?? '',
+      phone: d['phone'] as String?,
+      major: d['major'] as String?,
+      gradYear: (d['gradYear'] as num?)?.toInt(),
       interests: stringList(d['interests']),
       createdAt: dateFrom(d['createdAt']),
       updatedAt: dateFrom(d['updatedAt']),
@@ -61,17 +62,17 @@ class AppUser {
 
   /// Converts this user into a map Firestore can save.
   /// (The id is not included because it's the document's name, not a field.)
-  Map<String, dynamic> toMap() => <String, dynamic>{
-        'email': email,
-        'username': username,
-        'displayName': displayName,
-        'firstName': firstName,
-        'lastName': lastName,
-        'profilePhotoUrl': profilePhotoUrl,
-        'bio': bio,
-        'phone': phone,
-        'major': major,
-        'gradYear': gradYear,
-        'interests': interests,
-      };
+  Map<String, Object?> toMap() => <String, Object?>{
+    'email': email,
+    'username': username,
+    'displayName': displayName,
+    'firstName': firstName,
+    'lastName': lastName,
+    'profilePhotoUrl': profilePhotoUrl,
+    'bio': bio,
+    'phone': phone,
+    'major': major,
+    'gradYear': gradYear,
+    'interests': interests,
+  };
 }

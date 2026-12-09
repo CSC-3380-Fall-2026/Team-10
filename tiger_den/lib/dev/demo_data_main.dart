@@ -26,21 +26,19 @@ import 'test_accounts.dart';
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
-  } on Object catch (e) {
-    debugPrint('Warning: Could not load .env file: $e');
+  } on Exception catch (e) {
+    debugPrint("Error, improper .env: $e");
+  } on Error catch (e) {
+    debugPrint("Error loading .env file: $e");
   }
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? child) => Theme(
-        data: context.style.theme,
-        child: child!,
-      ),
+      builder: (BuildContext context, Widget? child) =>
+          Theme(data: context.style.theme, child: child!),
       home: const DemoDataPage(),
     ),
   );
@@ -73,8 +71,10 @@ class _DemoDataPageState extends State<DemoDataPage> {
     }
     final AppUser? me = await FirestoreService().getUser(uid);
     if (me == null) {
-      _addLog('${_account.email} has no profile yet. Use "Create test '
-          'profile" on the session test page first.');
+      _addLog(
+        '${_account.email} has no profile yet. Use "Create test '
+        'profile" on the session test page first.',
+      );
       return null;
     }
     _addLog('Logged in as ${me.displayName} (${_account.email})');
@@ -93,7 +93,9 @@ class _DemoDataPageState extends State<DemoDataPage> {
         await action(me);
         _addLog('Done!');
       }
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      _addLog('Error: $e');
+    } on Error catch (e) {
       _addLog('Error: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -112,16 +114,18 @@ class _DemoDataPageState extends State<DemoDataPage> {
           FilledButton(
             onPressed: _busy
                 ? null
-                : () => _run((AppUser me) =>
-                    DemoData().createOrRefresh(me, _addLog)),
+                : () => _run(
+                    (AppUser me) => DemoData().createOrRefresh(me, _addLog),
+                  ),
             child: const Text('Create / refresh demo data'),
           ),
           const SizedBox(height: 8),
           OutlinedButton(
             onPressed: _busy
                 ? null
-                : () => _run((AppUser me) =>
-                    DemoData().resetLiveSteps(me.id, _addLog)),
+                : () => _run(
+                    (AppUser me) => DemoData().resetLiveSteps(me.id, _addLog),
+                  ),
             child: const Text('Reset live demo steps'),
           ),
           const SizedBox(height: 16),

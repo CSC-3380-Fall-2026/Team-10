@@ -35,7 +35,7 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-/// Backwards compatibility alias for `LoginScreen`.
+/// Backwards compatibility alias for 'LoginScreen'.
 typedef LoginScreen = LoginPage;
 
 class _LoginPageState extends State<LoginPage> {
@@ -124,9 +124,19 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (!mounted) return;
-      final String message = 'An unexpected error occurred. Please try again.';
+      final String message = 'Unable to sign in due to a connection issue. Please try again.\nError: $e';
+      setState(() => _errorMessage = message);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } on Error catch (e) {
+      if (!mounted) return;
+      final String message = 'An unexpected error occurred. Please try again. \nError: $e';
       setState(() => _errorMessage = message);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -361,7 +371,7 @@ class _LoginPageState extends State<LoginPage> {
                                         widget.onNavigateToSignUp!();
                                       } else {
                                         Navigator.of(context).push(
-                                          MaterialPageRoute<dynamic>(
+                                          MaterialPageRoute<void>(
                                             settings: const RouteSettings(
                                               name: AuthRoutes.signUp,
                                             ),
