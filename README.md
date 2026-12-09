@@ -185,7 +185,7 @@ Tap Profile to see your info, your clubs (with your role: Owner, Member, or Pend
 Tap a club you own (Tiger Photography Guild) to open club editing. Change the meeting location and save.
 Tap an event you created to open event editing. Change the time and save. The change also shows on the calendar.
 Events and clubs will show images on the home screen when you update them with pictures.    
-Tap the trash icon on the club or event you created in steps 17 and 18, then confirm. It's removed from your profile and from search. Clubs you're only a member of have no trash icon, because only owners can delete.
+Tap the trash icon on the club or event you created in steps 4 and 5, then confirm. It's removed from your profile and from search. Clubs you're only a member of have no trash icon, because only owners can delete.
 
 9. Staying logged in
 Close the app completely and reopen it. You're still logged in.
