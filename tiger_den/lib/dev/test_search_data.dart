@@ -19,22 +19,21 @@ import '../services/search_service.dart';
 //     then adds them to search. Safe to run again: it reuses anything with the same name or title and moves the event dates back into the coming weeks.
 class TestSearchData {
   TestSearchData({FirestoreService? firestoreService})
-      : _db = firestoreService ?? FirestoreService();
+    : _db = firestoreService ?? FirestoreService();
 
   final FirestoreService _db;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final SearchService _search = SearchService();
 
-  
   // adds existing TEST data to search
-  
 
   /// adds every club and event whose description starts with "TEST" to search. Returns how many were added.
   Future<int> indexExistingTestData(void Function(String) log) async {
     int count = 0;
 
-    final QuerySnapshot<Map<String, Object?>> clubs =
-        await _firestore.collection('organizations').get();
+    final QuerySnapshot<Map<String, Object?>> clubs = await _firestore
+        .collection('organizations')
+        .get();
     for (final QueryDocumentSnapshot<Map<String, Object?>> doc in clubs.docs) {
       final Organization club = Organization.fromDoc(doc);
       if (!club.description.startsWith('TEST')) continue;
@@ -44,8 +43,9 @@ class TestSearchData {
       }
     }
 
-    final QuerySnapshot<Map<String, Object?>> events =
-        await _firestore.collection('events').get();
+    final QuerySnapshot<Map<String, Object?>> events = await _firestore
+        .collection('events')
+        .get();
     for (final QueryDocumentSnapshot<Map<String, Object?>> doc in events.docs) {
       final Event event = Event.fromDoc(doc);
       if (!event.description.startsWith('TEST')) continue;
@@ -61,17 +61,17 @@ class TestSearchData {
     return count;
   }
 
-  
   // adds new TEST data
-
 
   Future<void> addTestData(void Function(String) log) async {
     final Map<String, AppUser> users = <String, AppUser>{};
     for (final String letter in <String>['a', 'b', 'c', 'd', 'e']) {
       final AppUser? user = await _db.getUser('test_user_$letter');
       if (user == null) {
-        log('test_user_$letter is missing. Run the seed data first '
-            '(see seed_data.dart).');
+        log(
+          'test_user_$letter is missing. Run the seed data first '
+          '(see seed_data.dart).',
+        );
         return;
       }
       users[letter] = user;
@@ -87,7 +87,8 @@ class TestSearchData {
     final Organization robotics = await _club(
       owner: a,
       name: 'TEST: Tiger Robotics Society',
-      description: 'Build and program robots for regional competitions. '
+      description:
+          'Build and program robots for regional competitions. '
           'No experience needed. Owner: User A.',
       category: 'Academic',
       tags: <String>['Technology and Engineering', 'Workshop', 'On Campus'],
@@ -99,7 +100,8 @@ class TestSearchData {
     final Organization volunteers = await _club(
       owner: b,
       name: 'TEST: Bayou Volunteers',
-      description: 'Weekend service projects around Baton Rouge. '
+      description:
+          'Weekend service projects around Baton Rouge. '
           'Owner: User B.',
       category: 'Service & Volunteer',
       tags: <String>['Volunteer', 'Public Outreach/Community', 'Off Campus'],
@@ -111,7 +113,8 @@ class TestSearchData {
     final Organization aCappella = await _club(
       owner: c,
       name: 'TEST: Purple Notes A Cappella',
-      description: 'Auditioned a cappella group that performs on campus '
+      description:
+          'Auditioned a cappella group that performs on campus '
           'every semester. Approval needed to join. Owner: User C.',
       category: 'Arts & Performance',
       tags: <String>['Music', 'Performing Arts'],
@@ -123,7 +126,8 @@ class TestSearchData {
     final Organization esports = await _club(
       owner: d,
       name: 'TEST: LSU Esports League',
-      description: 'Casual and competitive gaming nights and tournaments. '
+      description:
+          'Casual and competitive gaming nights and tournaments. '
           'Owner: User D.',
       category: 'Hobby & Interest',
       tags: <String>['Digital Gaming', 'Social'],
@@ -135,7 +139,8 @@ class TestSearchData {
     final Organization preLaw = await _club(
       owner: e,
       name: 'TEST: Pre-Law Society',
-      description: 'Guest speakers, LSAT prep and law school application '
+      description:
+          'Guest speakers, LSAT prep and law school application '
           'help. Approval needed to join. Owner: User E.',
       category: 'Professional',
       tags: <String>['Career Development', 'Lecture'],
@@ -147,7 +152,8 @@ class TestSearchData {
     final Organization international = await _club(
       owner: a,
       name: 'TEST: International Student Association',
-      description: 'A home for international students and anyone who loves '
+      description:
+          'A home for international students and anyone who loves '
           'other cultures. Owner: User A.',
       category: 'Cultural',
       tags: <String>['Cultural', 'Social', 'Culinary Arts'],
@@ -182,7 +188,8 @@ class TestSearchData {
         creator: a,
         club: robotics,
         title: 'TEST: Robot Build Night',
-        description: 'Help build this year\'s competition robot. '
+        description:
+            'Help build this year\'s competition robot. '
             'Tools and pizza provided.',
         tags: <String>['Technology and Engineering', 'Workshop', 'On Campus'],
         daysFromToday: 3,
@@ -195,7 +202,8 @@ class TestSearchData {
         creator: b,
         club: volunteers,
         title: 'TEST: Park Cleanup Day',
-        description: 'Pick up litter and plant flowers at a local park. '
+        description:
+            'Pick up litter and plant flowers at a local park. '
             'Gloves and water provided.',
         tags: <String>['Volunteer', 'The Outdoors and Nature', 'Off Campus'],
         daysFromToday: 6,
@@ -218,7 +226,8 @@ class TestSearchData {
         creator: d,
         club: esports,
         title: 'TEST: Smash Bros Tournament',
-        description: 'Double elimination bracket. Bring your own controller '
+        description:
+            'Double elimination bracket. Bring your own controller '
             'if you have one.',
         tags: <String>['Digital Gaming', 'Social', 'On Campus'],
         daysFromToday: 5,
@@ -231,7 +240,8 @@ class TestSearchData {
         creator: e,
         club: preLaw,
         title: 'TEST: LSAT Info Session',
-        description: 'Online session on how the LSAT works and how to '
+        description:
+            'Online session on how the LSAT works and how to '
             'start studying.',
         tags: <String>['Career Development', 'Lecture', 'Virtual'],
         daysFromToday: 4,
@@ -244,7 +254,8 @@ class TestSearchData {
         creator: a,
         club: international,
         title: 'TEST: Global Food Fair',
-        description: 'Food from over 20 countries, made by our members. '
+        description:
+            'Food from over 20 countries, made by our members. '
             'Proceeds go to our scholarship fund.',
         tags: <String>['Cultural', 'Culinary Arts', 'Fundraiser', 'On Campus'],
         daysFromToday: 12,
@@ -275,7 +286,8 @@ class TestSearchData {
       await _event(
         creator: b,
         title: 'TEST: Resume Review Workshop',
-        description: 'Bring a printed resume and get feedback from '
+        description:
+            'Bring a printed resume and get feedback from '
             'upperclassmen.',
         tags: <String>[
           'Career Development',
@@ -318,7 +330,8 @@ class TestSearchData {
         creator: b,
         club: volunteers,
         title: 'TEST: Cancelled Food Drive',
-        description: 'This food drive was cancelled. It shows how cancelled '
+        description:
+            'This food drive was cancelled. It shows how cancelled '
             'events look.',
         tags: <String>['Volunteer', 'Fundraiser', 'On Campus'],
         daysFromToday: 11,
@@ -347,13 +360,13 @@ class TestSearchData {
     for (final Event event in events) {
       if (await _indexEvent(event)) indexed++;
     }
-    log('Added $indexed of ${clubs.length + events.length} new test items '
-        'to search');
+    log(
+      'Added $indexed of ${clubs.length + events.length} new test items '
+      'to search',
+    );
   }
 
-  
   // Helpers
-  
 
   // this finds a test club by name, or creates it with [owner] as owner.
   Future<Organization> _club({
@@ -367,7 +380,8 @@ class TestSearchData {
     required String location,
     required bool requiresApproval,
   }) async {
-    final String id = await _findId('organizations', 'name', name) ??
+    final String id =
+        await _findId('organizations', 'name', name) ??
         await _db.createOrganization(
           Organization(
             id: '',
@@ -407,9 +421,18 @@ class TestSearchData {
   }) async {
     final DateTime today = DateTime.now();
     final DateTime start = DateTime(
-        today.year, today.month, today.day + daysFromToday, startHour);
-    final DateTime end = DateTime(today.year, today.month,
-        today.day + daysFromToday, endHour, endMinute);
+      today.year,
+      today.month,
+      today.day + daysFromToday + 14,
+      startHour,
+    );
+    final DateTime end = DateTime(
+      today.year,
+      today.month,
+      today.day + daysFromToday + 14,
+      endHour,
+      endMinute,
+    );
 
     final String? existingId = await _findId('events', 'title', title);
     final String id;
@@ -421,26 +444,28 @@ class TestSearchData {
         'status': EventStatus.scheduled.name,
       });
     } else {
-      id = await _db.createEvent(Event(
-        id: '',
-        title: title,
-        description: 'TEST EVENT: $description',
-        category: club == null ? 'casual' : 'official',
-        tags: tags,
-        organizationId: club?.id,
-        organizationName: club?.name,
-        createdBy: creator.id,
-        hostIds: <String>[creator.id],
-        startTime: start,
-        endTime: end,
-        allDay: allDay,
-        location: EventLocation(
-          name: place,
-          isVirtual: meetingUrl != null,
-          meetingUrl: meetingUrl,
+      id = await _db.createEvent(
+        Event(
+          id: '',
+          title: title,
+          description: 'TEST EVENT: $description',
+          category: club == null ? 'casual' : 'official',
+          tags: tags,
+          organizationId: club?.id,
+          organizationName: club?.name,
+          createdBy: creator.id,
+          hostIds: <String>[creator.id],
+          startTime: start,
+          endTime: end,
+          allDay: allDay,
+          location: EventLocation(
+            name: place,
+            isVirtual: meetingUrl != null,
+            meetingUrl: meetingUrl,
+          ),
+          capacity: capacity,
         ),
-        capacity: capacity,
-      ));
+      );
     }
     return (await _db.getEvent(id))!;
   }
@@ -455,14 +480,26 @@ class TestSearchData {
   }
 
   Future<bool> _indexClub(Organization club) async {
-    final String id = await _search.createIndex('club', club.name,
-        club.description, club.id, club.tags, 'official');
+    final String id = await _search.createIndex(
+      'club',
+      club.name,
+      club.description,
+      club.id,
+      club.tags,
+      'official',
+    );
     return id.isNotEmpty;
   }
 
   Future<bool> _indexEvent(Event event) async {
-    final String id = await _search.createIndex('event', event.title,
-        event.description, event.id, event.tags, event.category);
+    final String id = await _search.createIndex(
+      'event',
+      event.title,
+      event.description,
+      event.id,
+      event.tags,
+      event.category,
+    );
     return id.isNotEmpty;
   }
 }

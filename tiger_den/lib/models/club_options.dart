@@ -6,10 +6,7 @@ class ClubOptions {
   ClubOptions._();
 
   /// The categories a club can pick from.
-  static const List<String> categories = <String>[
-    'official',
-    'casual'
-  ];
+  static const List<String> categories = <String>['official', 'casual'];
 
   /// The days a club can say it meets on.
   static const List<String> meetingDays = <String>[
@@ -35,7 +32,10 @@ class ClubOptions {
 
   /// Like [withCurrent], for several values (e.g. a club's existing tags).
   static List<String> withAll(List<String> options, Iterable<String> current) {
-    return <String>[...options, ...current.where((String v) => !options.contains(v))];
+    return <String>[
+      ...options,
+      ...current.where((String v) => !options.contains(v)),
+    ];
   }
 
   /// Formats a meeting time the same way every time it's saved, e.g. "6:00 PM".
@@ -50,8 +50,9 @@ class ClubOptions {
   /// Returns null if the text isn't a time.
   static TimeOfDay? parseTime(String? text) {
     if (text == null) return null;
-    final RegExpMatch? match = RegExp(r'^\s*(\d{1,2}):(\d{2})\s*([AaPp][Mm])?\s*$')
-        .firstMatch(text);
+    final RegExpMatch? match = RegExp(
+      r'^\s*(\d{1,2}):(\d{2})\s*([AaPp][Mm])?\s*$',
+    ).firstMatch(text);
     if (match == null) return null;
     int hour = int.parse(match.group(1)!);
     final int minute = int.parse(match.group(2)!);

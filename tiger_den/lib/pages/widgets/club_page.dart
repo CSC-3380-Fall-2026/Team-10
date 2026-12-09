@@ -31,14 +31,15 @@ class ClubPage extends StatefulWidget {
   final FirestoreService? firestoreService;
 
   /// Opens the page for [orgId] on top of the current screen.
-  static Future<void> open(BuildContext context, String orgId,
-      {String? currentUserId}) {
+  static Future<void> open(
+    BuildContext context,
+    String orgId, {
+    String? currentUserId,
+  }) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (BuildContext context) => ClubPage(
-          orgId: orgId,
-          currentUserId: currentUserId,
-        ),
+        builder: (BuildContext context) =>
+            ClubPage(orgId: orgId, currentUserId: currentUserId),
       ),
     );
   }
@@ -95,9 +96,11 @@ class _ClubPageState extends State<ClubPage> {
         return;
       }
       await _db.joinOrganization(club, user);
-      _showMessage(club.requiresApproval
-          ? 'Request sent. The club\'s admins will review it.'
-          : 'You joined ${club.name}!');
+      _showMessage(
+        club.requiresApproval
+            ? 'Request sent. The club\'s admins will review it.'
+            : 'You joined ${club.name}!',
+      );
     } on Exception catch (e) {
       _showMessage('Failed to join club due to a connection issue: $e');
     } on Error catch (e) {
@@ -114,9 +117,11 @@ class _ClubPageState extends State<ClubPage> {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(isPending
-            ? 'Cancel your request to join ${club.name}?'
-            : 'Leave ${club.name}?'),
+        title: Text(
+          isPending
+              ? 'Cancel your request to join ${club.name}?'
+              : 'Leave ${club.name}?',
+        ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -135,7 +140,8 @@ class _ClubPageState extends State<ClubPage> {
     try {
       await _db.leaveOrganization(club.id, uid);
       _showMessage(
-          isPending ? 'Join request cancelled.' : 'You left ${club.name}.');
+        isPending ? 'Join request cancelled.' : 'You left ${club.name}.',
+      );
     } on Exception catch (e) {
       _showMessage('Failed to update membership due to a connection issue: $e');
     } on Error catch (e) {
@@ -160,8 +166,7 @@ class _ClubPageState extends State<ClubPage> {
       ),
       body: StreamBuilder<Organization?>(
         stream: _clubStream,
-        builder:
-            (BuildContext context, AsyncSnapshot<Organization?> snapshot) {
+        builder: (BuildContext context, AsyncSnapshot<Organization?> snapshot) {
           if (snapshot.hasError) {
             return _buildMessage('Could not load this club.');
           }
@@ -194,9 +199,10 @@ class _ClubPageState extends State<ClubPage> {
     final String meetingDay = club.meetingInfo['day'] ?? '';
     final String meetingTime = club.meetingInfo['time'] ?? '';
     final String meetingLocation = club.meetingInfo['location'] ?? '';
-    final String meetingWhen = <String>[meetingDay, meetingTime]
-        .where((String part) => part.isNotEmpty)
-        .join(' at ');
+    final String meetingWhen = <String>[
+      meetingDay,
+      meetingTime,
+    ].where((String part) => part.isNotEmpty).join(' at ');
 
     return SingleChildScrollView(
       child: Column(
@@ -216,9 +222,11 @@ class _ClubPageState extends State<ClubPage> {
                   runSpacing: style.spaceExtraSmall,
                   children: <Widget>[
                     if (club.category.isNotEmpty) _buildChip(club.category),
-                    _buildChip(club.requiresApproval
-                        ? 'Approval to join'
-                        : 'Open to join'),
+                    _buildChip(
+                      club.requiresApproval
+                          ? 'Approval to join'
+                          : 'Open to join',
+                    ),
                   ],
                 ),
                 SizedBox(height: style.spaceMedium),
@@ -232,8 +240,7 @@ class _ClubPageState extends State<ClubPage> {
                   _buildInfoRow(Icons.schedule, 'Meets $meetingWhen'),
                 if (meetingLocation.isNotEmpty)
                   _buildInfoRow(Icons.place, meetingLocation),
-                if (club.contactEmail != null &&
-                    club.contactEmail!.isNotEmpty)
+                if (club.contactEmail != null && club.contactEmail!.isNotEmpty)
                   _buildInfoRow(Icons.email_outlined, club.contactEmail!),
                 for (final MapEntry<String, String> link
                     in club.socialLinks.entries)
@@ -270,7 +277,9 @@ class _ClubPageState extends State<ClubPage> {
   Widget _buildHeader(BuildContext context, Organization club) {
     final String? bannerUrl = club.bannerUrl;
     final String? logoUrl = club.logoUrl;
-    final String firstLetter = club.name.isEmpty ? '?' : club.name.substring(0, 1).toUpperCase();
+    final String firstLetter = club.name.isEmpty
+        ? '?'
+        : club.name.substring(0, 1).toUpperCase();
 
     final Widget fallbackLogo = CircleAvatar(
       radius: 36.0,
@@ -295,15 +304,24 @@ class _ClubPageState extends State<ClubPage> {
               ? Image.network(
                   bannerUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (BuildContext context, Object error,
-                          StackTrace? stackTrace) =>
-                      Container(color: AppColors.purple.withValues(alpha: 0.2)),
+                  errorBuilder:
+                      (
+                        BuildContext context,
+                        Object error,
+                        StackTrace? stackTrace,
+                      ) => Container(
+                        color: AppColors.purple.withValues(alpha: 0.2),
+                      ),
                 )
               : Container(color: AppColors.purple.withValues(alpha: 0.2)),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(
-              context.style.pageMargin, context.style.spaceMedium, context.style.pageMargin, 0),
+            context.style.pageMargin,
+            context.style.spaceMedium,
+            context.style.pageMargin,
+            0,
+          ),
           child: Row(
             children: <Widget>[
               logoUrl != null && logoUrl.isNotEmpty
@@ -313,9 +331,11 @@ class _ClubPageState extends State<ClubPage> {
                         width: 72.0,
                         height: 72.0,
                         fit: BoxFit.cover,
-                        errorBuilder: (BuildContext context, Object error,
-                                StackTrace? stackTrace) =>
-                            fallbackLogo,
+                        errorBuilder: (
+                          BuildContext context,
+                          Object error,
+                          StackTrace? stackTrace,
+                        ) => fallbackLogo,
                       ),
                     )
                   : fallbackLogo,
@@ -323,9 +343,7 @@ class _ClubPageState extends State<ClubPage> {
               Expanded(
                 child: Text(
                   club.name,
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
+                  style: Theme.of(context).textTheme.headlineSmall
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -339,7 +357,9 @@ class _ClubPageState extends State<ClubPage> {
   Widget _buildChip(String label) {
     return Container(
       padding: EdgeInsets.symmetric(
-          horizontal: context.style.spaceSmall, vertical: context.style.spaceExtraSmall),
+        horizontal: context.style.spaceSmall,
+        vertical: context.style.spaceExtraSmall,
+      ),
       decoration: BoxDecoration(
         color: AppColors.purple.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12.0),
@@ -381,70 +401,78 @@ class _ClubPageState extends State<ClubPage> {
       stream: membershipsStream,
       builder:
           (BuildContext context, AsyncSnapshot<List<Membership>> snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox(
-            height: 48.0,
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const SizedBox(
+                height: 48.0,
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
 
-        Membership? mine;
-        for (final Membership membership
-            in snapshot.data ?? const <Membership>[]) {
-          if (membership.orgId == club.id) {
-            mine = membership;
-            break;
-          }
-        }
+            Membership? mine;
+            for (final Membership membership
+                in snapshot.data ?? const <Membership>[]) {
+              if (membership.orgId == club.id) {
+                mine = membership;
+                break;
+              }
+            }
 
-        // Owners and admins manage the club, so they can't leave from here
-        // (leaving would leave the club without them in its admin list).
-        if (club.ownerId == uid || mine?.role == OrgRole.owner) {
-          return _buildStatusRow(Icons.star, 'You own this club');
-        }
-        if (club.adminIds.contains(uid) || mine?.role == OrgRole.admin) {
-          return _buildStatusRow(Icons.shield, 'You\'re an admin of this club');
-        }
+            // Owners and admins manage the club, so they can't leave from here
+            // (leaving would leave the club without them in its admin list).
+            if (club.ownerId == uid || mine?.role == OrgRole.owner) {
+              return _buildStatusRow(Icons.star, 'You own this club');
+            }
+            if (club.adminIds.contains(uid) || mine?.role == OrgRole.admin) {
+              return _buildStatusRow(
+                Icons.shield,
+                'You\'re an admin of this club',
+              );
+            }
 
-        if (mine != null && mine.status == MemberStatus.pending) {
-          return _buildStatusWithAction(
-            icon: Icons.hourglass_top,
-            iconColor: Colors.orange,
-            status: 'Request pending. An admin needs to approve it.',
-            actionLabel: 'Cancel request',
-            onPressed: () => _leave(club, isPending: true),
-          );
-        }
-        if (mine != null) {
-          return _buildStatusWithAction(
-            icon: Icons.check_circle,
-            iconColor: Colors.green,
-            status: 'You\'re a member. It\'s in your "My Clubs".',
-            actionLabel: 'Leave club',
-            onPressed: () => _leave(club, isPending: false),
-          );
-        }
+            if (mine != null && mine.status == MemberStatus.pending) {
+              return _buildStatusWithAction(
+                icon: Icons.hourglass_top,
+                iconColor: Colors.orange,
+                status: 'Request pending. An admin needs to approve it.',
+                actionLabel: 'Cancel request',
+                onPressed: () => _leave(club, isPending: true),
+              );
+            }
+            if (mine != null) {
+              return _buildStatusWithAction(
+                icon: Icons.check_circle,
+                iconColor: Colors.green,
+                status: 'You\'re a member. It\'s in your "My Clubs".',
+                actionLabel: 'Leave club',
+                onPressed: () => _leave(club, isPending: false),
+              );
+            }
 
-        return SizedBox(
-          width: double.infinity,
-          height: 48.0,
-          child: ElevatedButton(
-            onPressed: _busy ? null : () => _join(club),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.purple,
-              foregroundColor: AppColors.white,
-            ),
-            child: Text(_busy
-                ? 'Saving...'
-                : (club.requiresApproval ? 'Request to join' : 'Join')),
-          ),
-        );
-      },
+            return SizedBox(
+              width: double.infinity,
+              height: 48.0,
+              child: ElevatedButton(
+                onPressed: _busy ? null : () => _join(club),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.purple,
+                  foregroundColor: AppColors.white,
+                ),
+                child: Text(
+                  _busy
+                      ? 'Saving...'
+                      : (club.requiresApproval ? 'Request to join' : 'Join'),
+                ),
+              ),
+            );
+          },
     );
   }
 
-  Widget _buildStatusRow(IconData icon, String status,
-      {Color iconColor = AppColors.purple}) {
+  Widget _buildStatusRow(
+    IconData icon,
+    String status, {
+    Color iconColor = AppColors.purple,
+  }) {
     return Row(
       children: <Widget>[
         Icon(icon, color: iconColor),

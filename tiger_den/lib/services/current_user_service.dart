@@ -79,18 +79,20 @@ class CurrentUserService extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _subscription = _db.streamUser(uid).listen(
-      (AppUser? profile) {
-        _user = profile;
-        _isLoading = false;
-        notifyListeners();
-      },
-      onError: (Object error) {
-        debugPrint('CurrentUserService: could not load profile: $error');
-        _isLoading = false;
-        notifyListeners();
-      },
-    );
+    _subscription = _db
+        .streamUser(uid)
+        .listen(
+          (AppUser? profile) {
+            _user = profile;
+            _isLoading = false;
+            notifyListeners();
+          },
+          onError: (Object error) {
+            debugPrint('CurrentUserService: could not load profile: $error');
+            _isLoading = false;
+            notifyListeners();
+          },
+        );
   }
 
   @override

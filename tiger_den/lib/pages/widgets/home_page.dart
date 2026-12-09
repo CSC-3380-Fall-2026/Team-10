@@ -105,13 +105,13 @@ class _HomePageState extends State<HomePage> {
     final String minute = start.minute.toString().padLeft(2, '0');
     final String period = start.hour < 12 ? 'AM' : 'PM';
     final String datePart = event.allDay
-        ? '${_months[start.month - 1]} ${start.day} · All day'
-        : '${_months[start.month - 1]} ${start.day} · $hour:$minute $period';
+        ? '${_months[start.month - 1]} ${start.day} | All day'
+        : '${_months[start.month - 1]} ${start.day} | $hour:$minute $period';
     final String locationName = event.location.isVirtual
         ? 'Online'
         : event.location.name.trim();
     if (locationName.isEmpty) return datePart;
-    return '$datePart · $locationName';
+    return '$datePart | $locationName';
   }
 
   String _formatClubSubtitle(Organization club) {
@@ -120,7 +120,7 @@ class _HomePageState extends State<HomePage> {
         : '${club.memberCount} members';
     final String category = club.category.trim();
     if (category.isEmpty) return members;
-    return '$members · $category';
+    return '$members | $category';
   }
 
   Widget _buildImageFallback(IconData icon) {

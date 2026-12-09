@@ -66,11 +66,12 @@ class EventEditFormState extends State<EventEditForm> {
   TextEditingController capacityController = TextEditingController();
   TextEditingController meetingLinkController = TextEditingController();
   TextEditingController minCapController = TextEditingController();
-  MultiSelectController<String> multiSelectController = MultiSelectController<String>();
+  MultiSelectController<String> multiSelectController =
+      MultiSelectController<String>();
 
   bool virtualChecked = false;
   bool allDayChecked = false;
-  
+
   /// "official" (for a club) or "casual"
   String category = "casual";
 
@@ -96,15 +97,18 @@ class EventEditFormState extends State<EventEditForm> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(text),
-        duration:
-            isError ? const Duration(seconds: 6) : const Duration(seconds: 4),
+        duration: isError
+            ? const Duration(seconds: 6)
+            : const Duration(seconds: 4),
       ),
     );
   }
 
   /// The clubs the current user owns or is an admin of
   List<Membership> get adminMemberships => userMemberships
-      .where((Membership m) => m.role == OrgRole.owner || m.role == OrgRole.admin)
+      .where(
+        (Membership m) => m.role == OrgRole.owner || m.role == OrgRole.admin,
+      )
       .toList();
 
   /// Returns whether the current user manages at least one club
@@ -117,17 +121,20 @@ class EventEditFormState extends State<EventEditForm> {
     if (e.createdBy == widget.currentUserId) return true;
     if (e.hostIds.contains(widget.currentUserId)) return true;
     final String? orgId = e.organizationId;
-    return orgId != null && adminMemberships.any((Membership m) => m.orgId == orgId);
+    return orgId != null &&
+        adminMemberships.any((Membership m) => m.orgId == orgId);
   }
 
-  /// Returns whether the user is the creator, used for public/private visibility toggle 
+  /// Returns whether the user is the creator, used for public/private visibility toggle
   bool isCreator() => event != null && event!.createdBy == widget.currentUserId;
 
   /// Loads the event and the user's memberships, and fills in the form
   Future<void> loadInitialData() async {
     try {
       final Event? loaded = await firestoreService.getEvent(widget.eventId);
-      final List<Membership> memberships = await firestoreService.streamMyMemberships(widget.currentUserId).first;
+      final List<Membership> memberships = await firestoreService
+          .streamMyMemberships(widget.currentUserId)
+          .first;
       if (!mounted) return;
       setState(() {
         event = loaded;
@@ -159,7 +166,11 @@ class EventEditFormState extends State<EventEditForm> {
     category = e.category == 'official' ? 'official' : 'casual';
     selectedClubId = e.organizationId;
     selectedTags = List<String>.from(e.tags);
-    selectedStartDate = DateTime( e.startTime.year, e.startTime.month, e.startTime.day);
+    selectedStartDate = DateTime(
+      e.startTime.year,
+      e.startTime.month,
+      e.startTime.day,
+    );
     selectedEndDate = DateTime(e.endTime.year, e.endTime.month, e.endTime.day);
     selectedStartTime = TimeOfDay.fromDateTime(e.startTime);
     selectedEndTime = TimeOfDay.fromDateTime(e.endTime);
@@ -188,7 +199,9 @@ class EventEditFormState extends State<EventEditForm> {
       }
       setState(() => selectedImage = compressed);
     } on Exception catch (e) {
-      showMessage('Failed to access or compress image to size for database: $e');
+      showMessage(
+        'Failed to access or compress image to size for database: $e',
+      );
     } on Error catch (e) {
       showMessage('Could not pick image: $e');
     }
@@ -236,7 +249,10 @@ class EventEditFormState extends State<EventEditForm> {
     }
     final Event? currentEvent = event;
     if (currentEvent == null || !canEdit()) {
-      showMessage('You do not have permission to edit this event.', isError: true);
+      showMessage(
+        'You do not have permission to edit this event.',
+        isError: true,
+      );
       return;
     }
 
@@ -287,8 +303,9 @@ class EventEditFormState extends State<EventEditForm> {
       String? orgName;
       if (category == 'official' && selectedClubId != null) {
         orgId = selectedClubId;
-        final Iterable<Membership> match =
-            userMemberships.where((Membership m) => m.orgId == orgId);
+        final Iterable<Membership> match = userMemberships.where(
+          (Membership m) => m.orgId == orgId,
+        );
         orgName = match.isNotEmpty
             ? match.first.orgName
             : currentEvent.organizationName; // keep the existing name copy
@@ -378,7 +395,10 @@ class EventEditFormState extends State<EventEditForm> {
           errorDetail: e.toString(),
         );
       } else {
-        showMessage('Event Not Updated: Network error saving event: $e', isError: true);
+        showMessage(
+          'Event Not Updated: Network error saving event: $e',
+          isError: true,
+        );
       }
     } on Error catch (e) {
       if (firestoreUpdated) {
@@ -420,10 +440,14 @@ class EventEditFormState extends State<EventEditForm> {
       }
       return true;
     } on Exception catch (e) {
-      debugPrint('Event saved, but the search index was not updated due to Network Error: $e');
+      debugPrint(
+        'Event saved, but the search index was not updated due to Network Error: $e',
+      );
       return false;
     } on Error catch (e) {
-      debugPrint('Event saved, but the search index was not updated due to Error: $e');
+      debugPrint(
+        'Event saved, but the search index was not updated due to Error: $e',
+      );
       return false;
     }
   }
@@ -441,13 +465,12 @@ class EventEditFormState extends State<EventEditForm> {
     imageService.cleanUp().catchError((Object _) {});
     super.dispose();
   }
-  
+
   // Form fields (same as the event creation form)
 
-  String? requiredText(String? value) =>
-      (value == null || value.trim().isEmpty)
-          ? 'You must fill this section out'
-          : null;
+  String? requiredText(String? value) => (value == null || value.trim().isEmpty)
+      ? 'You must fill this section out'
+      : null;
 
   Widget buildTitleField() {
     return AppTextField(
@@ -466,7 +489,8 @@ class EventEditFormState extends State<EventEditForm> {
     if (url != null && url.isNotEmpty) {
       return Image.network(
         url,
-        errorBuilder: (BuildContext _, Object _, StackTrace? _) => const Text('Current image could not load.'),
+        errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
+            const Text('Current image could not load.'),
       );
     }
     return const Text('No image. Tap to add one.');
@@ -518,7 +542,8 @@ class EventEditFormState extends State<EventEditForm> {
   Widget buildDatePicker({required bool isStart}) {
     final DateTime? selected = isStart ? selectedStartDate : selectedEndDate;
     return FormField<DateTime>(
-      validator: (DateTime? _) => selected == null ? 'You must fill this out.' : null,
+      validator: (DateTime? _) =>
+          selected == null ? 'You must fill this out.' : null,
       builder: (FormFieldState<DateTime> state) {
         final String buttonText = selected == null
             ? (isStart ? 'Start Date' : 'End Date')
@@ -559,7 +584,7 @@ class EventEditFormState extends State<EventEditForm> {
     );
   }
 
-///Builds the checkbox specifying whether the event is an all-day event
+  ///Builds the checkbox specifying whether the event is an all-day event
   Widget buildAllDayCheckbox() {
     return Expanded(
       child: AppCheckbox(
@@ -574,8 +599,7 @@ class EventEditFormState extends State<EventEditForm> {
     );
   }
 
-
-  Widget buildVirtualCheckbox(){
+  Widget buildVirtualCheckbox() {
     return Expanded(
       child: AppCheckbox(
         label: 'Virtual?',
@@ -589,7 +613,7 @@ class EventEditFormState extends State<EventEditForm> {
     );
   }
 
-   ///Builds the virtual event checkbox, the conditional meeting link input field, and the all day checkbox
+  ///Builds the virtual event checkbox, the conditional meeting link input field, and the all day checkbox
   Widget buildCheckboxRow() {
     final AppStyle style = context.style;
     return Column(
@@ -663,7 +687,7 @@ class EventEditFormState extends State<EventEditForm> {
   Widget buildCapacityField(bool isMin) {
     TextEditingController control = capacityController;
     String label = 'Maxiumum Attendance';
-    if(isMin){
+    if (isMin) {
       control = minCapController;
       label = 'Minimum Attendance';
     }
@@ -695,11 +719,8 @@ class EventEditFormState extends State<EventEditForm> {
           'official',
           'Event for Official Organization or Club',
         ),
-        AppDropdownOption<String>(
-          'casual',
-          'All Other Events',
-         ),
-       ],
+        AppDropdownOption<String>('casual', 'All Other Events'),
+      ],
       onChanged: (String? value) {
         if (value != null) setState(() => category = value);
       },
@@ -711,8 +732,8 @@ class EventEditFormState extends State<EventEditForm> {
     if (category != 'official') return const SizedBox.shrink();
     final String? validClubId =
         adminMemberships.any((Membership m) => m.orgId == selectedClubId)
-            ? selectedClubId
-            : null;
+        ? selectedClubId
+        : null;
     return AppDropdown<String>(
       key: ValueKey<String?>(validClubId),
       label: 'Select the Club the Event is for',
@@ -746,19 +767,25 @@ class EventEditFormState extends State<EventEditForm> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(style.radius),
           borderSide: const BorderSide(color: AppColors.purple, width: 2),
-          ),
         ),
-        items: tagService.fetchTags().map((String tag) => DropdownItem<String>(
-                label: tag,
-                value: tag,
-                selected: selectedTags.contains(tag),
-              )).toList(),
+      ),
+      items: tagService
+          .fetchTags()
+          .map(
+            (String tag) => DropdownItem<String>(
+              label: tag,
+              value: tag,
+              selected: selectedTags.contains(tag),
+            ),
+          )
+          .toList(),
       onSelectionChange: (List<String> selectedItems) {
         setState(() => selectedTags = selectedItems);
       },
     );
   }
-  ///Builds the row containing both min and max capacity 
+
+  ///Builds the row containing both min and max capacity
   Widget buildCapacityRow() {
     final AppStyle style = context.style;
     return Column(
@@ -773,7 +800,7 @@ class EventEditFormState extends State<EventEditForm> {
 
   ///Builds the row containings the checkboxes for public and private (hopefully)
   Widget buildIsPublicRow() {
-    if(!isCreator()){
+    if (!isCreator()) {
       return const SizedBox.shrink();
     }
     return AppCheckbox(
@@ -805,7 +832,8 @@ class EventEditFormState extends State<EventEditForm> {
     if (!canEdit()) {
       return const Center(
         child: Text(
-            'Only the event creator, a host, or a club admin can edit this event.'),
+          'Only the event creator, a host, or a club admin can edit this event.',
+        ),
       );
     }
 
@@ -836,17 +864,11 @@ class EventEditFormState extends State<EventEditForm> {
             ],
             gap,
             buildCapacityRow(),
-            if (isAdmin()) ...<Widget>[
-              gap,
-              buildEventTypeDropdown(),
-            ],
-            if (category == 'official') ...<Widget>[
-              gap,
-              buildClubDropdown(),
-            ],
+            if (isAdmin()) ...<Widget>[gap, buildEventTypeDropdown()],
+            if (category == 'official') ...<Widget>[gap, buildClubDropdown()],
             gap,
             buildTagsDropdown(),
-            if(isCreator()) ...<Widget>[
+            if (isCreator()) ...<Widget>[
               SizedBox(height: style.spaceSmall),
               buildIsPublicRow(),
             ],

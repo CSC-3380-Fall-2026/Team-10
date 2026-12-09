@@ -12,9 +12,7 @@ import 'test_search_data.dart';
 /// Needs the seed test users (User A to User E) and the .env search keys. The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   try {
     await dotenv.load(fileName: '.env'); // needed for search (Algolia) keys
   } on Exception catch (e) {
@@ -25,10 +23,8 @@ Future<void> main() async {
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? child) => Theme(
-        data: context.style.theme,
-        child: child!,
-      ),
+      builder: (BuildContext context, Widget? child) =>
+          Theme(data: context.style.theme, child: child!),
       home: const TestSearchDataPage(),
     ),
   );
@@ -78,8 +74,9 @@ class _TestSearchDataPageState extends State<TestSearchDataPage> {
           FilledButton(
             onPressed: _busy
                 ? null
-                : () => _run(() =>
-                    TestSearchData().indexExistingTestData(_addLog)),
+                : () => _run(
+                    () => TestSearchData().indexExistingTestData(_addLog),
+                  ),
             child: const Text('1. Add existing TEST data to search'),
           ),
           const SizedBox(height: 8),

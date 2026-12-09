@@ -22,7 +22,7 @@ import 'input_decoration.dart';
 /// Multi-line (e.g. a description):
 ///   AppTextField(label:  'Description', maxLines: 4, maxLength: 500)
 ///
-/// Put fields inside a 'Form' and call 'formKey.currentState!.validate()' to check them. 
+/// Put fields inside a 'Form' and call 'formKey.currentState!.validate()' to check them.
 /// Required fields automatically show "<label> is required" when empty; [validator] can add extra rules on top.
 class AppTextField extends StatefulWidget {
   const AppTextField({
@@ -45,10 +45,14 @@ class AppTextField extends StatefulWidget {
     void Function(String)? this.onFieldSubmitted,
     Iterable<String>? this.autofillHints,
     TextCapitalization this.textCapitalization = TextCapitalization.none,
-  })  : assert(controller == null || initialValue == null,
-            'Use either controller or initialValue, not both.'),
-        assert(!isPassword || maxLines == 1,
-            'Password fields must be a single line.');
+  }) : assert(
+         controller == null || initialValue == null,
+         'Use either controller or initialValue, not both.',
+       ),
+       assert(
+         !isPassword || maxLines == 1,
+         'Password fields must be a single line.',
+       );
 
   /// Text shown on the field, e.g. "Email".
   final String label;
@@ -113,9 +117,11 @@ class _AppTextFieldState extends State<AppTextField> {
     final IconButton? passwordToggle = widget.isPassword
         ? IconButton(
             tooltip: _obscured ? 'Show password' : 'Hide password',
-            icon: Icon(_obscured
-                ? Icons.visibility_outlined
-                : Icons.visibility_off_outlined),
+            icon: Icon(
+              _obscured
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
             onPressed: () => setState(() => _obscured = !_obscured),
           )
         : null;
@@ -137,7 +143,8 @@ class _AppTextFieldState extends State<AppTextField> {
       validator: _validate,
       keyboardType: widget.isPassword
           ? TextInputType.visiblePassword
-          : (widget.keyboardType ?? (widget.maxLines > 1 ? TextInputType.multiline : null)),
+          : (widget.keyboardType ??
+                (widget.maxLines > 1 ? TextInputType.multiline : null)),
       textInputAction: widget.textInputAction,
       obscureText: widget.isPassword && _obscured,
       enableSuggestions: !widget.isPassword,

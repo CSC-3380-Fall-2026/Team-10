@@ -67,7 +67,8 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   TextEditingController instagramController = TextEditingController();
   TextEditingController discordController = TextEditingController();
   TextEditingController meetingLocationController = TextEditingController();
-  MultiSelectController<String> tagsController = MultiSelectController<String>();
+  MultiSelectController<String> tagsController =
+      MultiSelectController<String>();
 
   String? selectedCategory;
   List<String> selectedTags = <String>[];
@@ -87,8 +88,9 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(text),
-        duration:
-            isError ? const Duration(seconds: 6) : const Duration(seconds: 4),
+        duration: isError
+            ? const Duration(seconds: 6)
+            : const Duration(seconds: 4),
       ),
     );
   }
@@ -96,7 +98,9 @@ class ClubCreateFormState extends State<ClubCreateForm> {
   /// Loads the current user's profile (needed to make them the owner)
   Future<void> loadInitialData() async {
     try {
-      final AppUser? user = await firestoreService.getUser(widget.currentUserId);
+      final AppUser? user = await firestoreService.getUser(
+        widget.currentUserId,
+      );
       if (!mounted) return;
       setState(() {
         owner = user;
@@ -229,7 +233,10 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         if (selectedBanner != null) {
           bannerUrl = await imageService.uploadImageToImgbb(selectedBanner);
           if (bannerUrl == null) {
-            showMessage('Banner upload failed. Club not created.', isError: true);
+            showMessage(
+              'Banner upload failed. Club not created.',
+              isError: true,
+            );
             return;
           }
         }
@@ -285,7 +292,10 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       if (newId != null) {
         await _revertCreatedClub(newId, creator.id, errorDetail: e.toString());
       } else {
-        showMessage('Club Not Created: Error with with network: $e', isError: true);
+        showMessage(
+          'Club Not Created: Error with with network: $e',
+          isError: true,
+        );
       }
     } on Error catch (e) {
       if (newId != null) {
@@ -315,12 +325,14 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       );
       return indexId.isNotEmpty;
     } on Exception catch (e) {
-      debugPrint('Network Error: Club created, but it was not added to search: $e');
+      debugPrint(
+        'Network Error: Club created, but it was not added to search: $e',
+      );
       return false;
     } on Error catch (e) {
       debugPrint('Error: Club created, but it was not added to search: $e');
       return false;
-    } 
+    }
   }
 
   /// Empties the form so another club can be created
@@ -377,7 +389,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         Center(child: Text(label, style: style.textTheme.labelLarge)),
         SizedBox(height: style.spaceExtraSmall),
         GestureDetector(
-          onTap: () async => pickImage(isLogo: isLogo), 
+          onTap: () async => pickImage(isLogo: isLogo),
           child: Container(
             height: style.s(120),
             width: double.infinity,
@@ -392,7 +404,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
               child: selected == null
                   ? Text('No $label. Tap to add one. (Optional)')
                   : Image.file(File(selected.path), fit: BoxFit.contain),
-            ),            
+            ),
           ),
         ),
       ],
@@ -462,11 +474,13 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       ),
       items: tagService
           .fetchTags()
-          .map((String tag) => DropdownItem<String>(
-                label: tag,
-                value: tag,
-                selected: selectedTags.contains(tag),
-              ))
+          .map(
+            (String tag) => DropdownItem<String>(
+              label: tag,
+              value: tag,
+              selected: selectedTags.contains(tag),
+            ),
+          )
           .toList(),
       onSelectionChange: (List<String> selectedItems) {
         setState(() => selectedTags = selectedItems);
@@ -494,22 +508,15 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     final AppStyle style = context.style;
     return Column(
       children: <Widget>[
-        AppTextField(
-          label: 'Instagram Link',
-          controller: instagramController,
-        ),
+        AppTextField(label: 'Instagram Link', controller: instagramController),
         SizedBox(height: style.spaceMedium),
-        AppTextField(
-          label: 'Discord Link',
-          controller: discordController,
-        ),
+        AppTextField(label: 'Discord Link', controller: discordController),
       ],
     );
   }
 
-
   /// Meeting day dropdown
-  Widget buildMeetingday(){
+  Widget buildMeetingday() {
     return AppDropdown<String>(
       key: ValueKey<String?>(selectedMeetingDay),
       label: 'Meeting Day',
@@ -521,6 +528,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       onChanged: (String? value) => setState(() => selectedMeetingDay = value),
     );
   }
+
   /// Meeting day dropdown, meeting time picker, and meeting location
   Widget buildMeetingInfoFields() {
     final AppStyle style = context.style;
@@ -536,17 +544,19 @@ class ClubCreateFormState extends State<ClubCreateForm> {
                 onPressed: () async {
                   final TimeOfDay? picked = await showTimePicker(
                     context: context,
-                    initialTime: selectedMeetingTime ??
+                    initialTime:
+                        selectedMeetingTime ??
                         const TimeOfDay(hour: 18, minute: 0),
                   );
                   if (picked != null) {
                     setState(() => selectedMeetingTime = picked);
                   }
                 },
-                child: Text(selectedMeetingTime == null
-                    ? 'Meeting Time'
-                    : ClubOptions.formatTime(selectedMeetingTime!),
-                    ),
+                child: Text(
+                  selectedMeetingTime == null
+                      ? 'Meeting Time'
+                      : ClubOptions.formatTime(selectedMeetingTime!),
+                ),
               ),
             ),
             if (selectedMeetingTime != null) ...<Widget>[
@@ -587,13 +597,17 @@ class ClubCreateFormState extends State<ClubCreateForm> {
         setState(() {
           requiresApproval = value;
         });
-      },  
+      },
     );
   }
 
   Widget buildCreateButton() {
     return ElevatedButton(
-      onPressed: isSaving ? null : () async { await submitForm(); },
+      onPressed: isSaving
+          ? null
+          : () async {
+              await submitForm();
+            },
       child: Text(isSaving ? 'Creating...' : 'Create Club'),
     );
   }
@@ -605,7 +619,10 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text('"$createdOrgName" was created!', style: style.textTheme.titleMedium),
+          Text(
+            '"$createdOrgName" was created!',
+            style: style.textTheme.titleMedium,
+          ),
           SizedBox(height: style.spaceExtraSmall),
           const Text('You are its owner.'),
           SizedBox(height: style.spaceMedium),
@@ -625,8 +642,11 @@ class ClubCreateFormState extends State<ClubCreateForm> {
     }
     if (owner == null) {
       return const Center(
-          child: Text('Your profile could not be loaded, so you can\'t '
-              'create a club yet.'));
+        child: Text(
+          'Your profile could not be loaded, so you can\'t '
+          'create a club yet.',
+        ),
+      );
     }
     if (createdOrgId != null) {
       return buildCreatedView();

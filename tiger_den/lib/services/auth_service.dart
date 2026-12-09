@@ -10,8 +10,8 @@ import 'firestore_service.dart';
 /// profile document at users/{uid} with the same ID.
 class AuthService {
   AuthService({FirebaseAuth? auth, FirestoreService? db})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _db = db ?? FirestoreService();
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = db ?? FirestoreService();
 
   final FirebaseAuth _auth;
   final FirestoreService _db;
@@ -68,17 +68,21 @@ class AuthService {
   ///     // show: e.message
   ///   }
   ///
-  /// Note: for privacy, Firebase does NOT say whether an account exists for the email (so strangers can't check who has an account). 
+  /// Note: for privacy, Firebase does NOT say whether an account exists for the email (so strangers can't check who has an account).
   /// An unknown email "succeeds" but no email is sent. That's why the success message above says "If an account exists...".
   Future<void> sendPasswordReset(String email) async {
     final String trimmed = email.trim();
     if (trimmed.isEmpty) {
       throw const PasswordResetException(
-          'missing-email', 'Please enter your email address.');
+        'missing-email',
+        'Please enter your email address.',
+      );
     }
     if (!_emailPattern.hasMatch(trimmed)) {
       throw const PasswordResetException(
-          'invalid-email', 'That email address doesn\'t look right.');
+        'invalid-email',
+        'That email address doesn\'t look right.',
+      );
     }
 
     try {
@@ -86,15 +90,19 @@ class AuthService {
     } on FirebaseAuthException catch (e) {
       throw PasswordResetException(e.code, _friendlyResetMessage(e.code));
     } on Exception catch (e) {
-      throw PasswordResetException('network', 'Unable to send password-reset email: $e');
+      throw PasswordResetException(
+        'network',
+        'Unable to send password-reset email: $e',
+      );
     } on Error catch (e) {
       throw PasswordResetException('unknown', _friendlyResetMessage('unknown'));
     }
   }
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
   ///Gets _emailPattern for other classes to access
-  RegExp getEmailPattern(){
+  RegExp getEmailPattern() {
     return _emailPattern;
   }
 

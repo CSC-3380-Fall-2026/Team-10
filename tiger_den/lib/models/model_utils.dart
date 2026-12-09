@@ -22,18 +22,22 @@ T enumFrom<T extends Enum>(List<T> values, Object? name, T fallback) {
 
 /// Safely reads a list of strings (tags, adminIds).
 List<String> stringList(Object? value) => value is List
-    ? value.where((Object? e) => e != null).map<String>((Object? e) => e.toString()).toList()
+    ? value
+          .where((Object? e) => e != null)
+          .map<String>((Object? e) => e.toString())
+          .toList()
     : <String>[];
 
 /// Safely reads a map of strings (socialLinks).
 Map<String, String> stringMap(Object? value) => value is Map
     ? value.map<String, String>(
-        (Object? k, Object? v) =>
-            MapEntry<String, String>(k.toString(), v == null ? '' : v.toString()),
+        (Object? k, Object? v) => MapEntry<String, String>(
+          k.toString(),
+          v == null ? '' : v.toString(),
+        ),
       )
     : <String, String>{};
 
 ///Safely reads a nested map (an event's location).
 Map<String, Object?> objectMap(Object? value) =>
     value is Map ? Map<String, Object?>.from(value) : <String, Object?>{};
-

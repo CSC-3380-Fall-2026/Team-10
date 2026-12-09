@@ -19,16 +19,12 @@ import '../pages/widgets/calendar.dart';
 /// The normal app (lib/main.dart) is not affected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? child) => Theme(
-        data: context.style.theme,
-        child: child!,
-      ),
+      builder: (BuildContext context, Widget? child) =>
+          Theme(data: context.style.theme, child: child!),
       home: const CalendarTestPage(),
     ),
   );
@@ -88,10 +84,7 @@ class _CalendarTestPageState extends State<CalendarTestPage> {
         ],
       ),
       // A new key per user so the calendar reloads for each one.
-      body: Calendar(
-        key: ValueKey<String>(_userId),
-        currentUserId: _userId,
-      ),
+      body: Calendar(key: ValueKey<String>(_userId), currentUserId: _userId),
     );
   }
 }
