@@ -1,19 +1,24 @@
-TigerDen : Team 10
+## TigerDen : Team 10
 
 Members
 Project Manager: Logan Hebert ([https://github.com/Logan-Hebert]) (SolotheDolphin)
+
 Communications Lead: Kade Whitman ([https://github.com/kmwhitman]) (kmwhitman)
+
 Git Master: James Sigler ([https://github.com/melloon]) (melloon)
+
 Design Lead: Eric Chau ([https://github.com/ericchau01]) (ericchau01)
 
-About Our Software
+## About Our Software
 TigerDen is an app designed to help users find and get involved in events around LSU campus, whether that be through student organizations or person-led events.
 
 Platforms Tested on
+
 •	Android
+
 •	iOS
 
-Important Links
+## Important Links
 
 Kanban Board: [https://3380-project.atlassian.net/jira/software/projects/B1/boards/2?filter=&groupBy=none]
 
@@ -27,32 +32,55 @@ Flutter Documentation: [https://docs.flutter.dev/]
 
 Algolia Documentation: [https://www.algolia.com/doc]
 
-How to Run Dev and Test Environment
+## How to Run Dev and Test Environment
 Dependencies
+
 •	Flutter 3.47.6
+
 Packages: 
+
 -firebase_core 4.15.0 (connects the app to firebase)
-	-firebase_auth 6.7.0 (Login, sign-up, password reset)
-	-cloud_firestore 6.10.0 (Database (users, clubs, events, RSVPs))
-	-algolia_client_search 1.54.0 (Search)
-	-flutter_dotenv 6.0.1 (Reads the API keys from .env)
-	-image_picker 1.2.3 (Picking photos for events and clubs)
-	-flutter_image_compress 2.5.1 (Shrinking images before upload)
-	-http 1.6.0 (Uploading images to ImgBB)
-	-path_provider 2.1.6 (Temporary storage for image files)
-	-path_provider (Temporary storage for image files)
-	-path 1.9.1 (File path helpers for images)
-	-multi_dropdown 3.2.2 (Tag selection dropdowns)
-	-carousel_slider 5.1.2 (Home page slideshows)
+
+-firebase_auth 6.7.0 (Login, sign-up, password reset)
+
+-cloud_firestore 6.10.0 (Database (users, clubs, events, RSVPs))
+
+-algolia_client_search 1.54.0 (Search)
+
+-flutter_dotenv 6.0.1 (Reads the API keys from .env)
+
+-image_picker 1.2.3 (Picking photos for events and clubs)
+
+-flutter_image_compress 2.5.1 (Shrinking images before upload)
+
+-http 1.6.0 (Uploading images to ImgBB)
+
+-path_provider 2.1.6 (Temporary storage for image files)
+
+-path_provider (Temporary storage for image files)
+
+-path 1.9.1 (File path helpers for images)
+
+-multi_dropdown 3.2.2 (Tag selection dropdowns)
+
+-carousel_slider 5.1.2 (Home page slideshows)
+
 Dev-only packages:
+
 -flutter_lints 6.0.0 (Code style and typing rules for ‘flutter analyze’)
+
 -flutter_test (testing)
+
 •	Dart 3.13.5
+
 •	Android Studio Rabbit 1 (for Android Testing)
+
 •	Xcode 27.0 (for iOS Testing)
+
 •	Firebase CLI (Optional, for Backend Testing)
 
-Downloading Dependencies
+
+## Downloading Dependencies
 
 Follow the instructions on [https://docs.flutter.dev/install] to install the Flutter SDK, either standalone or through the VS Code extension. This will include the latest version of Dart as well. From there, install either Xcode via the Mac App Store or Android Studio from [https://developer.android.com/studio] to begin setting up testing environments ([https://docs.flutter.dev/platform-integration/android/setup] for Android Studio and [https://docs.flutter.dev/platform-integration/ios/setup] for iOS). If needed, follow the instructions to install Firebase CLI at [https://firebase.google.com/docs/cli].
 
@@ -77,7 +105,7 @@ Scroll and check the box for 28.2.13676358
 
 If you encounter java version conflicts, try using this version: https://adoptium.net/download?link=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin17-binaries%2Freleases%2Fdownload%2Fjdk-17.0.20.1%252B1%2FOpenJDK17U-jdk_x64_windows_hotspot_17.0.20.1_1.msi&vendor=Adoptium
 
-Commands
+## Commands
 
 Once your emulator for iOS or Android is set up, clone the repository:
 run   ->         git clone https://github.com/CSC-3380-Fall-2026/Team-10.git
@@ -112,7 +140,7 @@ flutter run -t lib/dev/test_search_data_main.dart
 After this has finished, reload the app with flutter run to begin exploring the test events and clubs.
 
 
-SCRIPT/DEMO
+## SCRIPT/DEMO
 If Testing on IOS emulator: Open Device Hub and start your emulator, then run flutter run to build the app.
 If Testing on Android Emulator: run 
 
@@ -162,9 +190,6 @@ Tap the trash icon on the club or event you created in steps 17 and 18, then con
 9. Staying logged in
 Close the app completely and reopen it. You're still logged in.
 Profile > Sign Out returns you to the Login screen.
-
-Commands ran for formatting:
-dart format lib/models lib/services lib/dev lib/base_designs/input_field_design lib/pages/widgets/club_page.dart lib/pages/widgets/create_menu.dart lib/pages/widgets/event_details_page.dart lib/pages/widgets/club_creation.dart lib/pages/widgets/event_editing.dart
 
 (*EXTRA*)
 (This concludes our script/demo. Feel free to mess around with the app as you see fit, testing our implementations)
