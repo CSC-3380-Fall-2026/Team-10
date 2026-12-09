@@ -369,7 +369,18 @@ class EventEditFormState extends State<EventEditForm> {
         });
       }
       showMessage('Event Updated Successfully!');
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      if (firestoreUpdated) {
+        await _revertEventChanges(
+          previousChanges: previousChanges,
+          previousVisibility: currentEvent.visibility,
+          visibilityChanged: visibilityUpdated,
+          errorDetail: e.toString(),
+        );
+      } else {
+        showMessage('Event Not Updated: Network error saving event: $e', isError: true);
+      }
+    } on Error catch (e) {
       if (firestoreUpdated) {
         await _revertEventChanges(
           previousChanges: previousChanges,
@@ -408,8 +419,11 @@ class EventEditFormState extends State<EventEditForm> {
         await SearchService().deleteIndex(widget.eventId);
       }
       return true;
-    } on Object catch (e) {
-      debugPrint('Event saved, but the search index was not updated: $e');
+    } on Exception catch (e) {
+      debugPrint('Event saved, but the search index was not updated due to Network Error: $e');
+      return false;
+    } on Error catch (e) {
+      debugPrint('Event saved, but the search index was not updated due to Error: $e');
       return false;
     }
   }

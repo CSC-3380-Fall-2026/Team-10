@@ -319,14 +319,23 @@ class ClubEditFormState extends State<ClubEditForm> {
         });
       }
       showMessage('Club Updated Successfully!');
-    } on Object catch (e) {
+    } on Exception catch (e) {
       if (firestoreUpdated) {
         await _revertClubChanges(
           previousChanges: previousChanges,
           errorDetail: e.toString(),
         );
       } else {
-        showMessage('Club Not Updated: Error saving club: $e', isError: true);
+        showMessage('Club Not Created: Error with with network: $e', isError: true);
+      }
+    } on Error catch (e) {
+      if (firestoreUpdated) {
+        await _revertClubChanges(
+          previousChanges: previousChanges,
+          errorDetail: e.toString(),
+        );
+      } else {
+        showMessage('Club Not Created: Error saving club: $e', isError: true);
       }
     } finally {
       if (mounted) {
@@ -361,7 +370,10 @@ class ClubEditFormState extends State<ClubEditForm> {
         await SearchService().deleteIndex(widget.orgId);
       }
       return true;
-    } on Object catch (e) {
+    } on Exception catch (e) {
+      debugPrint('Network Error: Club created, but it was not added to search: $e');
+      return false;
+    } on Error catch (e) {
       debugPrint('Club saved, but the search index was not updated: $e');
       return false;
     }
