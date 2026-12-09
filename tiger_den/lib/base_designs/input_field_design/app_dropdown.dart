@@ -12,10 +12,9 @@ class AppDropdownOption<T> {
   final String label;
 }
 
-/// The app's standard dropdown. It matches AppTextField and works with
-/// 'Form' validation (unlike DropdownMenu).
+/// The app's standard dropdown. It matches AppTextField and works with 'Form' validation (unlike DropdownMenu).
 ///
-/// '''dart
+///
 ///   AppDropdown<String>(
 ///     label: 'Event Type',
 ///     isRequired: true,
@@ -27,8 +26,7 @@ class AppDropdownOption<T> {
 ///     onChanged: (value) => setState(() => selectedType = value),
 ///   )
 ///
-/// [value] is the starting selection. To change the selection from code
-/// later, give the dropdown a new 'key' so it rebuilds with the new value.
+/// [value] is the starting selection. To change the selection from code later, give the dropdown a new 'key' so it rebuilds with the new value.
 class AppDropdown<T> extends StatelessWidget {
   const AppDropdown({
     Key? super.key,
@@ -62,8 +60,7 @@ class AppDropdown<T> extends StatelessWidget {
   /// Small gray note under the field.
   final String? helperText;
 
-  /// If true, adds a * to the label and won't let the form submit with
-  /// nothing selected.
+  /// If true, adds a * to the label and won't let the form submit with nothing selected.
   final bool isRequired;
 
   /// Extra checks. Return an error message, or null if the value is OK.

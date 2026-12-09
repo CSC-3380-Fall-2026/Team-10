@@ -285,7 +285,7 @@ class ClubCreateFormState extends State<ClubCreateForm> {
       if (newId != null) {
         await _revertCreatedClub(newId, creator.id, errorDetail: e.toString());
       } else {
-        showMessage('Club Not Created: Error with most likely with network: $e', isError: true);
+        showMessage('Club Not Created: Error with with network: $e', isError: true);
       }
     } on Error catch (e) {
       if (newId != null) {
